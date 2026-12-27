@@ -173,7 +173,9 @@ opensource-phone-webcam/
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
-└── SECURITY.md
+├── SECURITY.md
+└── docs/
+    └── PLAN.md
 ```
 
 Planned:
@@ -217,6 +219,8 @@ These are expected challenges, not solved problems.
 | Code signing | An unsigned installer triggers Windows SmartScreen warnings |
 
 ## Roadmap
+
+The working order and technical decisions are in [docs/PLAN.md](docs/PLAN.md). It builds the virtual camera first and replaces the order and the Bluetooth and RTP proposals in this README where they differ.
 
 - [ ] **Phase 0: Preparation** (current): documentation and project layout
 - [ ] **Phase 1: Research:** virtual camera sample, USB options, latency measurements
