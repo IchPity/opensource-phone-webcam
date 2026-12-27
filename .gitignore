@@ -1,0 +1,76 @@
+# Gradle / Android
+.gradle/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+local.properties
+*.apk
+*.aab
+*.class
+*.dex
+output-metadata.json
+
+# Visual Studio / .NET
+.vs/
+**/bin/
+**/obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+ARM64/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+packages/
+*.nupkg
+TestResults/
+
+# C++ build outputs
+*.obj
+*.pch
+*.pdb
+*.ilk
+*.idb
+*.exp
+*.lib
+*.dll
+*.exe
+ipch/
+
+# Installers
+*.msi
+*.msix
+
+# Secrets and signing material
+.env
+.env.*
+!.env.example
+keystore.properties
+*.jks
+*.keystore
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+
+# Logs, dumps and test captures
+*.log
+*.hprof
+*.dmp
+*.h264
+*.mp4
+*.pcap
+*.pcapng
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
