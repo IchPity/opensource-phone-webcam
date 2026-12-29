@@ -1,10 +1,11 @@
 using System.Text.Json.Serialization;
+using PhoneWebcam.Core.Protocol;
 
 namespace PhoneWebcam.Core;
 
 // Data that both the messages and the user interface work with. See protocol/PROTOCOL.md.
 
-[JsonConverter(typeof(JsonStringEnumConverter<Facing>))]
+[JsonConverter(typeof(WordConverter<Facing>))]
 public enum Facing
 {
     [JsonStringEnumMemberName("back")] Back,
@@ -12,7 +13,7 @@ public enum Facing
     [JsonStringEnumMemberName("external")] External,
 }
 
-[JsonConverter(typeof(JsonStringEnumConverter<CameraKind>))]
+[JsonConverter(typeof(WordConverter<CameraKind>))]
 public enum CameraKind
 {
     [JsonStringEnumMemberName("main")] Main,
@@ -41,7 +42,7 @@ public sealed record ExposureRange(double Min, double Max, double Step);
 public sealed record VideoMode(int Width, int Height, IReadOnlyList<int> Fps);
 
 /// <summary>Where the rotation of the picture comes from.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<Orientation>))]
+[JsonConverter(typeof(WordConverter<Orientation>))]
 public enum Orientation
 {
     /// <summary>Follows gravity in steps of 90 degrees.</summary>
@@ -56,7 +57,7 @@ public enum Orientation
 }
 
 /// <summary>How the phone is held: the direction in which its top edge points, seen from the front.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<Position>))]
+[JsonConverter(typeof(WordConverter<Position>))]
 public enum Position
 {
     [JsonStringEnumMemberName("up")] Up,
@@ -67,7 +68,7 @@ public enum Position
     [JsonStringEnumMemberName("unknown")] Unknown,
 }
 
-[JsonConverter(typeof(JsonStringEnumConverter<Framing>))]
+[JsonConverter(typeof(WordConverter<Framing>))]
 public enum Framing
 {
     /// <summary>No borders, the edges are cut off.</summary>
@@ -80,7 +81,7 @@ public enum Framing
     [JsonStringEnumMemberName("blur")] Blur,
 }
 
-[JsonConverter(typeof(JsonStringEnumConverter<Focus>))]
+[JsonConverter(typeof(WordConverter<Focus>))]
 public enum Focus
 {
     [JsonStringEnumMemberName("auto")] Auto,
@@ -121,7 +122,7 @@ public sealed record SettingsChange
 }
 
 /// <summary>Why there is no picture although one was asked for.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<StreamProblem>))]
+[JsonConverter(typeof(WordConverter<StreamProblem>))]
 public enum StreamProblem
 {
     [JsonStringEnumMemberName("camera_in_use")] CameraInUse,
@@ -132,7 +133,7 @@ public enum StreamProblem
     [JsonStringEnumMemberName("too_hot")] TooHot,
 }
 
-[JsonConverter(typeof(JsonStringEnumConverter<Thermal>))]
+[JsonConverter(typeof(WordConverter<Thermal>))]
 public enum Thermal
 {
     [JsonStringEnumMemberName("normal")] Normal,
