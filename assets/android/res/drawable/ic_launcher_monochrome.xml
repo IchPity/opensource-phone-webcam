@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Created by assets/generate.cs. Change logo.svg instead of this file. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.875"
+        android:scaleY="0.875"
+        android:translateX="26"
+        android:translateY="26">
+        <path android:fillColor="#000000" android:pathData="M5,28A27,27 0 0,1 59,28A27,27 0 0,1 5,28ZM24,53.5L40,53.5L42.5,59L21.5,59ZM13.5,60.5A3,3 0 0,1 16.5,57.5L47.5,57.5A3,3 0 0,1 50.5,60.5A3,3 0 0,1 47.5,63.5L16.5,63.5A3,3 0 0,1 13.5,60.5ZM15.379,40.042A6,6 0 0,0 18.965,47.732L29.302,51.494A6,6 0 0,0 36.992,47.908L48.621,15.958A6,6 0 0,0 45.035,8.268L34.698,4.506A6,6 0 0,0 27.008,8.092ZM21.547,43.563A1.2,1.2 0 0,1 23.085,42.846L29.287,45.103A1.2,1.2 0 0,1 30.004,46.642A1.2,1.2 0 0,1 28.466,47.359L22.264,45.101A1.2,1.2 0 0,1 21.547,43.563ZM23.5,28A8.5,8.5 0 0,1 40.5,28A8.5,8.5 0 0,1 23.5,28ZM37.5,25A2.5,2.5 0 0,0 32.5,25A2.5,2.5 0 0,0 37.5,25Z" />
+    </group>
+</vector>
