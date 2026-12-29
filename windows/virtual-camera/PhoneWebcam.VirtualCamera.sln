@@ -5,6 +5,8 @@ VisualStudioVersion = 17.8.34408.163
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PhoneWebcam.VirtualCamera", "src\PhoneWebcam.VirtualCamera.vcxproj", "{52FB6B93-3AA6-4369-BED4-D4BFF1F97B78}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PhoneWebcam.VirtualCamera.Tool", "tool\PhoneWebcam.VirtualCamera.Tool.vcxproj", "{0F6B0288-DB2B-4911-8EA8-AE6CA9E05448}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|ARM64 = Debug|ARM64
@@ -21,6 +23,14 @@ Global
 		{52FB6B93-3AA6-4369-BED4-D4BFF1F97B78}.Release|ARM64.Build.0 = Release|ARM64
 		{52FB6B93-3AA6-4369-BED4-D4BFF1F97B78}.Release|x64.ActiveCfg = Release|x64
 		{52FB6B93-3AA6-4369-BED4-D4BFF1F97B78}.Release|x64.Build.0 = Release|x64
+		{0F6B0288-DB2B-4911-8EA8-AE6CA9E05448}.Debug|ARM64.ActiveCfg = Debug|ARM64
+		{0F6B0288-DB2B-4911-8EA8-AE6CA9E05448}.Debug|ARM64.Build.0 = Debug|ARM64
+		{0F6B0288-DB2B-4911-8EA8-AE6CA9E05448}.Debug|x64.ActiveCfg = Debug|x64
+		{0F6B0288-DB2B-4911-8EA8-AE6CA9E05448}.Debug|x64.Build.0 = Debug|x64
+		{0F6B0288-DB2B-4911-8EA8-AE6CA9E05448}.Release|ARM64.ActiveCfg = Release|ARM64
+		{0F6B0288-DB2B-4911-8EA8-AE6CA9E05448}.Release|ARM64.Build.0 = Release|ARM64
+		{0F6B0288-DB2B-4911-8EA8-AE6CA9E05448}.Release|x64.ActiveCfg = Release|x64
+		{0F6B0288-DB2B-4911-8EA8-AE6CA9E05448}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

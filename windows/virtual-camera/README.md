@@ -21,4 +21,9 @@ powershell -ExecutionPolicy Bypass -File register.ps1
 powershell -ExecutionPolicy Bypass -File register.ps1 -Unregister
 ```
 
-The first command registers the DLL, the second one removes it again. The camera appears as soon as a program creates it with `MFCreateVirtualCamera`, as the Windows app does.
+The first command registers the DLL, the second one removes it again. In between, the tool creates the camera and looks at it through the camera service, as other programs do:
+
+```powershell
+x64\Release\PhoneWebcam.VirtualCamera.Tool.exe create
+x64\Release\PhoneWebcam.VirtualCamera.Tool.exe watch --all
+```
