@@ -6,7 +6,21 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Generates the Windows API declarations listed in NativeMethods.txt. Only needed for the build. -->
+    <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.382" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- System.Drawing paints the test picture. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PhoneWebcam.Core\PhoneWebcam.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PhoneWebcam.Core.Tests" />
   </ItemGroup>
 
 </Project>

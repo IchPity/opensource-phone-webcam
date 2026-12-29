@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PhoneWebcam.Core\PhoneWebcam.Core.csproj" />
+    <ProjectReference Include="..\..\src\PhoneWebcam.Simulator\PhoneWebcam.Simulator.csproj" />
   </ItemGroup>
 
   <ItemGroup>

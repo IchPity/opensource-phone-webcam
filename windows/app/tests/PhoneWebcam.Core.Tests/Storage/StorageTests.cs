@@ -1,5 +1,6 @@
 using System.Net.Sockets;
 using PhoneWebcam.Core.Storage;
+using PhoneWebcam.Simulator;
 
 namespace PhoneWebcam.Core.Tests.Storage;
 
@@ -12,7 +13,7 @@ public sealed class StorageTests : IDisposable
         LastUsed = new DateTimeOffset(2026, 12, 24, 18, 0, 0, TimeSpan.FromHours(1)),
     };
 
-    private readonly TestFolder _folder = new();
+    private readonly TemporaryFolder _folder = new();
     private readonly Log _log;
 
     public StorageTests() => _log = new Log(_folder.Path);

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://aka.ms/CsWin32.schema.json",
+  "className": "SimulatorNative",
+  "allowMarshaling": false,
+  "comInterop": {
+    "preserveSigMethods": [
+      "IMFSample.GetUINT32",
+      "IMFTransform.ProcessOutput"
+    ]
+  }
+}

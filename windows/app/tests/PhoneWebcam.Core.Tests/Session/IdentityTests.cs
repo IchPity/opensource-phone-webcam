@@ -3,13 +3,14 @@ using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using PhoneWebcam.Core.Session;
+using PhoneWebcam.Simulator;
 
 namespace PhoneWebcam.Core.Tests.Session;
 
 public sealed class IdentityTests : IDisposable
 {
-    private readonly TestFolder _pcFolder = new();
-    private readonly TestFolder _phoneFolder = new();
+    private readonly TemporaryFolder _pcFolder = new();
+    private readonly TemporaryFolder _phoneFolder = new();
 
     public void Dispose()
     {
