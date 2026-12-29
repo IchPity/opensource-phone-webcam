@@ -208,6 +208,9 @@ public enum VirtualCameraState
     /// <summary>The camera DLL is not registered. The installer does this.</summary>
     NotInstalled,
 
+    /// <summary>The privacy settings of Windows do not let desktop programs use cameras.</summary>
+    NotAllowed,
+
     /// <summary>Needs Windows 11.</summary>
     Unsupported,
     Failed,
