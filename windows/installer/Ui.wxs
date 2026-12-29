@@ -1,0 +1,85 @@
+<!--
+  The pages of the installer. The first page and the one for repairing and removing are our own, because the standard ones
+  of WiX need more clicks and explain less. All others are the standard ones with our own texts.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <WixVariable Id="WixUIDialogBmp" Value="..\..\assets\windows\installer-dialog.bmp" />
+    <WixVariable Id="WixUIBannerBmp" Value="..\..\assets\windows\installer-banner.bmp" />
+
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="!(loc.NextStep)" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.StartNow)" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <CustomAction Id="StartApp" FileRef="App" ExeCommand="" Return="asyncNoWait" />
+
+    <UI Id="InstallerUi">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Segoe UI" Size="9" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Segoe UI" Size="14" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Segoe UI" Size="9" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+
+      <Dialog Id="StartDlg" Width="370" Height="270" Title="[ProductName]">
+        <Control Id="Bitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="234" TabSkip="no" Text="WixUI_Bmp_Dialog" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="40" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}!(loc.StartTitle)" />
+        <Control Id="Text" Type="Text" X="135" Y="70" Width="220" Height="80" Transparent="yes" NoPrefix="yes" Text="!(loc.StartText)" HideCondition="WIX_UPGRADE_DETECTED" />
+        <Control Id="UpdateText" Type="Text" X="135" Y="70" Width="220" Height="80" Transparent="yes" NoPrefix="yes" Hidden="yes" Text="!(loc.UpdateText)" ShowCondition="WIX_UPGRADE_DETECTED" />
+        <Control Id="License" Type="Text" X="135" Y="185" Width="220" Height="40" Transparent="yes" NoPrefix="yes" Text="!(loc.LicenseText)" />
+        <Control Id="Install" Type="PushButton" X="220" Y="243" Width="72" Height="17" Default="yes" ElevationShield="yes" Text="!(loc.InstallButton)" HideCondition="WIX_UPGRADE_DETECTED">
+          <Publish Event="EndDialog" Value="Return" Condition="OutOfDiskSpace &lt;&gt; 1" />
+          <Publish Event="SpawnDialog" Value="OutOfDiskDlg" Condition="OutOfDiskSpace = 1" />
+        </Control>
+        <Control Id="Update" Type="PushButton" X="220" Y="243" Width="72" Height="17" ElevationShield="yes" Hidden="yes" Text="!(loc.UpdateButton)" ShowCondition="WIX_UPGRADE_DETECTED" DefaultCondition="WIX_UPGRADE_DETECTED">
+          <Publish Property="WixUI_InstallMode" Value="Update" />
+          <Publish Event="EndDialog" Value="Return" Condition="OutOfDiskSpace &lt;&gt; 1" />
+          <Publish Event="SpawnDialog" Value="OutOfDiskDlg" Condition="OutOfDiskSpace = 1" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="ChangeDlg" Width="370" Height="270" Title="[ProductName]">
+        <Control Id="Bitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="234" TabSkip="no" Text="WixUI_Bmp_Dialog" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="40" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}!(loc.ChangeTitle)" />
+        <Control Id="Repair" Type="PushButton" X="135" Y="75" Width="72" Height="17" ElevationShield="yes" Text="!(loc.RepairButton)">
+          <Publish Property="WixUI_InstallMode" Value="Repair" />
+          <Publish Event="ReinstallMode" Value="amus" />
+          <Publish Event="Reinstall" Value="ALL" />
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="RepairText" Type="Text" X="135" Y="96" Width="220" Height="30" Transparent="yes" NoPrefix="yes" Text="!(loc.RepairText)" />
+        <Control Id="Remove" Type="PushButton" X="135" Y="140" Width="72" Height="17" ElevationShield="yes" Text="!(loc.RemoveButton)">
+          <Publish Property="WixUI_InstallMode" Value="Remove" />
+          <Publish Event="Remove" Value="ALL" />
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="RemoveText" Type="Text" X="135" Y="161" Width="220" Height="40" Transparent="yes" NoPrefix="yes" Text="!(loc.RemoveText)" />
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Default="yes" Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+      </Dialog>
+
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="OutOfDiskDlg" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="StartApp" Order="1" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="2" />
+
+      <InstallUISequence>
+        <Show Dialog="StartDlg" Before="ProgressDlg" Condition="NOT Installed" />
+        <Show Dialog="ChangeDlg" Before="ProgressDlg" Condition="Installed AND NOT RESUME AND NOT Preselected" />
+      </InstallUISequence>
+    </UI>
+
+    <UIRef Id="WixUI_Common" />
+  </Fragment>
+</Wix>

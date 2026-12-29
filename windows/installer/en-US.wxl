@@ -1,0 +1,63 @@
+<WixLocalization xmlns="http://wixtoolset.org/schemas/v4/wxl" Culture="en-US">
+  <String Id="Language" Value="1033" />
+
+  <String Id="Summary" Value="Turns your Android phone into a webcam for this PC" />
+  <String Id="NeedsWindows11" Value="OpenSource Phone Webcam needs Windows 11." />
+  <String Id="NotForArm" Value="This version does not support PCs with an ARM processor." />
+  <String Id="NewerVersion" Value="A newer version of OpenSource Phone Webcam is already installed. To go back to this one, first remove the newer version in the Windows settings under Apps." />
+
+  <String Id="StartTitle" Value="Your phone becomes a webcam" />
+  <String Id="StartText" Value="This installs OpenSource Phone Webcam [ProductVersion] for everyone who uses this PC.&#13;&#10;&#13;&#10;Afterwards there is a camera with this name, which you can choose in Teams, Zoom, your browser and other programs." />
+  <String Id="UpdateText" Value="This updates OpenSource Phone Webcam to version [ProductVersion].&#13;&#10;&#13;&#10;Your settings and paired phones stay as they are." />
+  <String Id="LicenseText" Value="Free software under the MIT license. No account, no ads, no data collection." />
+  <String Id="InstallButton" Value="&amp;Install" />
+  <String Id="UpdateButton" Value="&amp;Update" />
+
+  <String Id="ChangeTitle" Value="Repair or remove?" />
+  <String Id="RepairButton" Value="Re&amp;pair" />
+  <String Id="RepairText" Value="Installs all files again. Your settings stay." />
+  <String Id="RemoveButton" Value="&amp;Remove" />
+  <String Id="RemoveText" Value="Removes the program and the camera, and also your settings and paired phones." />
+
+  <String Id="NextStep" Value="You now need the app on your phone. The program shows you how to get it." />
+  <String Id="StartNow" Value="Start OpenSource Phone Webcam now" />
+
+  <!-- Our own words for the standard pages -->
+  <String Id="WixUIFinish" Value="&amp;Close" />
+  <String Id="CancelDlg_Title" Value="[ProductName]" />
+  <String Id="CancelDlgText" Value="Do you want to stop?" />
+  <String Id="ErrorDlg_Title" Value="[ProductName]" />
+  <String Id="ExitDialog_Title" Value="[ProductName]" />
+  <String Id="ExitDialogTitle" Value="{\WixUI_Font_Bigger}Done" />
+  <String Id="ExitDialogDescription" Value="Everything worked. You can close this window." />
+  <String Id="FatalError_Title" Value="[ProductName]" />
+  <String Id="FatalErrorTitle" Value="{\WixUI_Font_Bigger}That did not work" />
+  <String Id="FatalErrorDescription1" Value="Nothing was changed on your PC. Restart the PC and try again." />
+  <String Id="FatalErrorDescription2" Value="If it still does not work, please report it at github.com/IchPity/opensource-phone-webcam/issues." />
+  <String Id="FilesInUse_Title" Value="[ProductName]" />
+  <String Id="FilesInUseTitle" Value="{\WixUI_Font_Title}Please close these programs" />
+  <String Id="FilesInUseDescription" Value="They use files that have to be replaced." />
+  <String Id="FilesInUseText" Value="Close these programs and choose Retry." />
+  <String Id="MsiRMFilesInUse_Title" Value="[ProductName]" />
+  <String Id="MsiRMFilesInUseTitle" Value="{\WixUI_Font_Title}These programs have to be closed" />
+  <String Id="MsiRMFilesInUseDescription" Value="They use files that have to be replaced." />
+  <String Id="MsiRMFilesInUseText" Value="Shall they be closed for you?" />
+  <String Id="MsiRMFilesInUseUseRM" Value="&amp;Close the programs" />
+  <String Id="MsiRMFilesInUseDontUseRM" Value="Leave them &amp;open and restart the PC later" />
+  <String Id="OutOfDiskDlg_Title" Value="[ProductName]" />
+  <String Id="PrepareDlg_Title" Value="[ProductName]" />
+  <String Id="PrepareDlgTitle" Value="{\WixUI_Font_Bigger}One moment, please" />
+  <String Id="PrepareDlgDescription" Value="The installation is being prepared." />
+  <String Id="ProgressDlg_Title" Value="[ProductName]" />
+  <String Id="ProgressDlgTextInstalling" Value="This takes less than a minute." />
+  <String Id="ProgressDlgTextRepairing" Value="This takes less than a minute." />
+  <String Id="ProgressDlgTextRemoving" Value="This takes less than a minute." />
+  <String Id="ProgressDlgTextUpdating" Value="This takes less than a minute." />
+  <String Id="ResumeDlg_Title" Value="[ProductName]" />
+  <String Id="ResumeDlgTitle" Value="{\WixUI_Font_Bigger}Almost done" />
+  <String Id="ResumeDlgDescription" Value="The installation was interrupted. Choose Install to finish it." />
+  <String Id="UserExit_Title" Value="[ProductName]" />
+  <String Id="UserExitTitle" Value="{\WixUI_Font_Bigger}Cancelled" />
+  <String Id="UserExitDescription1" Value="Nothing was changed on your PC. You can start again at any time." />
+  <String Id="UserExitDescription2" Value="" />
+</WixLocalization>

@@ -1,0 +1,52 @@
+<!--
+  Creates bin\OpenSource-Phone-Webcam-<version>.msi with the program and the virtual camera.
+  Build the virtual camera first. See docs/building.md.
+-->
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <PropertyGroup>
+    <Configuration>Release</Configuration>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\VERSION').Trim())</Version>
+    <OutputName>OpenSource-Phone-Webcam-$(Version)</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Cultures>en-US</Cultures>
+    <IntermediateOutputPath>obj\$(Cultures)\</IntermediateOutputPath>
+    <OutputPath>obj\built\</OutputPath>
+    <DefaultCompressionLevel>high</DefaultCompressionLevel>
+    <!-- 43 and 57 expect a start menu for only one user, and 61 does not know updates to the same version -->
+    <SuppressIces>ICE43;ICE57;ICE61</SuppressIces>
+
+    <ProductCode>$([System.Guid]::NewGuid())</ProductCode>
+    <AppFolder>$(MSBuildThisFileDirectory)obj\app\</AppFolder>
+    <CameraX64>$(MSBuildThisFileDirectory)..\virtual-camera\x64\Release\PhoneWebcam.VirtualCamera.dll</CameraX64>
+    <CameraArm64>$(MSBuildThisFileDirectory)..\virtual-camera\ARM64\Release\PhoneWebcam.VirtualCamera.dll</CameraArm64>
+    <DefineConstants>Version=$(Version);ProductCode=$(ProductCode);AppFolder=$(AppFolder);CameraX64=$(CameraX64)</DefineConstants>
+    <DefineConstants Condition="Exists('$(CameraArm64)')">$(DefineConstants);CameraArm64=$(CameraArm64)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+  <Target Name="PublishApp" BeforeTargets="BeforeBuild" Condition="'$(Cultures)' == 'en-US'">
+    <Error Condition="!Exists('$(CameraX64)')" Text="Build the virtual camera first, see docs/building.md." />
+    <Warning Condition="!Exists('$(CameraArm64)')" Text="The virtual camera was not built for ARM64, so this installer does not support Windows on ARM." />
+    <RemoveDir Directories="$(AppFolder)" />
+    <Exec Command="dotnet publish src/PhoneWebcam.App -c Release -r win-x64 --self-contained -p:Version=$(Version) -p:DebugType=none -o &quot;$(AppFolder.TrimEnd('\'))&quot;" WorkingDirectory="..\app" />
+  </Target>
+
+  <!-- Builds this project again in German and puts the difference into the English file. Only the texts of the German one count. -->
+  <Target Name="AddGerman" AfterTargets="Build" Condition="'$(Cultures)' == 'en-US'">
+    <PropertyGroup>
+      <Installer>bin\$(TargetFileName)</Installer>
+      <WixLibrary>$([System.IO.Path]::GetDirectoryName('$(WixTargetsPath)'))\net472\WixToolset.Dtf.WindowsInstaller.dll</WixLibrary>
+    </PropertyGroup>
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Properties="Cultures=de-DE;ProductCode=$(ProductCode);DefaultCompressionLevel=none;SuppressValidation=true" />
+    <RemoveDir Directories="bin" />
+    <Copy SourceFiles="$(OutputPath)en-US\$(TargetFileName)" DestinationFiles="$(Installer)" />
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File add-german.ps1 -English &quot;$(Installer)&quot; -German &quot;$(OutputPath)de-DE\$(TargetFileName)&quot; -Library &quot;$(WixLibrary)&quot;" />
+    <Message Importance="high" Text="$(MSBuildProjectName) -> $(MSBuildThisFileDirectory)$(Installer)" />
+  </Target>
+
+</Project>

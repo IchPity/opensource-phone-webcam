@@ -1,0 +1,85 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <?define Camera = {124d9465-cbc4-4f96-b4b9-20078afe19f4} ?>
+  <?define Link = https://github.com/IchPity/opensource-phone-webcam ?>
+
+  <Package Name="OpenSource Phone Webcam"
+           Manufacturer="OpenSource Phone Webcam contributors"
+           Version="$(Version)"
+           ProductCode="$(ProductCode)"
+           UpgradeCode="{092FD412-C120-4D2E-9499-A801C6EFFCA7}"
+           Language="!(loc.Language)"
+           Codepage="1252">
+
+    <SummaryInformation Codepage="1252" Description="!(loc.Summary)" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Every version replaces the installed one, also another build of the same version or one in another language -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" IgnoreLanguage="yes" DowngradeErrorMessage="!(loc.NewerVersion)" />
+
+    <Property Id="WINDOWSBUILD">
+      <RegistrySearch Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" Type="raw" />
+    </Property>
+    <Launch Condition="Installed OR WINDOWSBUILD &gt;= 22000" Message="!(loc.NeedsWindows11)" />
+
+    <Icon Id="Product.ico" SourceFile="..\..\assets\windows\phone-webcam.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Product.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="$(Link)" />
+    <Property Id="ARPHELPLINK" Value="$(Link)/issues" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="OpenSource Phone Webcam" />
+    </StandardDirectory>
+
+    <Files Include="$(AppFolder)**" Directory="INSTALLFOLDER">
+      <Exclude Files="$(AppFolder)PhoneWebcam.exe" />
+    </Files>
+
+    <Component Directory="INSTALLFOLDER">
+      <File Id="App" Source="$(AppFolder)PhoneWebcam.exe">
+        <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="OpenSource Phone Webcam" Description="!(loc.Summary)" WorkingDirectory="INSTALLFOLDER" />
+      </File>
+    </Component>
+
+    <!-- The camera service of Windows loads the DLL and therefore needs the one for its own processor -->
+    <Property Id="PROCESSOR">
+      <RegistrySearch Root="HKLM" Key="SYSTEM\CurrentControlSet\Control\Session Manager\Environment" Name="PROCESSOR_ARCHITECTURE" Type="raw" />
+    </Property>
+    <Component Directory="INSTALLFOLDER" Condition="PROCESSOR &lt;&gt; &quot;ARM64&quot;">
+      <File Id="Camera" Source="$(CameraX64)" />
+      <RegistryKey Root="HKLM" Key="Software\Classes\CLSID\$(Camera)\InprocServer32">
+        <RegistryValue Value="[#Camera]" />
+        <RegistryValue Name="ThreadingModel" Value="Both" />
+      </RegistryKey>
+      <ServiceControl Id="FrameServer" Name="FrameServer" Stop="both" />
+      <ServiceControl Id="FrameServerMonitor" Name="FrameServerMonitor" Stop="both" />
+    </Component>
+    <?ifdef CameraArm64 ?>
+    <Component Directory="INSTALLFOLDER" Subdirectory="arm64" Condition="PROCESSOR = &quot;ARM64&quot;">
+      <File Id="CameraArm64" Source="$(CameraArm64)" />
+      <RegistryKey Root="HKLM" Key="Software\Classes\CLSID\$(Camera)\InprocServer32">
+        <RegistryValue Value="[#CameraArm64]" />
+        <RegistryValue Name="ThreadingModel" Value="Both" />
+      </RegistryKey>
+      <ServiceControl Id="FrameServerArm64" Name="FrameServer" Stop="both" />
+      <ServiceControl Id="FrameServerMonitorArm64" Name="FrameServerMonitor" Stop="both" />
+    </Component>
+    <?else ?>
+    <Launch Condition="Installed OR PROCESSOR &lt;&gt; &quot;ARM64&quot;" Message="!(loc.NotForArm)" />
+    <?endif ?>
+
+    <!--
+      The program itself knows what it has stored for a user. It runs as the user who removes the program, but not when an
+      update replaces the old version. A failure does not matter.
+    -->
+    <CustomAction Id="RemoveUserData" FileRef="App" ExeCommand="--remove-user-data" Execute="deferred" Impersonate="yes" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="RemoveUserData" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <!-- The first installation has nothing to replace, so it does not interrupt other cameras -->
+      <StopServices Condition="Installed OR WIX_UPGRADE_DETECTED" />
+    </InstallExecuteSequence>
+
+    <UIRef Id="InstallerUi" />
+  </Package>
+</Wix>
