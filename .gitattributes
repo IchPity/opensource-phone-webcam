@@ -1,0 +1,10 @@
+# Keep line endings independent of the platform
+* text=auto
+*.sh text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+protocol/test-vectors/*.json text eol=lf
+*.rc binary
+*.ico binary
+*.png binary
+*.jar binary
