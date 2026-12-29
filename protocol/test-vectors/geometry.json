@@ -1,0 +1,1410 @@
+{
+  "measuredAngle": [
+    {
+      "x": -0.0,
+      "y": 9.81,
+      "z": 0.0,
+      "angle": 0.0,
+      "inPlaneShare": 1.0
+    },
+    {
+      "x": -0.0,
+      "y": 8.4957,
+      "z": 4.905,
+      "angle": 0.0,
+      "inPlaneShare": 0.866
+    },
+    {
+      "x": -0.0,
+      "y": 4.905,
+      "z": 8.4957,
+      "angle": 0.0,
+      "inPlaneShare": 0.5
+    },
+    {
+      "x": -2.1233,
+      "y": 9.5775,
+      "z": 0.0,
+      "angle": 12.5,
+      "inPlaneShare": 1.0
+    },
+    {
+      "x": -1.8388,
+      "y": 8.2943,
+      "z": 4.905,
+      "angle": 12.5,
+      "inPlaneShare": 0.866
+    },
+    {
+      "x": -1.0616,
+      "y": 4.7887,
+      "z": 8.4957,
+      "angle": 12.5,
+      "inPlaneShare": 0.5
+    },
+    {
+      "x": -6.9367,
+      "y": 6.9367,
+      "z": 0.0,
+      "angle": 45.0,
+      "inPlaneShare": 1.0
+    },
+    {
+      "x": -6.0074,
+      "y": 6.0074,
+      "z": 4.905,
+      "angle": 45.0,
+      "inPlaneShare": 0.866
+    },
+    {
+      "x": -3.4684,
+      "y": 3.4684,
+      "z": 8.4957,
+      "angle": 45.0,
+      "inPlaneShare": 0.5
+    },
+    {
+      "x": -9.81,
+      "y": 0.0,
+      "z": 0.0,
+      "angle": 90.0,
+      "inPlaneShare": 1.0
+    },
+    {
+      "x": -8.4957,
+      "y": 0.0,
+      "z": 4.905,
+      "angle": 90.0,
+      "inPlaneShare": 0.866
+    },
+    {
+      "x": -4.905,
+      "y": 0.0,
+      "z": 8.4957,
+      "angle": 90.0,
+      "inPlaneShare": 0.5
+    },
+    {
+      "x": -7.1746,
+      "y": -6.6904,
+      "z": 0.0,
+      "angle": 133.0,
+      "inPlaneShare": 1.0
+    },
+    {
+      "x": -6.2134,
+      "y": -5.7941,
+      "z": 4.905,
+      "angle": 133.0,
+      "inPlaneShare": 0.866
+    },
+    {
+      "x": -3.5873,
+      "y": -3.3452,
+      "z": 8.4957,
+      "angle": 133.0,
+      "inPlaneShare": 0.5
+    },
+    {
+      "x": -0.0,
+      "y": -9.81,
+      "z": 0.0,
+      "angle": 180.0,
+      "inPlaneShare": 1.0
+    },
+    {
+      "x": -0.0,
+      "y": -8.4957,
+      "z": 4.905,
+      "angle": 180.0,
+      "inPlaneShare": 0.866
+    },
+    {
+      "x": -0.0,
+      "y": -4.905,
+      "z": 8.4957,
+      "angle": 180.0,
+      "inPlaneShare": 0.5
+    },
+    {
+      "x": 7.0567,
+      "y": -6.8146,
+      "z": 0.0,
+      "angle": 226.0,
+      "inPlaneShare": 1.0
+    },
+    {
+      "x": 6.1113,
+      "y": -5.9016,
+      "z": 4.905,
+      "angle": 226.0,
+      "inPlaneShare": 0.866
+    },
+    {
+      "x": 3.5284,
+      "y": -3.4073,
+      "z": 8.4957,
+      "angle": 226.0,
+      "inPlaneShare": 0.5
+    },
+    {
+      "x": 9.81,
+      "y": -0.0,
+      "z": 0.0,
+      "angle": 270.0,
+      "inPlaneShare": 1.0
+    },
+    {
+      "x": 8.4957,
+      "y": -0.0,
+      "z": 4.905,
+      "angle": 270.0,
+      "inPlaneShare": 0.866
+    },
+    {
+      "x": 4.905,
+      "y": -0.0,
+      "z": 8.4957,
+      "angle": 270.0,
+      "inPlaneShare": 0.5
+    },
+    {
+      "x": 6.9367,
+      "y": 6.9367,
+      "z": 0.0,
+      "angle": 315.0,
+      "inPlaneShare": 1.0
+    },
+    {
+      "x": 6.0074,
+      "y": 6.0074,
+      "z": 4.905,
+      "angle": 315.0,
+      "inPlaneShare": 0.866
+    },
+    {
+      "x": 3.4684,
+      "y": 3.4684,
+      "z": 8.4957,
+      "angle": 315.0,
+      "inPlaneShare": 0.5
+    },
+    {
+      "x": 0.1712,
+      "y": 9.8085,
+      "z": 0.0,
+      "angle": 359.0,
+      "inPlaneShare": 1.0
+    },
+    {
+      "x": 0.1483,
+      "y": 8.4944,
+      "z": 4.905,
+      "angle": 359.0,
+      "inPlaneShare": 0.866
+    },
+    {
+      "x": 0.0856,
+      "y": 4.9043,
+      "z": 8.4957,
+      "angle": 359.0,
+      "inPlaneShare": 0.5
+    }
+  ],
+  "rotation": [
+    {
+      "facing": "back",
+      "sensorOrientation": 90,
+      "angle": 0,
+      "tilt": 0,
+      "rotation": 90
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 90,
+      "angle": 90,
+      "tilt": 0,
+      "rotation": 180
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 90,
+      "angle": 180,
+      "tilt": 0,
+      "rotation": 270
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 90,
+      "angle": 270,
+      "tilt": 0,
+      "rotation": 0
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 90,
+      "angle": 37.5,
+      "tilt": 0,
+      "rotation": 127.5
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 90,
+      "angle": 90,
+      "tilt": -10,
+      "rotation": 170
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 90,
+      "angle": 350,
+      "tilt": 20,
+      "rotation": 100
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 270,
+      "angle": 0,
+      "tilt": 0,
+      "rotation": 270
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 270,
+      "angle": 90,
+      "tilt": 0,
+      "rotation": 0
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 270,
+      "angle": 180,
+      "tilt": 0,
+      "rotation": 90
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 270,
+      "angle": 270,
+      "tilt": 0,
+      "rotation": 180
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 270,
+      "angle": 37.5,
+      "tilt": 0,
+      "rotation": 307.5
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 270,
+      "angle": 90,
+      "tilt": -10,
+      "rotation": 350
+    },
+    {
+      "facing": "back",
+      "sensorOrientation": 270,
+      "angle": 350,
+      "tilt": 20,
+      "rotation": 280
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 270,
+      "angle": 0,
+      "tilt": 0,
+      "rotation": 270
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 270,
+      "angle": 90,
+      "tilt": 0,
+      "rotation": 180
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 270,
+      "angle": 180,
+      "tilt": 0,
+      "rotation": 90
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 270,
+      "angle": 270,
+      "tilt": 0,
+      "rotation": 0
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 270,
+      "angle": 37.5,
+      "tilt": 0,
+      "rotation": 232.5
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 270,
+      "angle": 90,
+      "tilt": -10,
+      "rotation": 170
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 270,
+      "angle": 350,
+      "tilt": 20,
+      "rotation": 300
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 90,
+      "angle": 0,
+      "tilt": 0,
+      "rotation": 90
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 90,
+      "angle": 90,
+      "tilt": 0,
+      "rotation": 0
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 90,
+      "angle": 180,
+      "tilt": 0,
+      "rotation": 270
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 90,
+      "angle": 270,
+      "tilt": 0,
+      "rotation": 180
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 90,
+      "angle": 37.5,
+      "tilt": 0,
+      "rotation": 52.5
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 90,
+      "angle": 90,
+      "tilt": -10,
+      "rotation": 350
+    },
+    {
+      "facing": "front",
+      "sensorOrientation": 90,
+      "angle": 350,
+      "tilt": 20,
+      "rotation": 120
+    },
+    {
+      "facing": "external",
+      "sensorOrientation": 0,
+      "angle": 0,
+      "tilt": 0,
+      "rotation": 0
+    },
+    {
+      "facing": "external",
+      "sensorOrientation": 0,
+      "angle": 90,
+      "tilt": 0,
+      "rotation": 90
+    },
+    {
+      "facing": "external",
+      "sensorOrientation": 0,
+      "angle": 180,
+      "tilt": 0,
+      "rotation": 180
+    },
+    {
+      "facing": "external",
+      "sensorOrientation": 0,
+      "angle": 270,
+      "tilt": 0,
+      "rotation": 270
+    },
+    {
+      "facing": "external",
+      "sensorOrientation": 0,
+      "angle": 37.5,
+      "tilt": 0,
+      "rotation": 37.5
+    },
+    {
+      "facing": "external",
+      "sensorOrientation": 0,
+      "angle": 90,
+      "tilt": -10,
+      "rotation": 80
+    },
+    {
+      "facing": "external",
+      "sensorOrientation": 0,
+      "angle": 350,
+      "tilt": 20,
+      "rotation": 10
+    }
+  ],
+  "scale": [
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 0,
+      "fill": 0.666667,
+      "fit": 0.666667
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 90,
+      "fill": 1.185185,
+      "fit": 0.375
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 180,
+      "fill": 0.666667,
+      "fit": 0.666667
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 270,
+      "fill": 1.185185,
+      "fit": 0.375
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 10,
+      "fill": 0.862344,
+      "fit": 0.515391
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 45,
+      "fill": 1.309457,
+      "fit": 0.339411
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 100,
+      "fill": 1.282945,
+      "fit": 0.346425
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 0,
+      "fill": 1.0,
+      "fit": 1.0
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 90,
+      "fill": 1.777778,
+      "fit": 0.5625
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 180,
+      "fill": 1.0,
+      "fit": 1.0
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 270,
+      "fill": 1.777778,
+      "fit": 0.5625
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 10,
+      "fill": 1.293516,
+      "fit": 0.773087
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 45,
+      "fill": 1.964186,
+      "fit": 0.509117
+    },
+    {
+      "source": [
+        1920,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 100,
+      "fill": 1.924418,
+      "fit": 0.519638
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 0,
+      "fill": 0.888889,
+      "fit": 0.666667
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 90,
+      "fill": 1.185185,
+      "fit": 0.5
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 180,
+      "fill": 0.888889,
+      "fit": 0.666667
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 270,
+      "fill": 1.185185,
+      "fit": 0.5
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 10,
+      "fill": 0.962209,
+      "fit": 0.548093
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 45,
+      "fill": 1.309457,
+      "fit": 0.404061
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 100,
+      "fill": 1.282945,
+      "fit": 0.448413
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 0,
+      "fill": 1.333333,
+      "fit": 1.0
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 90,
+      "fill": 1.777778,
+      "fit": 0.75
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 180,
+      "fill": 1.333333,
+      "fit": 1.0
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 270,
+      "fill": 1.777778,
+      "fit": 0.75
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 10,
+      "fill": 1.443313,
+      "fit": 0.822139
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 45,
+      "fill": 1.964186,
+      "fit": 0.606092
+    },
+    {
+      "source": [
+        1440,
+        1080
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 100,
+      "fill": 1.924418,
+      "fit": 0.672619
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 0,
+      "fill": 0.5,
+      "fit": 0.375
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 90,
+      "fill": 0.666667,
+      "fit": 0.28125
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 180,
+      "fill": 0.5,
+      "fit": 0.375
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 270,
+      "fill": 0.666667,
+      "fit": 0.28125
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 10,
+      "fill": 0.541242,
+      "fit": 0.308302
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 45,
+      "fill": 0.73657,
+      "fit": 0.227284
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 100,
+      "fill": 0.721657,
+      "fit": 0.252232
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 0,
+      "fill": 0.75,
+      "fit": 0.5625
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 90,
+      "fill": 1.0,
+      "fit": 0.421875
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 180,
+      "fill": 0.75,
+      "fit": 0.5625
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 270,
+      "fill": 1.0,
+      "fit": 0.421875
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 10,
+      "fill": 0.811864,
+      "fit": 0.462453
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 45,
+      "fill": 1.104854,
+      "fit": 0.340926
+    },
+    {
+      "source": [
+        2560,
+        1920
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 100,
+      "fill": 1.082485,
+      "fit": 0.378348
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 0,
+      "fill": 0.32,
+      "fit": 0.24
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 90,
+      "fill": 0.426667,
+      "fit": 0.18
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 180,
+      "fill": 0.32,
+      "fit": 0.24
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 270,
+      "fill": 0.426667,
+      "fit": 0.18
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 10,
+      "fill": 0.346395,
+      "fit": 0.197313
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 45,
+      "fill": 0.471405,
+      "fit": 0.145462
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "rotation": 100,
+      "fill": 0.46186,
+      "fit": 0.161429
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 0,
+      "fill": 0.48,
+      "fit": 0.36
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 90,
+      "fill": 0.64,
+      "fit": 0.27
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 180,
+      "fill": 0.48,
+      "fit": 0.36
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 270,
+      "fill": 0.64,
+      "fit": 0.27
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 10,
+      "fill": 0.519593,
+      "fit": 0.29597
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 45,
+      "fill": 0.707107,
+      "fit": 0.218193
+    },
+    {
+      "source": [
+        4000,
+        3000
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "rotation": 100,
+      "fill": 0.69279,
+      "fit": 0.242143
+    }
+  ],
+  "auto": [
+    {
+      "name": "turn to landscape and back",
+      "steps": [
+        {
+          "angle": 0,
+          "ms": 500,
+          "expect": "up",
+          "accelerometer": [
+            -0.0,
+            9.81,
+            0.0
+          ]
+        },
+        {
+          "angle": 90,
+          "ms": 200,
+          "expect": "up",
+          "accelerometer": [
+            -9.81,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "angle": 90,
+          "ms": 300,
+          "expect": "right",
+          "accelerometer": [
+            -9.81,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "angle": 0,
+          "ms": 500,
+          "expect": "up",
+          "accelerometer": [
+            -0.0,
+            9.81,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no flicker around the diagonal",
+      "steps": [
+        {
+          "angle": 0,
+          "ms": 500,
+          "expect": "up",
+          "accelerometer": [
+            -0.0,
+            9.81,
+            0.0
+          ]
+        },
+        {
+          "angle": 50,
+          "ms": 1000,
+          "expect": "up",
+          "accelerometer": [
+            -7.5149,
+            6.3057,
+            0.0
+          ]
+        },
+        {
+          "angle": 60,
+          "ms": 500,
+          "expect": "right",
+          "accelerometer": [
+            -8.4957,
+            4.905,
+            0.0
+          ]
+        },
+        {
+          "angle": 40,
+          "ms": 1000,
+          "expect": "right",
+          "accelerometer": [
+            -6.3057,
+            7.5149,
+            0.0
+          ]
+        },
+        {
+          "angle": 30,
+          "ms": 500,
+          "expect": "up",
+          "accelerometer": [
+            -4.905,
+            8.4957,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a short bump changes nothing",
+      "steps": [
+        {
+          "angle": 0,
+          "ms": 500,
+          "expect": "up",
+          "accelerometer": [
+            -0.0,
+            9.81,
+            0.0
+          ]
+        },
+        {
+          "angle": 270,
+          "ms": 200,
+          "expect": "up",
+          "accelerometer": [
+            9.81,
+            -0.0,
+            0.0
+          ]
+        },
+        {
+          "angle": 0,
+          "ms": 500,
+          "expect": "up",
+          "accelerometer": [
+            -0.0,
+            9.81,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flat keeps the last position",
+      "steps": [
+        {
+          "angle": 270,
+          "ms": 500,
+          "expect": "left",
+          "accelerometer": [
+            9.81,
+            -0.0,
+            0.0
+          ]
+        },
+        {
+          "angle": 90,
+          "lean": 85,
+          "ms": 1000,
+          "expect": "left",
+          "accelerometer": [
+            -0.855,
+            0.0,
+            9.7727
+          ]
+        },
+        {
+          "angle": 90,
+          "lean": 0,
+          "ms": 500,
+          "expect": "right",
+          "accelerometer": [
+            -9.81,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "across zero degrees",
+      "steps": [
+        {
+          "angle": 350,
+          "ms": 500,
+          "expect": "up",
+          "accelerometer": [
+            1.7035,
+            9.661,
+            0.0
+          ]
+        },
+        {
+          "angle": 10,
+          "ms": 500,
+          "expect": "up",
+          "accelerometer": [
+            -1.7035,
+            9.661,
+            0.0
+          ]
+        },
+        {
+          "angle": 300,
+          "ms": 500,
+          "expect": "left",
+          "accelerometer": [
+            8.4957,
+            4.905,
+            0.0
+          ]
+        },
+        {
+          "angle": 180,
+          "ms": 500,
+          "expect": "down",
+          "accelerometer": [
+            -0.0,
+            -9.81,
+            0.0
+          ]
+        }
+      ]
+    }
+  ]
+}

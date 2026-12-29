@@ -1,0 +1,74 @@
+{
+  "cases": [
+    {
+      "pcFingerprint": "c7a9a54634d8ae0adedaf0058913a590bd2901a0a739c1af5d17badf303d21d0",
+      "phoneFingerprint": "8b052be10efa0e2b1a3973c690686604972e15f7e4fc01f2bc5bd78bcdb85513",
+      "pcNonce": "W_puBb5oEbkl8G5VG7rQXlkYUF5t9vBu6LZqSmPvcKc",
+      "phoneNonce": "je4SwJ3tZp6zK1-XRd9S5zhYQdd_Ad14AwRrahhdEkM",
+      "commitment": "-LYxaurwTK1woFD6ApVag68wKh3Q9Z0TFnfqE6KZb80",
+      "code": "651354",
+      "secret": "a4XvPf97tv6nfNK4Ziyxm3polROejobjB-GHXkVtq34",
+      "pairingTag": "740a27502ec3c0b1",
+      "pcProof": "bsHn6ytcj7Mlu-gZqVVcww9bxrTL_PGegcUlMddD_XU",
+      "phoneProof": "n-AiBbBrLaC3Ci5KhXwxo2W_PN_SvKd2fs-JMJ7G9pI",
+      "pcName": "OFFICE-PC",
+      "qrText": "phonewebcam://pair?v=1&n=OFFICE-PC&f=x6mlRjTYrgre2vAFiROlkL0pAaCnOcGvXRe63zA9IdA&s=a4XvPf97tv6nfNK4Ziyxm3polROejobjB-GHXkVtq34",
+      "discoveryId": "8b052be10efa0e2b"
+    },
+    {
+      "pcFingerprint": "e97bd78e847986aa7c435c667342502720d0674e82464593aa2edfdbd2b6c510",
+      "phoneFingerprint": "58b3adfcc1d69df2966163c87d7b12ce6e1bd3a81339d6ae8d0bfc93aaa28b4b",
+      "pcNonce": "7gacEYZBsGMoHCkvBvyJX5iCeVGmYA8a0SormK7QemY",
+      "phoneNonce": "k2nzFbPyURBuHOLSRhtOaUxWDyFp05sNQxILHqz6EOw",
+      "commitment": "3OreeK2FccbQZBm8QD1uOFzDNNwneYpDcfWiTWmA_hc",
+      "code": "194143",
+      "secret": "VIXLXQOYHMO9mJKQpr4zyjksATJ5pcPD_RChyuV-FGA",
+      "pairingTag": "c6a9c6f7eb87a487",
+      "pcProof": "t97QpFvh9m2DbwlMuxRUsH8F9ogLZkawMi8hcU9OSGg",
+      "phoneProof": "RCpanyVmzi1UrHO_5mtJd4iJMBGmxhfhasqpf6QUYwc",
+      "pcName": "Büro PC & Co",
+      "qrText": "phonewebcam://pair?v=1&n=B%C3%BCro%20PC%20%26%20Co&f=6XvXjoR5hqp8Q1xmc0JQJyDQZ06CRkWTqi7f29K2xRA&s=VIXLXQOYHMO9mJKQpr4zyjksATJ5pcPD_RChyuV-FGA",
+      "discoveryId": "58b3adfcc1d69df2"
+    },
+    {
+      "pcFingerprint": "f20333dfa3a873859b91c1bd3d6b297012c66c2ba5644c38baee6d98e4e04472",
+      "phoneFingerprint": "d5883838d97aa2de9e21edbd036f0c92a951f111490ec9da4d3abe30b663ed0c",
+      "pcNonce": "xZJI1eVUDcESOoslAJ3r1rCPc2Q7pon0Fx3y-hEYzkE",
+      "phoneNonce": "S7VatNWoorsWr4vW6Wa2CsaN1OSCuNkIXU3IPzojcCc",
+      "commitment": "OTRjOMCuHf3cUfW0J-i747IExd_Kus02gbDe5Dt7k2o",
+      "code": "275566",
+      "secret": "3tbAKkvB-3EvO3Hvy4g61bMfTO9qMnsHlXMUPsnHH7M",
+      "pairingTag": "634694d0a0a741bc",
+      "pcProof": "EnaY20H_Gldy24EBDMP6FatMUhCcuN_UKolcm8Z4iW8",
+      "phoneProof": "4WhJzHvtvByc4CtbEAhClp2pOk9Q5tJew2-tDbHidr4",
+      "pcName": "电脑",
+      "qrText": "phonewebcam://pair?v=1&n=%E7%94%B5%E8%84%91&f=8gMz36Ooc4WbkcG9PWspcBLGbCulZEw4uu5tmOTgRHI&s=3tbAKkvB-3EvO3Hvy4g61bMfTO9qMnsHlXMUPsnHH7M",
+      "discoveryId": "d5883838d97aa2de"
+    },
+    {
+      "pcFingerprint": "c1c03c8e376d264a705e243703d6f26756dafbebbb41330558a26019f1742f35",
+      "phoneFingerprint": "520ff83a62be9b4990b990f48cc9561952d47bea0dae8d34e2439baac4fb013c",
+      "pcNonce": "XjPaqW2szvliQ_M4Hng93bQLU--mqO_1vhbzN2Km-T4",
+      "phoneNonce": "4BLHK43Evtt6Dc3mVSHoL4q6Vk7W-v8xCE00QsxvB1w",
+      "commitment": "KkECV2cZjHlTYalG9bxf9iqVZ_dySDZ-jAJ3zKE-H6k",
+      "code": "454897",
+      "secret": "V7sX8_X1Lui5c3vjSuFS_Zdwlq0j8jkLuAujCE1_puI",
+      "pairingTag": "476dece0cfd1ad02",
+      "pcProof": "FnlSQngjWsUyZ7Pf1DP1qB3syy3MAc78H6cq7MBzj1c",
+      "phoneProof": "9qMriiYxpPwwjjxl8KyBsHirLsLiyQJQ8-i5S-q0GkI",
+      "pcName": "a/b?c=d#e%",
+      "qrText": "phonewebcam://pair?v=1&n=a%2Fb%3Fc%3Dd%23e%25&f=wcA8jjdtJkpwXiQ3A9byZ1ba--u7QTMFWKJgGfF0LzU&s=V7sX8_X1Lui5c3vjSuFS_Zdwlq0j8jkLuAujCE1_puI",
+      "discoveryId": "520ff83a62be9b49"
+    }
+  ],
+  "invalidQrTexts": [
+    "",
+    "https://example.com/",
+    "phonewebcam://pair?v=2&n=OFFICE-PC&f=x6mlRjTYrgre2vAFiROlkL0pAaCnOcGvXRe63zA9IdA&s=a4XvPf97tv6nfNK4Ziyxm3polROejobjB-GHXkVtq34",
+    "http://pair?v=1&n=OFFICE-PC&f=x6mlRjTYrgre2vAFiROlkL0pAaCnOcGvXRe63zA9IdA&s=a4XvPf97tv6nfNK4Ziyxm3polROejobjB-GHXkVtq34",
+    "phonewebcam://pair?v=1&n=OFFICE-PC&f=x6mlRjTYrgre2vAFiROlkL0pAaCnOcGvXRe63zA9IdA",
+    "phonewebcam://pair?v=1&n=OFFICE-PC&f=x6mlRjTYrgre2vAFiROlkL0pAaCnOcGvXRe63zA9IdA&s=a4XvPf97tv6nfNK4Ziyxm3polROejobjB-GHXkVtq3",
+    "phonewebcam://pair?v=1&n=OFFICE-PC&f=x6mlRjTYrgre2vAFiROlkL0pAaCnOcGvXRe63zA9IdA&s=a4XvPf97tv6nfNK4Ziyxm3polROejobjB-GHXkVtq34AA",
+    "phonewebcam://pair?v=1&n=OFFICE-PC&f=!x6mlRjTYrgre2vAFiROlkL0pAaCnOcGvXRe63zA9IdA&s=a4XvPf97tv6nfNK4Ziyxm3polROejobjB-GHXkVtq34"
+  ]
+}

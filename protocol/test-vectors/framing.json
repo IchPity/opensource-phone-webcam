@@ -1,0 +1,80 @@
+{
+  "control": [
+    {
+      "hex": "01000000000000267b2274797065223a2270696e67222c226964223a372c2274696d65223a38313233343536377d",
+      "json": "{\"type\":\"ping\",\"id\":7,\"time\":81234567}"
+    },
+    {
+      "hex": "01000000000000347b2274797065223a22627965222c22726561736f6e223a2275736572222c226e6f7465223a224772c3bcc39f6520f09f918b227d",
+      "json": "{\"type\":\"bye\",\"reason\":\"user\",\"note\":\"Grüße 👋\"}"
+    }
+  ],
+  "video": [
+    {
+      "hex": "0201000000000028000000000000000004d78a87050002d0000000016742c01f0000000168ce3c800000000165888040",
+      "keyFrame": true,
+      "sequence": 0,
+      "captureTime": 81234567,
+      "width": 1280,
+      "height": 720,
+      "data": "000000016742c01f0000000168ce3c800000000165888040"
+    },
+    {
+      "hex": "0200000000000018ffffffff00100000000000010780043800000001419a2404",
+      "keyFrame": false,
+      "sequence": 4294967295,
+      "captureTime": 4503599627370497,
+      "width": 1920,
+      "height": 1080,
+      "data": "00000001419a2404"
+    }
+  ],
+  "ignored": [
+    {
+      "why": "unknown flag bits and reserved field on a control message",
+      "hex": "01f0beef000000267b2274797065223a2270696e67222c226964223a372c2274696d65223a38313233343536377d"
+    },
+    {
+      "why": "unknown message type is skipped in a session",
+      "hex": "0900000000000006667574757265"
+    }
+  ],
+  "invalid": [
+    {
+      "why": "control payload over 65536 bytes",
+      "hex": "0100000000010001"
+    },
+    {
+      "why": "video payload over 4 MiB",
+      "hex": "0200000000400001"
+    },
+    {
+      "why": "length with the highest bit set",
+      "hex": "02000000ffffffff"
+    },
+    {
+      "why": "video payload shorter than its header",
+      "hex": "020100000000000f000000000000000000000000000000"
+    },
+    {
+      "why": "control payload is not JSON",
+      "hex": "01000000000000017b"
+    },
+    {
+      "why": "control payload is not an object",
+      "hex": "01000000000000025b5d"
+    },
+    {
+      "why": "type is missing",
+      "hex": "01000000000000027b7d"
+    },
+    {
+      "why": "type is not a string",
+      "hex": "010000000000000a7b2274797065223a317d"
+    },
+    {
+      "why": "payload is not UTF-8",
+      "hex": "010000000000000c7b2274797065223a22ff227d"
+    }
+  ]
+}
