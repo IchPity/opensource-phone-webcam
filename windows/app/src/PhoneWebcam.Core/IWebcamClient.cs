@@ -34,7 +34,8 @@ public interface IWebcamClient : IAsyncDisposable
     void ForgetPhone(string phoneId);
 
     /// <summary>Answers <see cref="ClientState.Pairing"/> when it asks for a confirmation on the PC.</summary>
-    void AnswerPairing(bool codesMatch);
+    /// <param name="prompt">The question the user has seen. The answer is ignored if another one has taken its place.</param>
+    void AnswerPairing(PairingPrompt prompt, bool codesMatch);
 
     /// <summary>Creates a new QR code for pairing, see <see cref="ClientState.Invitation"/>.</summary>
     void CreateInvitation();

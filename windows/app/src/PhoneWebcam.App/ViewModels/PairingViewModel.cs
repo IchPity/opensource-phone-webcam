@@ -29,7 +29,7 @@ public sealed class PairingViewModel : Observable
             if (AsksHere && CanAnswer)
             {
                 _isConfirmed = true;
-                client.AnswerPairing(true);
+                client.AnswerPairing(_prompt!, true);
                 NotifyAll();
             }
         });
@@ -42,7 +42,7 @@ public sealed class PairingViewModel : Observable
 
             if (_prompt!.ConfirmHere)
             {
-                client.AnswerPairing(false);
+                client.AnswerPairing(_prompt, false);
             }
             else
             {

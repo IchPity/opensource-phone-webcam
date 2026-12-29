@@ -128,7 +128,7 @@ public sealed class FakeWebcamClient : IWebcamClient
             Phones = [.. state.Phones.Where(phone => phone.Id != phoneId)],
         });
 
-    public void AnswerPairing(bool codesMatch) => Change(state => codesMatch
+    public void AnswerPairing(PairingPrompt prompt, bool codesMatch) => Change(state => state.Pairing != prompt ? state : codesMatch
         ? Connected(state with { Phones = [.. state.Phones.Select(phone => phone with { IsPaired = true })] }, state.Connection)
         : Disconnected(state, ConnectionProblem.PairingRejected));
 
