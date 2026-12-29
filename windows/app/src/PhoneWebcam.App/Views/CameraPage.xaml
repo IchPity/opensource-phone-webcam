@@ -1,0 +1,63 @@
+<UserControl x:Class="PhoneWebcam.App.Views.CameraPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PhoneWebcam.App.Controls"
+             xmlns:t="clr-namespace:PhoneWebcam.App.Text"
+             xmlns:v="clr-namespace:PhoneWebcam.App.Views">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="18,8,18,10">
+            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding ShowSettings}" VerticalAlignment="Center"
+                    ToolTip="{t:Text Settings}" AutomationProperties.Name="{t:Text Settings}">
+                <c:Icon Data="{StaticResource Icon.Settings}" />
+            </Button>
+            <v:StatusPathView />
+        </DockPanel>
+
+        <ContentControl Grid.Row="1" Content="{Binding Bar}" ContentTemplate="{StaticResource BarNotice}" Margin="24,0,24,14"
+                        Focusable="False" Visibility="{Binding Bar, Converter={c:When}}" />
+
+        <!-- With a phone: the picture, its controls and the position of the phone -->
+        <c:StageLayout Grid.Row="2" Margin="24,0,24,18" Visibility="{Binding HasControls, Converter={c:When}}">
+            <Grid>
+                <Border CornerRadius="12" Background="{DynamicResource SurfaceVariant}" BorderBrush="{DynamicResource ControlBorder}"
+                        BorderThickness="1" />
+                <c:Preview x:Name="Preview">
+                    <c:Preview.Style>
+                        <Style TargetType="c:Preview">
+                            <Style.Triggers>
+                                <!-- An old picture must not look like a live one. -->
+                                <DataTrigger Binding="{Binding Stage, Converter={c:When}}" Value="True">
+                                    <Setter Property="Opacity" Value="0.12" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </c:Preview.Style>
+                </c:Preview>
+                <ContentControl Content="{Binding Stage}" ContentTemplate="{StaticResource StageNotice}" Focusable="False" />
+            </Grid>
+            <v:CameraControls DataContext="{Binding Camera}" Margin="0,14,0,0"
+                              IsEnabled="{Binding DataContext.CanControl, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+        </c:StageLayout>
+        <Border Grid.Column="1" Grid.RowSpan="3" Background="{DynamicResource Surface}" Width="312"
+                Visibility="{Binding HasControls, Converter={c:When}}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <v:PositionPanel DataContext="{Binding Position}" Margin="24,16,20,20"
+                                 IsEnabled="{Binding DataContext.CanControl, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+            </ScrollViewer>
+        </Border>
+
+        <!-- Without a phone: only what to do next -->
+        <ContentControl Grid.Row="2" Content="{Binding Stage}" ContentTemplate="{StaticResource StageNotice}" Focusable="False"
+                        Margin="0,0,0,48" Visibility="{Binding HasControls, Converter={c:When Not=True}}" />
+    </Grid>
+</UserControl>

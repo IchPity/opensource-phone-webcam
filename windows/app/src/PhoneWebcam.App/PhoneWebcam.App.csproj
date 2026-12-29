@@ -5,7 +5,26 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>PhoneWebcam</AssemblyName>
     <RootNamespace>PhoneWebcam.App</RootNamespace>
+    <AssemblyTitle>OpenSource Phone Webcam</AssemblyTitle>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\..\..\assets\windows\phone-webcam.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.10.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Include="..\..\..\..\assets\windows\Logo.xaml" Link="Look\Logo.xaml" />
+    <Resource Include="..\..\..\..\assets\windows\*.ico" LinkBase="Look" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PhoneWebcam.App.Tests" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\PhoneWebcam.Core\PhoneWebcam.Core.csproj" />

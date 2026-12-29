@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Colors from assets/README.md -->
+    <SolidColorBrush x:Key="Background" Color="#0D1415" />
+    <SolidColorBrush x:Key="Surface" Color="#162022" />
+    <SolidColorBrush x:Key="SurfaceVariant" Color="#223032" />
+    <SolidColorBrush x:Key="OnSurface" Color="#E3ECED" />
+    <SolidColorBrush x:Key="OnSurfaceVariant" Color="#A6B8BB" />
+    <SolidColorBrush x:Key="Outline" Color="#7F9296" />
+    <SolidColorBrush x:Key="OutlineVariant" Color="#33444A" />
+    <SolidColorBrush x:Key="Primary" Color="#6FD0DC" />
+    <SolidColorBrush x:Key="OnPrimary" Color="#00363D" />
+    <SolidColorBrush x:Key="PrimaryContainer" Color="#0E4C55" />
+    <SolidColorBrush x:Key="OnPrimaryContainer" Color="#C9ECF0" />
+    <SolidColorBrush x:Key="Live" Color="#6BD68A" />
+    <SolidColorBrush x:Key="LiveContainer" Color="#124D26" />
+    <SolidColorBrush x:Key="OnLiveContainer" Color="#CDEFD6" />
+    <SolidColorBrush x:Key="Warning" Color="#F3BC62" />
+    <SolidColorBrush x:Key="WarningContainer" Color="#5C3A05" />
+    <SolidColorBrush x:Key="OnWarningContainer" Color="#FFE7C2" />
+    <SolidColorBrush x:Key="Error" Color="#FFB0A8" />
+    <SolidColorBrush x:Key="ErrorContainer" Color="#7A1F19" />
+    <SolidColorBrush x:Key="OnErrorContainer" Color="#FADAD7" />
+
+    <!-- Only visible in high contrast -->
+    <SolidColorBrush x:Key="ControlBorder" Color="Transparent" />
+</ResourceDictionary>

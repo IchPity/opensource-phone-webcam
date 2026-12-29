@@ -1,0 +1,130 @@
+<UserControl x:Class="PhoneWebcam.App.Views.CameraControls"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PhoneWebcam.App.Controls"
+             xmlns:t="clr-namespace:PhoneWebcam.App.Text"
+             xmlns:vm="clr-namespace:PhoneWebcam.App.ViewModels">
+    <UserControl.Resources>
+        <!-- A row of radio buttons from a ChoiceList -->
+        <Style x:Key="ChoiceRow" TargetType="ItemsControl">
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
+            <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Cycle" />
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemTemplate">
+                <Setter.Value>
+                    <DataTemplate DataType="{x:Type vm:Choice}">
+                        <RadioButton Content="{Binding Name}" IsChecked="{Binding IsSelected}">
+                            <RadioButton.Style>
+                                <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
+                                    <Setter Property="ToolTip" Value="{Binding Hint}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Hint}" Value="">
+                                            <Setter Property="ToolTip" Value="{x:Null}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </RadioButton.Style>
+                        </RadioButton>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ValueText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeadingFont}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="Width" Value="38" />
+        </Style>
+        <Style x:Key="SmallReset" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Margin" Value="4,0,-4,0" />
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <c:Icon Data="{StaticResource Icon.Reset}" Width="16" Height="16" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <DockPanel>
+            <ToggleButton x:Name="QualityButton" DockPanel.Dock="Right" Tag="{StaticResource Icon.Open}" Margin="12,0,0,0"
+                          VerticalAlignment="Center" Content="{Binding QualityText}" ToolTip="{t:Text Quality}"
+                          IsEnabled="{Binding CanChangeQuality}" Style="{StaticResource DropDown}">
+                <AutomationProperties.Name>
+                    <MultiBinding StringFormat="{}{0}: {1}">
+                        <Binding Path="[Quality]" Source="{x:Static t:Texts.Current}" />
+                        <Binding Path="QualityText" />
+                    </MultiBinding>
+                </AutomationProperties.Name>
+            </ToggleButton>
+            <Border Style="{StaticResource Choices}" HorizontalAlignment="Left"
+                    Visibility="{Binding Cameras.HasAlternatives, Converter={c:When}}">
+                <ItemsControl ItemsSource="{Binding Cameras.Items}" Style="{StaticResource ChoiceRow}"
+                              AutomationProperties.Name="{t:Text Camera}" />
+            </Border>
+        </DockPanel>
+        <Popup PlacementTarget="{Binding ElementName=QualityButton}" Style="{StaticResource Flyout}" Placement="Top" VerticalOffset="-4"
+               IsOpen="{Binding IsChecked, ElementName=QualityButton}">
+            <Border Style="{StaticResource FlyoutBody}" Width="320">
+                <StackPanel>
+                    <TextBlock Text="{t:Text Quality}" Style="{StaticResource Heading}" Margin="0,0,0,12" />
+                    <TextBlock Text="{t:Text Quality_Size}" Style="{StaticResource SmallText}" Margin="0,0,0,4" />
+                    <Border Style="{StaticResource Choices}" HorizontalAlignment="Left">
+                        <ItemsControl ItemsSource="{Binding Sizes.Items}" Style="{StaticResource ChoiceRow}"
+                                      AutomationProperties.Name="{t:Text Quality_Size}" />
+                    </Border>
+                    <TextBlock Text="{t:Text Quality_Fps}" Style="{StaticResource SmallText}" Margin="0,12,0,4" />
+                    <Border Style="{StaticResource Choices}" HorizontalAlignment="Left">
+                        <ItemsControl ItemsSource="{Binding FrameRates.Items}" Style="{StaticResource ChoiceRow}"
+                                      AutomationProperties.Name="{t:Text Quality_Fps}" />
+                    </Border>
+                    <TextBlock Text="{t:Text Quality_Hint}" Style="{StaticResource SmallText}" Margin="0,14,0,0" />
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <c:ColumnsPanel Margin="0,10,0,0" MinColumnWidth="260" Gap="28">
+            <DockPanel Height="38" Visibility="{Binding CanZoom, Converter={c:When}}">
+                <c:Icon Data="{StaticResource Icon.Zoom}" Margin="0,0,8,0" />
+                <TextBlock Text="{t:Text Zoom}" VerticalAlignment="Center" MinWidth="64" Margin="0,0,10,0" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource SmallReset}" Command="{Binding ResetZoom}" IsEnabled="{Binding IsZoomed}"
+                        ToolTip="{t:Text Zoom_Reset}" AutomationProperties.Name="{t:Text Zoom_Reset}" />
+                <TextBlock Text="{Binding ZoomText}" DockPanel.Dock="Right" Style="{StaticResource ValueText}" />
+                <Slider Minimum="{Binding ZoomMinimum}" Maximum="{Binding ZoomMaximum}" Value="{Binding ZoomPosition}"
+                        SmallChange="0.1" LargeChange="0.5" Ticks="{Binding ZoomMarks}" VerticalAlignment="Center"
+                        AutomationProperties.Name="{t:Text Zoom}" />
+            </DockPanel>
+            <DockPanel Height="38" Visibility="{Binding CanChangeExposure, Converter={c:When}}">
+                <c:Icon Data="{StaticResource Icon.Brightness}" Margin="0,0,8,0" />
+                <TextBlock Text="{t:Text Brightness}" VerticalAlignment="Center" MinWidth="64" Margin="0,0,10,0" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource SmallReset}" Command="{Binding ResetExposure}"
+                        IsEnabled="{Binding IsExposureChanged}" ToolTip="{t:Text Brightness_Reset}"
+                        AutomationProperties.Name="{t:Text Brightness_Reset}" />
+                <TextBlock Text="{Binding ExposureText}" DockPanel.Dock="Right" Style="{StaticResource ValueText}" />
+                <Slider Minimum="{Binding ExposureMinimum}" Maximum="{Binding ExposureMaximum}" Value="{Binding ExposurePosition}"
+                        SmallChange="{Binding ExposureStep}" LargeChange="1" Ticks="{Binding ExposureMarks}" VerticalAlignment="Center"
+                        AutomationProperties.Name="{t:Text Brightness}" />
+            </DockPanel>
+        </c:ColumnsPanel>
+
+        <WrapPanel Margin="0,10,0,0">
+            <ToggleButton Content="{t:Text Light}" IsChecked="{Binding Torch.Value}" Tag="{StaticResource Icon.Light}" Margin="0,0,8,0"
+                          ToolTip="{t:Text Light_Hint}" Visibility="{Binding HasTorch, Converter={c:When}}" />
+            <ToggleButton Content="{t:Text FocusLock}" IsChecked="{Binding IsFocusLocked}" Tag="{StaticResource Icon.Focus}" Margin="0,0,8,0"
+                          ToolTip="{t:Text FocusLock_Hint}" />
+            <ToggleButton Content="{t:Text Mirror}" IsChecked="{Binding Mirror.Value}" Tag="{StaticResource Icon.Mirror}"
+                          ToolTip="{t:Text Mirror_Hint}" />
+        </WrapPanel>
+    </StackPanel>
+</UserControl>

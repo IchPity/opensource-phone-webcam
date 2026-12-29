@@ -1,4 +1,17 @@
 <Application x:Class="PhoneWebcam.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             StartupUri="MainWindow.xaml" />
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- The first one holds the colors and is replaced by Theme. -->
+                <ResourceDictionary Source="Look/Light.xaml" />
+                <ResourceDictionary Source="Look/Icons.xaml" />
+                <ResourceDictionary Source="Look/Controls.xaml" />
+                <ResourceDictionary Source="Look/Logo.xaml" />
+                <ResourceDictionary Source="Views/Notices.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,189 @@
+<UserControl x:Class="PhoneWebcam.App.Views.StatusPathView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PhoneWebcam.App.Controls"
+             xmlns:t="clr-namespace:PhoneWebcam.App.Text"
+             xmlns:vm="clr-namespace:PhoneWebcam.App.ViewModels">
+    <UserControl.Resources>
+        <!-- One station on the way of the picture. Tag holds the icon. -->
+        <Style x:Key="Station" TargetType="ButtonBase">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ButtonBase">
+                        <Border x:Name="Body" CornerRadius="10" Background="Transparent" Padding="6">
+                            <DockPanel>
+                                <Border x:Name="Badge" DockPanel.Dock="Left" Width="38" Height="38" CornerRadius="10" Margin="0,0,10,0"
+                                        Background="{DynamicResource SurfaceVariant}" BorderBrush="{DynamicResource ControlBorder}"
+                                        BorderThickness="1" TextElement.Foreground="{DynamicResource OnSurfaceVariant}">
+                                    <Grid>
+                                        <c:Icon Data="{TemplateBinding Tag}" />
+                                        <Ellipse x:Name="LiveDot" Width="10" Height="10" Fill="{DynamicResource Live}" Visibility="Collapsed"
+                                                 HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-3,0"
+                                                 Stroke="{DynamicResource Background}" StrokeThickness="1.5" />
+                                    </Grid>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource SmallText}" TextWrapping="NoWrap"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding State}" Value="On">
+                                <Setter TargetName="Badge" Property="Background" Value="{DynamicResource PrimaryContainer}" />
+                                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="{DynamicResource OnPrimaryContainer}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="Live">
+                                <Setter TargetName="Badge" Property="Background" Value="{DynamicResource LiveContainer}" />
+                                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="{DynamicResource OnLiveContainer}" />
+                                <Setter TargetName="LiveDot" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="Problem">
+                                <Setter TargetName="Badge" Property="Background" Value="{DynamicResource WarningContainer}" />
+                                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="{DynamicResource OnWarningContainer}" />
+                                <Setter Property="Tag" Value="{StaticResource Icon.Warning}" />
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Body" Property="Background" Value="{DynamicResource SurfaceVariant}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The connection between two stations: solid if something flows, otherwise dashed. -->
+        <Style x:Key="Link" TargetType="Line">
+            <Setter Property="X2" Value="1" />
+            <Setter Property="Stretch" Value="Fill" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Stroke" Value="{DynamicResource Outline}" />
+            <Setter Property="StrokeThickness" Value="2" />
+            <Setter Property="StrokeDashArray" Value="1.5,2" />
+            <Setter Property="Margin" Value="4,0" />
+        </Style>
+
+        <Style x:Key="DetailLabel" TargetType="TextBlock" BasedOn="{StaticResource Text}">
+            <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariant}" />
+            <Setter Property="Margin" Value="0,3,24,3" />
+        </Style>
+        <Style x:Key="DetailValue" TargetType="TextBlock" BasedOn="{StaticResource Text}">
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="Margin" Value="0,3" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid MaxWidth="960" HorizontalAlignment="Left">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" MinWidth="44" MaxWidth="120" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" MinWidth="28" MaxWidth="120" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <Button Style="{StaticResource Station}" DataContext="{Binding Path.Phone}" Tag="{StaticResource Icon.Phone}"
+                Command="{Binding DataContext.ShowPhones, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                ToolTip="{t:Text Phones_Title}" />
+
+        <Grid Grid.Column="1">
+            <Line>
+                <Line.Style>
+                    <Style TargetType="Line" BasedOn="{StaticResource Link}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path.Link, Converter={c:When}}" Value="True">
+                                <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                <Setter Property="StrokeDashArray" Value="{x:Null}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Line.Style>
+            </Line>
+            <Border Background="{DynamicResource Background}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="4,0"
+                    TextElement.Foreground="{DynamicResource Primary}"
+                    Visibility="{Binding Path.Link, Converter={c:When}}">
+                <c:Icon Width="18" Height="18">
+                    <c:Icon.Style>
+                        <Style TargetType="c:Icon">
+                            <Setter Property="Data" Value="{StaticResource Icon.Cable}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path.Link}" Value="WiFi">
+                                    <Setter Property="Data" Value="{StaticResource Icon.WiFi}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </c:Icon.Style>
+                </c:Icon>
+            </Border>
+        </Grid>
+
+        <ToggleButton x:Name="PictureButton" Grid.Column="2" Style="{StaticResource Station}" DataContext="{Binding Path.Picture}"
+                      Tag="{StaticResource Icon.Camera}" ToolTip="{t:Text Details_Title}" />
+
+        <Line Grid.Column="3">
+            <Line.Style>
+                <Style TargetType="Line" BasedOn="{StaticResource Link}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Path.IsInUse}" Value="True">
+                            <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                            <Setter Property="StrokeDashArray" Value="{x:Null}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Line.Style>
+        </Line>
+
+        <ToggleButton x:Name="ProgramsButton" Grid.Column="4" Style="{StaticResource Station}" DataContext="{Binding Path.Programs}"
+                      Tag="{StaticResource Icon.Program}" ToolTip="{t:Text Use_Title}" />
+
+        <Popup PlacementTarget="{Binding ElementName=PictureButton}" Style="{StaticResource Flyout}"
+               IsOpen="{Binding IsChecked, ElementName=PictureButton}">
+            <Border Style="{StaticResource FlyoutBody}" MinWidth="300">
+                <StackPanel>
+                    <TextBlock Text="{t:Text Details_Title}" Style="{StaticResource Heading}" Margin="0,0,0,8" />
+                    <TextBlock Text="{t:Text Details_None}" Style="{StaticResource Text}" MaxWidth="280"
+                               Visibility="{Binding Statistics, Converter={c:When Not=True}}" />
+                    <Grid Visibility="{Binding Statistics, Converter={c:When}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{t:Text Details_Size}" Style="{StaticResource DetailLabel}" />
+                        <TextBlock Text="{Binding Details.Size}" Style="{StaticResource DetailValue}" Grid.Column="1" />
+                        <TextBlock Text="{t:Text Details_Fps}" Style="{StaticResource DetailLabel}" Grid.Row="1" />
+                        <TextBlock Text="{Binding Details.Fps}" Style="{StaticResource DetailValue}" Grid.Row="1" Grid.Column="1" />
+                        <TextBlock Text="{t:Text Details_Rate}" Style="{StaticResource DetailLabel}" Grid.Row="2" />
+                        <TextBlock Text="{Binding Details.Rate}" Style="{StaticResource DetailValue}" Grid.Row="2" Grid.Column="1" />
+                        <TextBlock Text="{t:Text Details_Latency}" Style="{StaticResource DetailLabel}" Grid.Row="3" />
+                        <TextBlock Text="{Binding Details.Latency}" Style="{StaticResource DetailValue}" Grid.Row="3" Grid.Column="1" />
+                        <TextBlock Text="{t:Text Details_RoundTrip}" Style="{StaticResource DetailLabel}" Grid.Row="4" />
+                        <TextBlock Text="{Binding Details.RoundTrip}" Style="{StaticResource DetailValue}" Grid.Row="4" Grid.Column="1" />
+                        <TextBlock Text="{t:Text Details_Lost}" Style="{StaticResource DetailLabel}" Grid.Row="5" />
+                        <TextBlock Text="{Binding Details.Lost}" Style="{StaticResource DetailValue}" Grid.Row="5" Grid.Column="1" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <Popup PlacementTarget="{Binding ElementName=ProgramsButton}" Style="{StaticResource Flyout}"
+               IsOpen="{Binding IsChecked, ElementName=ProgramsButton}">
+            <Border Style="{StaticResource FlyoutBody}" Width="340">
+                <StackPanel>
+                    <TextBlock Text="{t:Text Use_Title}" Style="{StaticResource Heading}" Margin="0,0,0,8" />
+                    <TextBlock Text="{t:Text Use_Text}" Style="{StaticResource Text}" />
+                    <Border Background="{DynamicResource PrimaryContainer}" BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1"
+                            CornerRadius="8" Padding="12,8" Margin="0,10">
+                        <TextBlock Text="OpenSource Phone Webcam" FontWeight="SemiBold" Foreground="{DynamicResource OnPrimaryContainer}" />
+                    </Border>
+                    <Button Content="{t:Text Use_Try}" Command="{Binding TryCamera}" />
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

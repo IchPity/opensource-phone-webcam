@@ -1,0 +1,935 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+
+  <!-- General -->
+  <data name="App_Name" xml:space="preserve">
+    <value>Phone Webcam</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>Android phone</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+
+  <!-- Status at the top of the window -->
+  <data name="Path_Phone" xml:space="preserve">
+    <value>Phone: {0}, {1}</value>
+  </data>
+  <data name="Path_Picture" xml:space="preserve">
+    <value>Picture: {0}, {1}</value>
+  </data>
+  <data name="Path_Programs" xml:space="preserve">
+    <value>Programs: {0}, {1}</value>
+  </data>
+  <data name="Path_NoPhone" xml:space="preserve">
+    <value>No phone</value>
+  </data>
+  <data name="Path_NotConnected" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="Path_Connecting" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="Path_Pairing" xml:space="preserve">
+    <value>Pairing…</value>
+  </data>
+  <data name="Path_Reconnecting" xml:space="preserve">
+    <value>Reconnecting…</value>
+  </data>
+  <data name="Path_Usb" xml:space="preserve">
+    <value>By cable</value>
+  </data>
+  <data name="Path_WiFi" xml:space="preserve">
+    <value>Over Wi-Fi</value>
+  </data>
+  <data name="Path_Battery" xml:space="preserve">
+    <value>{0}, battery {1}</value>
+  </data>
+  <data name="Picture_Live" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="Picture_Mode" xml:space="preserve">
+    <value>{0}, {1} fps</value>
+  </data>
+  <data name="Picture_Starting" xml:space="preserve">
+    <value>Starting…</value>
+  </data>
+  <data name="Picture_Starting_Detail" xml:space="preserve">
+    <value>Picture is coming</value>
+  </data>
+  <data name="Picture_Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Picture_Ready_Detail" xml:space="preserve">
+    <value>Camera is off</value>
+  </data>
+  <data name="Picture_None" xml:space="preserve">
+    <value>No picture</value>
+  </data>
+  <data name="Picture_None_Detail" xml:space="preserve">
+    <value>Connect a phone first</value>
+  </data>
+  <data name="Picture_CameraInUse" xml:space="preserve">
+    <value>Camera is busy</value>
+  </data>
+  <data name="Picture_CameraDisabled" xml:space="preserve">
+    <value>Camera is blocked</value>
+  </data>
+  <data name="Picture_CameraPermission" xml:space="preserve">
+    <value>Camera not allowed</value>
+  </data>
+  <data name="Picture_CameraFailed" xml:space="preserve">
+    <value>Camera does not start</value>
+  </data>
+  <data name="Picture_EncoderFailed" xml:space="preserve">
+    <value>Quality is too high</value>
+  </data>
+  <data name="Picture_TooHot" xml:space="preserve">
+    <value>Phone is too hot</value>
+  </data>
+  <data name="Programs_None" xml:space="preserve">
+    <value>No program</value>
+  </data>
+  <data name="Programs_One" xml:space="preserve">
+    <value>1 program</value>
+  </data>
+  <data name="Programs_Many" xml:space="preserve">
+    <value>{0} programs</value>
+  </data>
+  <data name="Programs_UsesCamera" xml:space="preserve">
+    <value>uses the camera</value>
+  </data>
+  <data name="Programs_UseCamera" xml:space="preserve">
+    <value>use the camera</value>
+  </data>
+  <data name="Programs_Stopped" xml:space="preserve">
+    <value>Webcam</value>
+  </data>
+  <data name="Programs_Stopped_Detail" xml:space="preserve">
+    <value>is starting…</value>
+  </data>
+  <data name="Programs_NotInstalled" xml:space="preserve">
+    <value>Webcam missing</value>
+  </data>
+  <data name="Programs_NotInstalled_Detail" xml:space="preserve">
+    <value>not set up in Windows</value>
+  </data>
+  <data name="Programs_Unsupported" xml:space="preserve">
+    <value>Preview only</value>
+  </data>
+  <data name="Programs_Unsupported_Detail" xml:space="preserve">
+    <value>Windows 11 needed</value>
+  </data>
+  <data name="Programs_Failed" xml:space="preserve">
+    <value>Webcam is off</value>
+  </data>
+  <data name="Programs_Failed_Detail" xml:space="preserve">
+    <value>Windows blocks it</value>
+  </data>
+
+  <!-- Details of the picture -->
+  <data name="Details_Title" xml:space="preserve">
+    <value>Connection details</value>
+  </data>
+  <data name="Details_Size" xml:space="preserve">
+    <value>Picture size</value>
+  </data>
+  <data name="Details_Fps" xml:space="preserve">
+    <value>Pictures per second</value>
+  </data>
+  <data name="Details_Rate" xml:space="preserve">
+    <value>Data rate</value>
+  </data>
+  <data name="Details_Latency" xml:space="preserve">
+    <value>Delay, camera to PC</value>
+  </data>
+  <data name="Details_RoundTrip" xml:space="preserve">
+    <value>Response time of the phone</value>
+  </data>
+  <data name="Details_Lost" xml:space="preserve">
+    <value>Skipped pictures</value>
+  </data>
+  <data name="Details_None" xml:space="preserve">
+    <value>The numbers appear as soon as the picture is running.</value>
+  </data>
+
+  <!-- How to use the camera in other programs -->
+  <data name="Use_Title" xml:space="preserve">
+    <value>Use your phone as a webcam</value>
+  </data>
+  <data name="Use_Text" xml:space="preserve">
+    <value>Open Zoom, Teams, OBS or a website with video. In its settings, choose this camera:</value>
+  </data>
+  <data name="Use_Try" xml:space="preserve">
+    <value>Try it with the Windows Camera app</value>
+  </data>
+
+  <!-- In place of the picture: waiting for a phone -->
+  <data name="Wait_None_Title" xml:space="preserve">
+    <value>Which phone should be your webcam?</value>
+  </data>
+  <data name="Wait_None_Text" xml:space="preserve">
+    <value>Set it up once. After that, plugging it in is enough.</value>
+  </data>
+  <data name="Wait_None_Button" xml:space="preserve">
+    <value>Set up a phone</value>
+  </data>
+  <data name="Wait_Away_Title" xml:space="preserve">
+    <value>Waiting for {0}</value>
+  </data>
+  <data name="Wait_Away_Text" xml:space="preserve">
+    <value>Plug it in and switch on Phone Webcam on it. The picture then appears by itself.</value>
+  </data>
+  <data name="Wait_Away_TextWiFi" xml:space="preserve">
+    <value>Switch on Phone Webcam on the phone and allow Wi-Fi there. The picture then appears by itself.</value>
+  </data>
+  <data name="Wait_Away_Button" xml:space="preserve">
+    <value>Other phone</value>
+  </data>
+  <data name="Wait_Cable_Button" xml:space="preserve">
+    <value>Set up the cable</value>
+  </data>
+  <data name="Wait_Ready_Title" xml:space="preserve">
+    <value>{0} is ready</value>
+  </data>
+  <data name="Wait_Ready_Text" xml:space="preserve">
+    <value>Connect it and the picture appears here.</value>
+  </data>
+  <data name="Wait_New_Title" xml:space="preserve">
+    <value>Found a new phone: {0}</value>
+  </data>
+  <data name="Wait_New_Text" xml:space="preserve">
+    <value>Pair it with this PC once. Have the phone at hand.</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Pair" xml:space="preserve">
+    <value>Pair</value>
+  </data>
+  <data name="Route_AppNotOn_Title" xml:space="preserve">
+    <value>Now switch on the app</value>
+  </data>
+  <data name="Route_AppNotOn_Text" xml:space="preserve">
+    <value>{0} is plugged in. Open Phone Webcam on it and tap “Switch on”.</value>
+  </data>
+  <data name="Route_Unauthorized_Title" xml:space="preserve">
+    <value>Allow it on the phone</value>
+  </data>
+  <data name="Route_Unauthorized_Text" xml:space="preserve">
+    <value>{0} asks “Allow USB debugging?”. Tap “Allow”. If you do not see the question, unplug the cable and plug it in again.</value>
+  </data>
+  <data name="Route_Offline_Title" xml:space="preserve">
+    <value>Plug the cable in again</value>
+  </data>
+  <data name="Route_Offline_Text" xml:space="preserve">
+    <value>{0} is plugged in, but does not answer. Unplug the cable and plug it in again.</value>
+  </data>
+
+  <!-- In place of the picture: connecting -->
+  <data name="Stage_Connecting_Title" xml:space="preserve">
+    <value>Connecting to {0}…</value>
+  </data>
+  <data name="Stage_Connecting_TitleAddress" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="Stage_Pairing_Title" xml:space="preserve">
+    <value>Pairing with {0}…</value>
+  </data>
+  <data name="Stage_Pairing_Text" xml:space="preserve">
+    <value>Take the phone in your hand and open Phone Webcam.</value>
+  </data>
+  <data name="Stage_Starting_Title" xml:space="preserve">
+    <value>The picture is coming…</value>
+  </data>
+  <data name="Stage_Reconnecting_Title" xml:space="preserve">
+    <value>Connection lost, trying again…</value>
+  </data>
+  <data name="Stage_Reconnecting_TextUsb" xml:space="preserve">
+    <value>Check the cable. The picture comes back by itself.</value>
+  </data>
+  <data name="Stage_Reconnecting_TextWiFi" xml:space="preserve">
+    <value>Check whether the phone is still in the Wi-Fi. The picture comes back by itself.</value>
+  </data>
+
+  <!-- In place of the picture: the phone has no picture, one entry per StreamProblem -->
+  <data name="Stream_CameraInUse_Title" xml:space="preserve">
+    <value>Another app is using the camera</value>
+  </data>
+  <data name="Stream_CameraInUse_Text" xml:space="preserve">
+    <value>Close it on the phone. The picture then appears by itself.</value>
+  </data>
+  <data name="Stream_CameraDisabled_Title" xml:space="preserve">
+    <value>The camera is blocked on the phone</value>
+  </data>
+  <data name="Stream_CameraDisabled_Text" xml:space="preserve">
+    <value>Allow camera access in the quick settings of the phone. The picture then appears by itself.</value>
+  </data>
+  <data name="Stream_CameraPermission_Title" xml:space="preserve">
+    <value>The app may not use the camera</value>
+  </data>
+  <data name="Stream_CameraPermission_Text" xml:space="preserve">
+    <value>Open Phone Webcam on the phone and allow the camera.</value>
+  </data>
+  <data name="Stream_CameraFailed_Title" xml:space="preserve">
+    <value>The camera of the phone does not start</value>
+  </data>
+  <data name="Stream_CameraFailed_Text" xml:space="preserve">
+    <value>The phone keeps trying. If nothing happens, switch the app on the phone off and on again.</value>
+  </data>
+  <data name="Stream_EncoderFailed_Title" xml:space="preserve">
+    <value>This quality is too much for the phone</value>
+  </data>
+  <data name="Stream_EncoderFailed_Text" xml:space="preserve">
+    <value>HD with 30 pictures per second works on almost every phone.</value>
+  </data>
+  <data name="Stream_EncoderFailed_TextLowest" xml:space="preserve">
+    <value>Switch the app on the phone off and on again.</value>
+  </data>
+  <data name="Stream_TooHot_Title" xml:space="preserve">
+    <value>The phone is too hot</value>
+  </data>
+  <data name="Stream_TooHot_Text" xml:space="preserve">
+    <value>Take off its case and keep it out of the sun. It continues by itself once it has cooled down.</value>
+  </data>
+  <data name="LowerQuality" xml:space="preserve">
+    <value>Switch to HD</value>
+  </data>
+
+  <!-- Why the connection ended, one entry per ConnectionProblem -->
+  <data name="Problem_Unreachable_Title" xml:space="preserve">
+    <value>The phone does not answer</value>
+  </data>
+  <data name="Problem_Unreachable_Text" xml:space="preserve">
+    <value>Switch on Phone Webcam on the phone and allow Wi-Fi there. Phone and PC have to be in the same Wi-Fi.</value>
+  </data>
+  <data name="Problem_AppNotOn_Title" xml:space="preserve">
+    <value>The app on the phone is off</value>
+  </data>
+  <data name="Problem_AppNotOn_Text" xml:space="preserve">
+    <value>Open Phone Webcam on the phone and tap “Switch on”.</value>
+  </data>
+  <data name="Problem_LinkLost_Title" xml:space="preserve">
+    <value>The connection was lost</value>
+  </data>
+  <data name="Problem_LinkLost_Text" xml:space="preserve">
+    <value>Check the cable or the Wi-Fi and connect again.</value>
+  </data>
+  <data name="Problem_SwitchedOff_Title" xml:space="preserve">
+    <value>The app on the phone was switched off</value>
+  </data>
+  <data name="Problem_SwitchedOff_Text" xml:space="preserve">
+    <value>Switch it on again and the picture comes back.</value>
+  </data>
+  <data name="Problem_DisconnectedByPhone_Title" xml:space="preserve">
+    <value>Disconnected on the phone</value>
+  </data>
+  <data name="Problem_DisconnectedByPhone_Text" xml:space="preserve">
+    <value>Connect again whenever you need the picture.</value>
+  </data>
+  <data name="Problem_Unpaired_Title" xml:space="preserve">
+    <value>The phone has removed this PC</value>
+  </data>
+  <data name="Problem_Unpaired_Text" xml:space="preserve">
+    <value>Pair the two again. Have the phone at hand.</value>
+  </data>
+  <data name="Problem_Busy_Title" xml:space="preserve">
+    <value>Another PC is using the phone</value>
+  </data>
+  <data name="Problem_Busy_Text" xml:space="preserve">
+    <value>Disconnect it on the phone and try again.</value>
+  </data>
+  <data name="Problem_PhoneNotReadyForPairing_Title" xml:space="preserve">
+    <value>Open the app on the phone</value>
+  </data>
+  <data name="Problem_PhoneNotReadyForPairing_Text" xml:space="preserve">
+    <value>For pairing, Phone Webcam has to be open on the screen of the phone.</value>
+  </data>
+  <data name="Problem_PairingRejected_Title" xml:space="preserve">
+    <value>The phone said no</value>
+  </data>
+  <data name="Problem_PairingRejected_Text" xml:space="preserve">
+    <value>Someone tapped “Deny” on the phone. If that was a mistake, try again.</value>
+  </data>
+  <data name="Problem_PairingTimedOut_Title" xml:space="preserve">
+    <value>Pairing took too long</value>
+  </data>
+  <data name="Problem_PairingTimedOut_Text" xml:space="preserve">
+    <value>Have the phone at hand and try again.</value>
+  </data>
+  <data name="Problem_PairingFailed_Title" xml:space="preserve">
+    <value>Pairing did not work</value>
+  </data>
+  <data name="Problem_PairingFailed_Text" xml:space="preserve">
+    <value>The security check failed, so nothing was connected. Try again, best with the cable.</value>
+  </data>
+  <data name="Problem_PhoneAppTooOld_Title" xml:space="preserve">
+    <value>The app on the phone is too old</value>
+  </data>
+  <data name="Problem_PhoneAppTooOld_Text" xml:space="preserve">
+    <value>Install the new version on the phone.</value>
+  </data>
+  <data name="Problem_ThisAppTooOld_Title" xml:space="preserve">
+    <value>This program is too old</value>
+  </data>
+  <data name="Problem_ThisAppTooOld_Text" xml:space="preserve">
+    <value>The app on the phone is newer. Install the new version on this PC.</value>
+  </data>
+  <data name="Problem_LocalNetworkBlocked_Title" xml:space="preserve">
+    <value>This PC blocks the connection</value>
+  </data>
+  <data name="Problem_LocalNetworkBlocked_Text" xml:space="preserve">
+    <value>Usually that is a VPN or a firewall program. Pause it, or connect the phone by cable.</value>
+  </data>
+  <data name="Problem_Internal_Title" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="Problem_Internal_Text" xml:space="preserve">
+    <value>Try again. If that does not help, switch the app on the phone off and on again.</value>
+  </data>
+  <data name="ShowDownload" xml:space="preserve">
+    <value>Show the download</value>
+  </data>
+  <data name="GetNewVersion" xml:space="preserve">
+    <value>Get the new version</value>
+  </data>
+  <data name="Reconnect" xml:space="preserve">
+    <value>Connect again</value>
+  </data>
+  <data name="PairAgain" xml:space="preserve">
+    <value>Pair again</value>
+  </data>
+
+  <!-- Bar above the picture -->
+  <data name="Camera_NotInstalled_Title" xml:space="preserve">
+    <value>The webcam is not set up in Windows yet</value>
+  </data>
+  <data name="Camera_NotInstalled_Text" xml:space="preserve">
+    <value>Other programs find it after you have run the installer.</value>
+  </data>
+  <data name="Camera_NotInstalled_Button" xml:space="preserve">
+    <value>Get the installer</value>
+  </data>
+  <data name="Camera_Unsupported_Title" xml:space="preserve">
+    <value>Other programs need Windows 11 for this</value>
+  </data>
+  <data name="Camera_Unsupported_Text" xml:space="preserve">
+    <value>On this PC you see the picture only here.</value>
+  </data>
+  <data name="Camera_Failed_Title" xml:space="preserve">
+    <value>Windows does not start the webcam</value>
+  </data>
+  <data name="Camera_Failed_Text" xml:space="preserve">
+    <value>Check whether apps may use the camera. It is tried again every few seconds.</value>
+  </data>
+  <data name="Camera_Failed_Button" xml:space="preserve">
+    <value>Open camera settings</value>
+  </data>
+  <data name="Hot_Title" xml:space="preserve">
+    <value>The phone is getting hot</value>
+  </data>
+  <data name="Hot_Text" xml:space="preserve">
+    <value>Take off its case or choose a lower quality.</value>
+  </data>
+  <data name="BatteryLow_Title" xml:space="preserve">
+    <value>The phone battery is almost empty</value>
+  </data>
+  <data name="BatteryLow_Text" xml:space="preserve">
+    <value>Only {0} left. Plug the phone in.</value>
+  </data>
+
+  <!-- Position of the phone -->
+  <data name="Position_Title" xml:space="preserve">
+    <value>Phone position</value>
+  </data>
+  <data name="Position_View" xml:space="preserve">
+    <value>As you see it when you look into the camera</value>
+  </data>
+  <data name="Position_Up" xml:space="preserve">
+    <value>Upright, charging port at the bottom</value>
+  </data>
+  <data name="Position_Down" xml:space="preserve">
+    <value>Upside down, charging port at the top</value>
+  </data>
+  <data name="Position_PortLeft" xml:space="preserve">
+    <value>On its side, charging port on the left</value>
+  </data>
+  <data name="Position_PortRight" xml:space="preserve">
+    <value>On its side, charging port on the right</value>
+  </data>
+  <data name="Position_Auto" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="Position_Auto_Hint" xml:space="preserve">
+    <value>Turns the picture when you turn the phone.</value>
+  </data>
+  <data name="Position_Level" xml:space="preserve">
+    <value>Always level</value>
+  </data>
+  <data name="Position_Level_Hint" xml:space="preserve">
+    <value>Keeps the picture level, even if the phone leans at an angle.</value>
+  </data>
+  <data name="Position_Now" xml:space="preserve">
+    <value>Detected: {0}.</value>
+  </data>
+  <data name="Position_LevelNow" xml:space="preserve">
+    <value>The picture stays level, however the phone leans.</value>
+  </data>
+  <data name="Position_Leaning" xml:space="preserve">
+    <value>The phone leans at an angle. “Always level” straightens the picture.</value>
+  </data>
+  <data name="Position_Fixed" xml:space="preserve">
+    <value>Fixed: {0}.</value>
+  </data>
+  <data name="Position_FixedDiffers" xml:space="preserve">
+    <value>Fixed, but the phone lies differently right now. “Automatic” follows it.</value>
+  </data>
+  <data name="Position_Flat" xml:space="preserve">
+    <value>The phone lies flat, so it cannot feel which way is up. Click the position that fits.</value>
+  </data>
+  <data name="Position_NoSensor" xml:space="preserve">
+    <value>This phone cannot feel how it lies. Click the position that fits.</value>
+  </data>
+  <data name="Position_Live" xml:space="preserve">
+    <value>How the phone lies right now</value>
+  </data>
+  <data name="Tilt" xml:space="preserve">
+    <value>Straighten</value>
+  </data>
+  <data name="Tilt_Reset" xml:space="preserve">
+    <value>Set back to 0°</value>
+  </data>
+  <data name="Framing" xml:space="preserve">
+    <value>Fit the picture</value>
+  </data>
+  <data name="Framing_Fill" xml:space="preserve">
+    <value>Fill</value>
+  </data>
+  <data name="Framing_Fill_Hint" xml:space="preserve">
+    <value>No borders, the edges are cut off.</value>
+  </data>
+  <data name="Framing_Fit" xml:space="preserve">
+    <value>Show all</value>
+  </data>
+  <data name="Framing_Fit_Hint" xml:space="preserve">
+    <value>The whole picture with black borders.</value>
+  </data>
+  <data name="Framing_Blur" xml:space="preserve">
+    <value>Soft border</value>
+  </data>
+  <data name="Framing_Blur_Hint" xml:space="preserve">
+    <value>The whole picture with blurred borders.</value>
+  </data>
+
+  <!-- Camera -->
+  <data name="Camera" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="Camera_Main" xml:space="preserve">
+    <value>Main</value>
+  </data>
+  <data name="Camera_Main_Hint" xml:space="preserve">
+    <value>The normal camera on the back, with the best picture</value>
+  </data>
+  <data name="Camera_Ultrawide" xml:space="preserve">
+    <value>Wide</value>
+  </data>
+  <data name="Camera_Ultrawide_Hint" xml:space="preserve">
+    <value>Shows more of the room</value>
+  </data>
+  <data name="Camera_Tele" xml:space="preserve">
+    <value>Tele</value>
+  </data>
+  <data name="Camera_Tele_Hint" xml:space="preserve">
+    <value>Brings you closer</value>
+  </data>
+  <data name="Camera_Front" xml:space="preserve">
+    <value>Selfie</value>
+  </data>
+  <data name="Camera_Front_Hint" xml:space="preserve">
+    <value>The camera on the side of the screen</value>
+  </data>
+  <data name="Camera_Other" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="Camera_Other_Hint" xml:space="preserve">
+    <value>Another camera of the phone</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>Picture quality</value>
+  </data>
+  <data name="Quality_Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Quality_Fps" xml:space="preserve">
+    <value>Pictures per second</value>
+  </data>
+  <data name="Quality_Hint" xml:space="preserve">
+    <value>HD with 30 pictures is right for video calls. More needs a fast connection and warms up the phone.</value>
+  </data>
+  <data name="Zoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="Brightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="Brightness_Reset" xml:space="preserve">
+    <value>Normal brightness</value>
+  </data>
+  <data name="Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Light_Hint" xml:space="preserve">
+    <value>Switches on the lamp of the phone</value>
+  </data>
+  <data name="FocusLock" xml:space="preserve">
+    <value>Lock focus</value>
+  </data>
+  <data name="FocusLock_Hint" xml:space="preserve">
+    <value>Keeps the current distance sharp, so that the picture does not hunt for focus</value>
+  </data>
+  <data name="Mirror" xml:space="preserve">
+    <value>Mirror</value>
+  </data>
+  <data name="Mirror_Hint" xml:space="preserve">
+    <value>Swaps left and right for everyone. Text is then reversed</value>
+  </data>
+
+  <!-- Phones -->
+  <data name="Phones_Title" xml:space="preserve">
+    <value>Phones</value>
+  </data>
+  <data name="Phones_None" xml:space="preserve">
+    <value>No phone has been set up yet.</value>
+  </data>
+  <data name="Phones_Add" xml:space="preserve">
+    <value>Set up a phone</value>
+  </data>
+  <data name="Phones_Connected_Usb" xml:space="preserve">
+    <value>Connected by cable</value>
+  </data>
+  <data name="Phones_Connected_WiFi" xml:space="preserve">
+    <value>Connected over Wi-Fi</value>
+  </data>
+  <data name="Phones_Ready_Usb" xml:space="preserve">
+    <value>Ready, by cable</value>
+  </data>
+  <data name="Phones_Ready_WiFi" xml:space="preserve">
+    <value>Ready, over Wi-Fi</value>
+  </data>
+  <data name="Phones_Away" xml:space="preserve">
+    <value>Out of reach. Plug it in or switch on Phone Webcam on it.</value>
+  </data>
+  <data name="Phones_New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Phones_Disconnect" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="Phones_Forget" xml:space="preserve">
+    <value>Forget</value>
+  </data>
+  <data name="Phones_Forget_Name" xml:space="preserve">
+    <value>Forget {0}</value>
+  </data>
+  <data name="Phones_Forget_Question" xml:space="preserve">
+    <value>Forget {0}? To use it again, you have to pair it again.</value>
+  </data>
+  <data name="Phones_Address_Title" xml:space="preserve">
+    <value>Connect by address</value>
+  </data>
+  <data name="Phones_Address_Text" xml:space="preserve">
+    <value>If the phone does not appear in the list: its address is shown in the app on the page “PC”.</value>
+  </data>
+  <data name="Phones_Address_Label" xml:space="preserve">
+    <value>Address of the phone, for example 192.168.0.23</value>
+  </data>
+  <data name="Phones_Address_Wrong" xml:space="preserve">
+    <value>This is not an address. It looks like this: 192.168.0.23</value>
+  </data>
+
+  <!-- adb -->
+  <data name="Adb_Missing_Title" xml:space="preserve">
+    <value>The cable needs a small tool from Google</value>
+  </data>
+  <data name="Adb_Missing_Text" xml:space="preserve">
+    <value>It is called adb and lets this PC talk to the phone over USB. It is downloaded from dl.google.com (about 8 MB) and stored only for your user account. Google’s terms of use apply.</value>
+  </data>
+  <data name="Adb_Failed_Title" xml:space="preserve">
+    <value>The cable connection does not start</value>
+  </data>
+  <data name="Adb_Failed_Text" xml:space="preserve">
+    <value>The tool adb from Google does not answer. Download it again from dl.google.com (about 8 MB). Google’s terms of use apply.</value>
+  </data>
+  <data name="Adb_Install" xml:space="preserve">
+    <value>Download adb</value>
+  </data>
+  <data name="Adb_Terms" xml:space="preserve">
+    <value>Read Google’s terms</value>
+  </data>
+  <data name="Adb_Installing" xml:space="preserve">
+    <value>Downloading adb…</value>
+  </data>
+  <data name="Adb_InstallFailed" xml:space="preserve">
+    <value>The download did not work. Check the internet connection and try again.</value>
+  </data>
+
+  <!-- Guide -->
+  <data name="Guide_Title" xml:space="preserve">
+    <value>Set up a phone</value>
+  </data>
+  <data name="Guide_Step" xml:space="preserve">
+    <value>Step {0} of {1}</value>
+  </data>
+  <data name="Guide_App_Title" xml:space="preserve">
+    <value>Get the app on the phone</value>
+  </data>
+  <data name="Guide_App_1" xml:space="preserve">
+    <value>Scan this code with the camera of the phone. It opens the download page.</value>
+  </data>
+  <data name="Guide_App_2" xml:space="preserve">
+    <value>Download the file that ends in .apk and open it.</value>
+  </data>
+  <data name="Guide_App_3" xml:space="preserve">
+    <value>Android asks whether your browser may install apps. Allow it: the app is not in the Play Store.</value>
+  </data>
+  <data name="Guide_App_Code" xml:space="preserve">
+    <value>QR code with the address of the download page</value>
+  </data>
+  <data name="Guide_App_Done" xml:space="preserve">
+    <value>The app is on the phone</value>
+  </data>
+  <data name="Guide_Way_Title" xml:space="preserve">
+    <value>How do you want to connect it?</value>
+  </data>
+  <data name="Guide_Way_Cable" xml:space="preserve">
+    <value>By cable</value>
+  </data>
+  <data name="Guide_Way_Cable_Text" xml:space="preserve">
+    <value>Fastest and most reliable, and it charges the phone. Needs a setting on the phone, once.</value>
+  </data>
+  <data name="Guide_Way_WiFi" xml:space="preserve">
+    <value>Over Wi-Fi</value>
+  </data>
+  <data name="Guide_Way_WiFi_Text" xml:space="preserve">
+    <value>Without a cable, set up in a minute. Phone and PC have to be in the same Wi-Fi.</value>
+  </data>
+  <data name="Guide_Cable_Title" xml:space="preserve">
+    <value>Connect by cable</value>
+  </data>
+  <data name="Guide_Cable_Developer" xml:space="preserve">
+    <value>Open the settings on the phone and there “About phone”. Tap “Build number” seven times. On a Samsung it is under “Software information”.</value>
+  </data>
+  <data name="Guide_Cable_Debugging" xml:space="preserve">
+    <value>Search the settings for “USB debugging” and switch it on.</value>
+  </data>
+  <data name="Guide_Cable_Plug" xml:space="preserve">
+    <value>Plug the phone into this PC. It asks “Allow USB debugging?”. Tap “Allow”.</value>
+  </data>
+  <data name="Guide_Cable_SwitchOn" xml:space="preserve">
+    <value>Open Phone Webcam on the phone and tap “Switch on”.</value>
+  </data>
+  <data name="Guide_Cable_Note" xml:space="preserve">
+    <value>USB debugging gives a PC access to the phone. Only allow it for your own PC.</value>
+  </data>
+  <data name="Guide_Cable_Waiting" xml:space="preserve">
+    <value>Waiting for the phone…</value>
+  </data>
+  <data name="Guide_Cable_Unauthorized" xml:space="preserve">
+    <value>Phone found. Now tap “Allow” on it.</value>
+  </data>
+  <data name="Guide_Cable_Offline" xml:space="preserve">
+    <value>The phone does not answer. Unplug the cable and plug it in again.</value>
+  </data>
+  <data name="Guide_Cable_AppNotOn" xml:space="preserve">
+    <value>{0} found. Now switch on the app on it.</value>
+  </data>
+  <data name="Guide_Cable_Ready" xml:space="preserve">
+    <value>{0} is ready.</value>
+  </data>
+  <data name="Guide_WiFi_Title" xml:space="preserve">
+    <value>Connect over Wi-Fi</value>
+  </data>
+  <data name="Guide_WiFi_1" xml:space="preserve">
+    <value>Open Phone Webcam on the phone and tap “Switch on”.</value>
+  </data>
+  <data name="Guide_WiFi_2" xml:space="preserve">
+    <value>Go to the page “PC” and switch on “Allow Wi-Fi”.</value>
+  </data>
+  <data name="Guide_WiFi_3" xml:space="preserve">
+    <value>Tap “Scan QR code” and hold the phone in front of this code.</value>
+  </data>
+  <data name="Guide_WiFi_Code" xml:space="preserve">
+    <value>QR code for pairing</value>
+  </data>
+  <data name="Guide_WiFi_Valid" xml:space="preserve">
+    <value>Valid for {0} minutes</value>
+  </data>
+  <data name="Guide_WiFi_Note" xml:space="preserve">
+    <value>It does not work? A guest Wi-Fi often keeps devices apart. Then use your normal Wi-Fi or the cable.</value>
+  </data>
+  <data name="Guide_WiFi_Address" xml:space="preserve">
+    <value>Type in the address instead</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+
+  <!-- Pairing -->
+  <data name="Pairing_Title" xml:space="preserve">
+    <value>Does {0} show the same number?</value>
+  </data>
+  <data name="Pairing_TextPhone" xml:space="preserve">
+    <value>If the numbers are the same, tap “Allow” on the phone.</value>
+  </data>
+  <data name="Pairing_TextBoth" xml:space="preserve">
+    <value>If the numbers are the same, tap “Allow” on the phone and confirm it here too.</value>
+  </data>
+  <data name="Pairing_Yes" xml:space="preserve">
+    <value>Yes, the same</value>
+  </data>
+  <data name="Pairing_No" xml:space="preserve">
+    <value>No, different</value>
+  </data>
+  <data name="Pairing_Code" xml:space="preserve">
+    <value>Number to compare: {0}</value>
+  </data>
+
+  <!-- Settings -->
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings_Language_System" xml:space="preserve">
+    <value>Like Windows</value>
+  </data>
+  <data name="Settings_Language_English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Settings_Language_German" xml:space="preserve">
+    <value>Deutsch</value>
+  </data>
+  <data name="Settings_Program" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="Settings_Autostart" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="Settings_Autostart_Hint" xml:space="preserve">
+    <value>Runs in the background, next to the clock.</value>
+  </data>
+  <data name="Settings_CloseTitle" xml:space="preserve">
+    <value>When you close the window</value>
+  </data>
+  <data name="Settings_Close_Ask" xml:space="preserve">
+    <value>Ask</value>
+  </data>
+  <data name="Settings_Close_Keep" xml:space="preserve">
+    <value>Keep running</value>
+  </data>
+  <data name="Settings_Close_Exit" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="Settings_Connection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="Settings_AutoConnect" xml:space="preserve">
+    <value>Connect by itself</value>
+  </data>
+  <data name="Settings_AutoConnect_Hint" xml:space="preserve">
+    <value>As soon as a paired phone can be reached.</value>
+  </data>
+  <data name="Settings_OnDemand" xml:space="preserve">
+    <value>Phone camera only when needed</value>
+  </data>
+  <data name="Settings_OnDemand_Hint" xml:space="preserve">
+    <value>It is on while a program uses it or you see the preview. That saves battery.</value>
+  </data>
+  <data name="Settings_About" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Settings_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Settings_License" xml:space="preserve">
+    <value>Free and open source under the MIT license. Includes QRCoder (MIT) by Raffael Herrmann and Shane Krueger.</value>
+  </data>
+  <data name="Settings_Source" xml:space="preserve">
+    <value>Source code on GitHub</value>
+  </data>
+  <data name="Settings_Files" xml:space="preserve">
+    <value>Open folder with logs</value>
+  </data>
+
+  <!-- Closing the window -->
+  <data name="Closing_Title" xml:space="preserve">
+    <value>Keep running in the background?</value>
+  </data>
+  <data name="Closing_Text" xml:space="preserve">
+    <value>Then other programs can still use the camera. You find Phone Webcam at the bottom right, next to the clock.</value>
+  </data>
+  <data name="Closing_Keep" xml:space="preserve">
+    <value>Keep running</value>
+  </data>
+  <data name="Closing_Exit" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="Closing_Remember" xml:space="preserve">
+    <value>Remember my choice</value>
+  </data>
+
+  <!-- Notification area -->
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Open Phone Webcam</value>
+  </data>
+  <data name="Tray_Connect" xml:space="preserve">
+    <value>Connect {0}</value>
+  </data>
+  <data name="Tray_Disconnect" xml:space="preserve">
+    <value>Disconnect {0}</value>
+  </data>
+  <data name="Tray_Exit" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="Tray_Tip" xml:space="preserve">
+    <value>Phone Webcam: {0}</value>
+  </data>
+
+  <!-- After a crash -->
+  <data name="Crash_Title" xml:space="preserve">
+    <value>Phone Webcam has to close</value>
+  </data>
+  <data name="Crash_Text" xml:space="preserve">
+    <value>An unexpected error happened. A report was saved on this PC. It is not sent anywhere:</value>
+  </data>
+  <data name="Crash_Restart" xml:space="preserve">
+    <value>Start again</value>
+  </data>
+  <data name="Crash_Folder" xml:space="preserve">
+    <value>Show the report</value>
+  </data>
+</root>

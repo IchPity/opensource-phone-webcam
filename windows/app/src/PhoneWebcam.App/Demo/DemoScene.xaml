@@ -1,0 +1,80 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- What the simulated phone films. The camera looks at (0,0) and sees about 1440 x 1080. -->
+    <DrawingGroup x:Key="DemoScene">
+        <!-- Wall and floor -->
+        <GeometryDrawing Geometry="M-3000,-3000 H3000 V3000 H-3000 Z">
+            <GeometryDrawing.Brush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Offset="0.3" Color="#EFE6D8" />
+                    <GradientStop Offset="0.6" Color="#DCCDB8" />
+                </LinearGradientBrush>
+            </GeometryDrawing.Brush>
+        </GeometryDrawing>
+
+        <!-- Window with hills -->
+        <GeometryDrawing Brush="#FBF8F2" Geometry="M-1090,-700 H-430 V150 H-1090 Z" />
+        <GeometryDrawing Geometry="M-1055,-665 H-465 V115 H-1055 Z">
+            <GeometryDrawing.Brush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Offset="0" Color="#8CC6E0" />
+                    <GradientStop Offset="0.75" Color="#E8F3EE" />
+                </LinearGradientBrush>
+            </GeometryDrawing.Brush>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#FFE9B0" Geometry="M-660,-470 a58,58 0 1 0 116,0 a58,58 0 1 0 -116,0 Z" />
+        <GeometryDrawing Brush="#9DBFA0" Geometry="M-1055,-60 C-960,-190 -860,-170 -770,-70 C-690,-150 -560,-170 -465,-50 V115 H-1055 Z" />
+        <GeometryDrawing Brush="#6F9F7C" Geometry="M-1055,40 C-930,-60 -820,-10 -720,40 C-620,-30 -540,-20 -465,20 V115 H-1055 Z" />
+        <GeometryDrawing Brush="#FBF8F2" Geometry="M-774,-665 h28 v780 h-28 Z M-1055,-300 h590 v26 h-590 Z" />
+        <GeometryDrawing Brush="#EDE4D6" Geometry="M-1120,150 H-400 V190 H-1120 Z" />
+
+        <!-- Shelves with books -->
+        <GeometryDrawing Brush="#A8744B" Geometry="M420,-330 H1130 V-300 H420 Z M420,40 H1130 V70 H420 Z" />
+        <GeometryDrawing Brush="#2F6F78" Geometry="M470,-560 h62 v230 h-62 Z M880,-190 h70 v230 h-70 Z" />
+        <GeometryDrawing Brush="#D98F5C" Geometry="M538,-520 h50 v190 h-50 Z M956,-150 h48 v190 h-48 Z" />
+        <GeometryDrawing Brush="#F3E3BF" Geometry="M594,-585 h44 v255 h-44 Z M1010,-210 h44 v250 h-44 Z" />
+        <GeometryDrawing Brush="#7A3E48" Geometry="M644,-540 h70 v210 h-70 Z" />
+        <GeometryDrawing Brush="#E9EFEF" Geometry="M790,-600 h250 v270 h-250 Z" />
+        <GeometryDrawing Brush="#5FA3AC" Geometry="M812,-578 h206 v226 h-206 Z" />
+        <GeometryDrawing Brush="#F3E3BF" Geometry="M812,-420 C870,-480 920,-460 960,-420 C985,-440 1005,-430 1018,-420 V-352 H812 Z" />
+        <!-- Plant -->
+        <GeometryDrawing Brush="#4F8A63" Geometry="M590,-60 C520,-150 520,-230 560,-270 C610,-220 620,-140 600,-60 Z M610,-60 C600,-170 650,-250 710,-260 C720,-190 690,-110 620,-55 Z M620,-55 C680,-120 750,-140 790,-120 C770,-70 700,-40 625,-45 Z M585,-55 C530,-110 480,-120 450,-100 C470,-60 530,-40 590,-45 Z" />
+        <GeometryDrawing Brush="#C4694A" Geometry="M545,-60 H675 L655,40 H565 Z" />
+
+        <!-- Person -->
+        <GeometryDrawing Brush="#33261F" Geometry="M-205,-90 C-215,-260 -110,-325 5,-322 C125,-320 215,-255 205,-85 C205,0 190,70 165,110 H-165 C-190,65 -205,0 -205,-90 Z" />
+        <GeometryDrawing Brush="#C98B66" Geometry="M-78,90 H78 V260 C78,320 -78,320 -78,260 Z" />
+        <GeometryDrawing Brush="#1F6770" Geometry="M-440,3000 V520 C-440,360 -330,290 -205,262 L-95,232 C-60,300 60,300 95,232 L205,262 C330,290 440,360 440,520 V3000 Z" />
+        <GeometryDrawing Brush="#2C8791" Geometry="M-118,226 C-70,330 70,330 118,226 L140,238 C100,370 -100,370 -140,238 Z" />
+        <GeometryDrawing Brush="#E0A57F" Geometry="M-178,-50 a26,42 0 1 0 0.1,0 Z M178,-50 a26,42 0 1 0 0.1,0 Z" />
+        <GeometryDrawing Brush="#E8B18B" Geometry="M-165,-80 C-165,-215 -95,-262 0,-262 C95,-262 165,-215 165,-80 C165,70 90,172 0,172 C-90,172 -165,70 -165,-80 Z" />
+        <GeometryDrawing Brush="#33261F" Geometry="M-178,-70 C-170,-160 -120,-190 -50,-196 C40,-200 100,-215 122,-250 C170,-210 182,-150 176,-70 C196,-160 180,-290 40,-310 C-120,-325 -205,-220 -178,-70 Z" />
+        <GeometryDrawing Brush="#2A201B" Geometry="M-82,-42 a14,17 0 1 0 28,0 a14,17 0 1 0 -28,0 Z M54,-42 a14,17 0 1 0 28,0 a14,17 0 1 0 -28,0 Z" />
+        <GeometryDrawing Geometry="M-104,-98 C-88,-112 -58,-112 -40,-100 M40,-100 C58,-112 88,-112 104,-98">
+            <GeometryDrawing.Pen>
+                <Pen Brush="#33261F" Thickness="12" StartLineCap="Round" EndLineCap="Round" />
+            </GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M-6,-20 C-14,10 -20,24 -4,30 H8 M-52,84 C-24,112 28,112 54,82">
+            <GeometryDrawing.Pen>
+                <Pen Brush="#A9623F" Thickness="9" StartLineCap="Round" EndLineCap="Round" />
+            </GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M-124,-66 h104 v28 a44,44 0 0 1 -44,44 h-16 a44,44 0 0 1 -44,-44 Z M20,-66 h104 v28 a44,44 0 0 1 -44,44 h-16 a44,44 0 0 1 -44,-44 Z M-20,-50 C-8,-58 8,-58 20,-50">
+            <GeometryDrawing.Pen>
+                <Pen Brush="#3B4A4D" Thickness="8" LineJoin="Round" />
+            </GeometryDrawing.Pen>
+        </GeometryDrawing>
+
+        <!-- Desk with a mug -->
+        <GeometryDrawing Brush="#8A5A3C" Geometry="M-3000,640 H3000 V3000 H-3000 Z" />
+        <GeometryDrawing Brush="#A87048" Geometry="M-3000,640 H3000 V668 H-3000 Z" />
+        <GeometryDrawing Geometry="M636,500 h34 a34,40 0 0 1 0,84 h-34">
+            <GeometryDrawing.Pen>
+                <Pen Brush="#F4EFE6" Thickness="18" />
+            </GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#F4EFE6" Geometry="M500,470 H640 V620 A30,30 0 0 1 610,650 H530 A30,30 0 0 1 500,620 Z" />
+        <GeometryDrawing Brush="#2C8791" Geometry="M500,520 H640 V556 H500 Z" />
+    </DrawingGroup>
+</ResourceDictionary>
