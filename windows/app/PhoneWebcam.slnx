@@ -5,6 +5,7 @@
     <Project Path="src/PhoneWebcam.Simulator/PhoneWebcam.Simulator.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/PhoneWebcam.App.Tests/PhoneWebcam.App.Tests.csproj" />
     <Project Path="tests/PhoneWebcam.Core.Tests/PhoneWebcam.Core.Tests.csproj" />
   </Folder>
 </Solution>
