@@ -28,19 +28,6 @@ HRESULT MediaSource::Initialize(IMFAttributes* attributes)
 	RETURN_IF_FAILED(collection->AddProfile(profile.get()));
 	RETURN_IF_FAILED(SetUnknown(MF_DEVICEMFT_SENSORPROFILE_COLLECTION, collection.get()));
 
-	try
-	{
-		auto appInfo = winrt::Windows::ApplicationModel::AppInfo::Current();
-		if (appInfo)
-		{
-			RETURN_IF_FAILED(SetString(MF_VIRTUALCAMERA_CONFIGURATION_APP_PACKAGE_FAMILY_NAME, appInfo.PackageFamilyName().data()));
-		}
-	}
-	catch (...)
-	{
-		WINTRACE(L"MediaSource::Initialize no AppX");
-	}
-
 	auto streams = wil::make_unique_cotaskmem_array<wil::com_ptr_nothrow<IMFStreamDescriptor>>(_streams.size());
 	for (uint32_t i = 0; i < streams.size(); i++)
 	{
@@ -303,7 +290,7 @@ STDMETHODIMP MediaSource::SetD3DManager(IUnknown* pManager)
 }
 
 // IMFGetService
-STDMETHODIMP MediaSource::GetService(REFGUID siid, REFIID iid, LPVOID* ppvObject)
+STDMETHODIMP MediaSource::GetService(REFGUID siid, REFIID iid, LPVOID*)
 {
 	if (iid == __uuidof(IMFDeviceController) || iid == __uuidof(IMFDeviceController2))
 		return MF_E_UNSUPPORTED_SERVICE;

@@ -7,9 +7,6 @@ const std::string GUID_ToStringA(const GUID& guid, bool resolve = true);
 const std::wstring PROPVARIANT_ToString(const PROPVARIANT& pv);
 D2D1_COLOR_F HSL2RGB(const float h, const float s, const float l);
 const std::wstring GetProcessName(DWORD pid);
-const LSTATUS RegWriteKey(HKEY key, PCWSTR path, HKEY* outKey);
-const LSTATUS RegWriteValue(HKEY key, PCWSTR name, const std::wstring& value);
-const LSTATUS RegWriteValue(HKEY key, PCWSTR name, DWORD value);
 HRESULT RGB32ToNV12(BYTE* input, ULONG inputSize, LONG inputStride, UINT width, UINT height, BYTE* output, ULONG ouputSize, LONG outputStride);
 
 _Ret_range_(== , _expr)
@@ -59,17 +56,3 @@ namespace winrt
 	}
 }
 
-struct registry_traits
-{
-	using type = HKEY;
-
-	static void close(type value) noexcept
-	{
-		WINRT_VERIFY_(ERROR_SUCCESS, RegCloseKey(value));
-	}
-
-	static constexpr type invalid() noexcept
-	{
-		return nullptr;
-	}
-};

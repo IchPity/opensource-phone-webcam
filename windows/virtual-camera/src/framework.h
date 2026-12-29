@@ -1,6 +1,5 @@
 #pragma once
 
-#define WIN32_LEAN_AND_MEAN             // Exclude rarely-used stuff from Windows headers
 
 #define _CRTDBG_MAP_ALLOC
 #include <cstdlib>
@@ -32,7 +31,6 @@
 #include <dwrite.h>
 #include <wincodec.h>
 #include <uuids.h>
-#include "winrt\Windows.ApplicationModel.h"
 
 // std
 #include <string>
@@ -44,13 +42,12 @@
 #include "wil/win32_helpers.h"
 #include "wil/com.h"
 
-// C++/WinRT, requires "Microsoft.Windows.CppWinRT" nuget
+// C++/WinRT
 #include "winrt/base.h"
 
 // project globals
 #include "wintrace.h"
 
-#pragma comment(lib, "mfsensorgroup")
 // 3cad447d-f283-4af4-a3b2-6f5363309f52
 extern GUID CLSID_VCam;
 

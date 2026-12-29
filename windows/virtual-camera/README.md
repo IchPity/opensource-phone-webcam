@@ -1,24 +1,24 @@
 # Virtual Camera
 
-The Windows virtual camera (milestone 1). It currently shows a generated test pattern. See [NOTICE.md](NOTICE.md) for the origin of the code.
-
-| Folder | Content |
-|---|---|
-| `VCamSampleSource` | Media source DLL, loaded by the Windows camera services |
-| `VCamSample` | Small program that keeps the camera active while its window is open |
+The Media Foundation media source that Windows loads as the camera **OpenSource Phone Webcam**. It currently shows a generated test pattern. See [NOTICE.md](NOTICE.md) for the origin of the code.
 
 ## Build
 
 Needs Windows 11 and Visual Studio 2022 (or Build Tools) with the C++ workload. In a Developer PowerShell, in this folder:
 
 ```powershell
-msbuild VCamSample.sln -t:Restore,Build -p:RestorePackagesConfig=true -p:Configuration=Release -p:Platform=x64
+msbuild PhoneWebcam.VirtualCamera.sln -t:Restore,Build -p:RestorePackagesConfig=true -p:Configuration=Release -p:Platform=x64
 ```
 
-## Test
+`-p:Platform=ARM64` builds for Windows on ARM. The result is `x64\Release\PhoneWebcam.VirtualCamera.dll` or `ARM64\Release\PhoneWebcam.VirtualCamera.dll`.
 
-1. `.\register.ps1` (asks for administrator rights)
-2. Start `C:\Program Files\OpenSourcePhoneWebcam\VCamSample.exe`
-3. Open the Windows Camera app and select **OpenSource Phone Webcam**
+## Try it on this PC
 
-To remove it again: `.\register.ps1 -Unregister`
+In a PowerShell with administrator rights:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File register.ps1
+powershell -ExecutionPolicy Bypass -File register.ps1 -Unregister
+```
+
+The first command registers the DLL, the second one removes it again. The camera appears as soon as a program creates it with `MFCreateVirtualCamera`, as the Windows app does.

@@ -267,7 +267,7 @@ HRESULT FrameGenerator::Generate(IMFSample* sample, REFGUID format, IMFSample** 
 					}
 					else
 					{
-						hr = (wicSize != length || wicStride != pitch) ? E_FAIL : S_OK;
+						hr = (wicSize != length || wicStride != static_cast<UINT>(pitch)) ? E_FAIL : S_OK;
 						if (SUCCEEDED(hr))
 						{
 							if (assert_true(wicPointer)) // WIC annotation is currently wrong on GetDataPointer wicPointer arg

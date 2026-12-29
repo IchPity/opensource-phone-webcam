@@ -1,45 +1,58 @@
-# Installs or removes the virtual camera for local testing.
-#   register.ps1               copy the build output to Program Files and register it
-#   register.ps1 -Unregister   unregister and delete the copy
-# Asks for administrator rights, because Windows only loads cameras registered machine-wide.
-param([switch]$Unregister)
+#Requires -RunAsAdministrator
+<#
+.SYNOPSIS
+Registers the virtual camera of this folder on this PC for testing, or removes it again.
+
+.DESCRIPTION
+Windows loads the DLL into its camera services. They only find it if it is registered for the whole machine, and can
+only read it from a folder that is open to every account. So this script copies the DLL to Program Files.
+
+.PARAMETER Dll
+The DLL to register. By default the release build for this PC.
+
+.PARAMETER Unregister
+Remove the registration and the copy.
+#>
+param(
+    [string]$Dll = "$PSScriptRoot\$(if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'ARM64' } else { 'x64' })\Release\PhoneWebcam.VirtualCamera.dll",
+    [switch]$Unregister
+)
 
 $ErrorActionPreference = 'Stop'
+$class = 'HKLM:\Software\Classes\CLSID\{124d9465-cbc4-4f96-b4b9-20078afe19f4}'
+$folder = "$env:ProgramFiles\OpenSource Phone Webcam Test"
+$target = "$folder\PhoneWebcam.VirtualCamera.dll"
 
-$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
-    [Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $isAdmin) {
-    $arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`""
-    if ($Unregister) { $arguments += ' -Unregister' }
-    $process = Start-Process powershell.exe -Verb RunAs -ArgumentList $arguments -Wait -PassThru
-    if ($process.ExitCode -eq 0) { Write-Host 'Done.' } else { Write-Host "Failed with exit code $($process.ExitCode)." }
-    exit $process.ExitCode
+$registered = if (Test-Path "$class\InprocServer32") { (Get-Item "$class\InprocServer32").GetValue('') }
+if ($registered -and $registered -ne $target) {
+    throw "The camera is already registered from $registered. Uninstall OpenSource Phone Webcam first."
+}
+if (-not $Unregister -and -not (Test-Path $Dll)) {
+    throw "$Dll does not exist. Build the solution first, see README.md."
 }
 
-try {
-    $source = Join-Path $PSScriptRoot 'x64\Release'
-    $target = Join-Path $env:ProgramFiles 'OpenSourcePhoneWebcam'
-    $dll = Join-Path $target 'VCamSampleSource.dll'
-
-    # The camera services keep the DLL loaded; stop them so it can be replaced or deleted.
-    Stop-Service FrameServer, FrameServerMonitor -Force -ErrorAction SilentlyContinue
-
-    if ($Unregister) {
-        if (Test-Path $dll) {
-            $result = Start-Process regsvr32.exe -ArgumentList "/u /s `"$dll`"" -Wait -PassThru
-            if ($result.ExitCode -ne 0) { throw "regsvr32 failed with exit code $($result.ExitCode)" }
-            Remove-Item $target -Recurse -Force
-        }
+# The camera services keep the DLL open until their processes have ended
+Stop-Service FrameServer, FrameServerMonitor -Force
+$deadline = (Get-Date).AddSeconds(20)
+while (Test-Path $target) {
+    try {
+        Remove-Item $target
     }
-    else {
-        New-Item -ItemType Directory -Force $target | Out-Null
-        Copy-Item (Join-Path $source 'VCamSampleSource.dll'), (Join-Path $source 'VCamSample.exe') $target -Force
-        $result = Start-Process regsvr32.exe -ArgumentList "/s `"$dll`"" -Wait -PassThru
-        if ($result.ExitCode -ne 0) { throw "regsvr32 failed with exit code $($result.ExitCode)" }
+    catch {
+        if ((Get-Date) -gt $deadline) { throw }
+        Start-Sleep -Milliseconds 200
     }
 }
-catch {
-    Write-Host $_
-    Start-Sleep -Seconds 10
-    exit 1
+
+if ($Unregister) {
+    if (Test-Path $class) { Remove-Item $class -Recurse }
+    if (Test-Path $folder) { Remove-Item $folder -Recurse }
+    Write-Host 'Removed the virtual camera.'
+}
+else {
+    New-Item $folder -ItemType Directory -Force | Out-Null
+    Copy-Item $Dll $target
+    New-Item "$class\InprocServer32" -Value $target -Force | Out-Null
+    New-ItemProperty "$class\InprocServer32" -Name ThreadingModel -Value Both -Force | Out-Null
+    Write-Host "Registered $target."
 }

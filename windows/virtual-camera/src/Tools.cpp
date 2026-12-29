@@ -247,32 +247,16 @@ const std::wstring GetProcessName(DWORD pid)
 	return L"";
 }
 
-const LSTATUS RegWriteKey(HKEY key, PCWSTR path, HKEY* outKey)
-{
-	*outKey = nullptr;
-	return RegCreateKeyEx(key, path, 0, nullptr, 0, KEY_WRITE, nullptr, outKey, nullptr);
-}
-
-const LSTATUS RegWriteValue(HKEY key, PCWSTR name, const std::wstring& value)
-{
-	return RegSetValueEx(key, name, 0, REG_SZ, reinterpret_cast<BYTE const*>(value.c_str()), static_cast<uint32_t>((value.size() + 1) * sizeof(wchar_t)));
-}
-
-const LSTATUS RegWriteValue(HKEY key, PCWSTR name, DWORD value)
-{
-	return RegSetValueEx(key, name, 0, REG_DWORD, reinterpret_cast<BYTE const*>(&value), sizeof(value));
-}
-
 static inline void RGB24ToYUY2(int r, int g, int b, BYTE* y, BYTE* u, BYTE* v)
 {
-	*y = ((66 * r + 129 * g + 25 * b + 128) >> 8) + 16;
-	*u = ((-38 * r - 74 * g + 112 * b + 128) >> 8) + 128;
-	*v = ((112 * r - 94 * g - 18 * b + 128) >> 8) + 128;
+	*y = static_cast<BYTE>(((66 * r + 129 * g + 25 * b + 128) >> 8) + 16);
+	*u = static_cast<BYTE>(((-38 * r - 74 * g + 112 * b + 128) >> 8) + 128);
+	*v = static_cast<BYTE>(((112 * r - 94 * g - 18 * b + 128) >> 8) + 128);
 }
 
 static inline void RGB24ToY(int r, int g, int b, BYTE* y)
 {
-	*y = ((66 * r + 129 * g + 25 * b + 128) >> 8) + 16;
+	*y = static_cast<BYTE>(((66 * r + 129 * g + 25 * b + 128) >> 8) + 16);
 }
 
 static inline void RGB32ToNV12(BYTE rgb1[8], BYTE rgb2[8], BYTE* y1, BYTE* y2, BYTE* uv)

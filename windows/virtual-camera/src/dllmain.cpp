@@ -12,7 +12,7 @@
 GUID CLSID_VCam = { 0x124d9465,0xcbc4,0x4f96,{0xb4,0xb9,0x20,0x07,0x8a,0xfe,0x19,0xf4} };
 HMODULE _hModule;
 
-BOOL APIENTRY DllMain(HMODULE hModule, DWORD dwReason, LPVOID lpReserved)
+BOOL APIENTRY DllMain(HMODULE hModule, DWORD dwReason, LPVOID)
 {
 	switch (dwReason)
 	{
@@ -90,33 +90,6 @@ STDAPI DllGetClassObject(_In_ REFCLSID rclsid, _In_ REFIID riid, _Outptr_ LPVOID
 	if (rclsid == CLSID_VCam)
 		return winrt::make_self<ClassFactory>()->QueryInterface(riid, ppv);
 
-	RETURN_HR(E_NOINTERFACE);
+	RETURN_HR(CLASS_E_CLASSNOTAVAILABLE);
 }
 
-using registry_key = winrt::handle_type<registry_traits>;
-
-STDAPI DllRegisterServer()
-{
-	std::wstring exePath = wil::GetModuleFileNameW(_hModule).get();
-	WINTRACE(L"DllRegisterServer '%s'", exePath.c_str());
-	auto clsid = GUID_ToStringW(CLSID_VCam, false);
-	std::wstring path = L"Software\\Classes\\CLSID\\" + clsid + L"\\InprocServer32";
-
-	// note: a vcam *must* be registered in HKEY_LOCAL_MACHINE
-	// for the frame server to be able to talk with it.
-	registry_key key;
-	RETURN_IF_WIN32_ERROR(RegWriteKey(HKEY_LOCAL_MACHINE, path.c_str(), key.put()));
-	RETURN_IF_WIN32_ERROR(RegWriteValue(key.get(), nullptr, exePath));
-	RETURN_IF_WIN32_ERROR(RegWriteValue(key.get(), L"ThreadingModel", L"Both"));
-	return S_OK;
-}
-
-STDAPI DllUnregisterServer()
-{
-	std::wstring exePath = wil::GetModuleFileNameW(_hModule).get();
-	WINTRACE(L"DllUnregisterServer '%s'", exePath.c_str());
-	auto clsid = GUID_ToStringW(CLSID_VCam, false);
-	std::wstring path = L"Software\\Classes\\CLSID\\" + clsid;
-	RETURN_IF_WIN32_ERROR(RegDeleteTree(HKEY_LOCAL_MACHINE, path.c_str()));
-	return S_OK;
-}
