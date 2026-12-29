@@ -54,6 +54,31 @@ jobs:
             & $_.FullName
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+      # Windows Server has no answer yet to the question whether desktop apps may use the camera, and then denies it
+      - name: Allow the camera
+        run: |
+          foreach ($key in 'webcam', 'webcam\NonPackaged') {
+            $path = "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\$key"
+            if (-not (Test-Path $path)) { New-Item $path -Value '' -Force | Set-ItemProperty -Name Value -Value Allow }
+          }
+      # The only test in which the camera service of Windows itself loads the DLL. Until the camera keeps its frame rate,
+      # only the received picture counts and not the exit code of the tool.
+      - name: Test with the camera service
+        run: |
+          $tool = "windows/virtual-camera/${{ matrix.platform }}/Release/PhoneWebcam.VirtualCamera.Tool.exe"
+          windows/virtual-camera/register.ps1
+          $camera = Start-Process $tool 'create 60' -NoNewWindow -PassThru -RedirectStandardOutput create.txt
+          while (-not $camera.HasExited -and -not (Select-String 'The camera exists' create.txt)) { Start-Sleep -Milliseconds 200 }
+          Get-Content create.txt
+          & $tool watch 5 --picture camera.bmp
+          if (-not $camera.HasExited) { Stop-Process $camera }
+          windows/virtual-camera/register.ps1 -Unregister
+          if (-not (Test-Path camera.bmp)) { throw 'No picture came through the camera service.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: camera-picture-${{ matrix.platform }}
+          path: camera.bmp
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: virtual-camera-${{ matrix.platform }}
