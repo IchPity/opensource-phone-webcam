@@ -145,11 +145,20 @@ public enum ConnectionProblem
 {
     /// <summary>Nothing answers, for example a wrong address or another network.</summary>
     Unreachable,
+
+    /// <summary>Windows itself refuses the connection, typically because of a VPN or firewall program on this PC.</summary>
+    LocalNetworkBlocked,
     AppNotOn,
     LinkLost,
 
     /// <summary>The phone was switched off by its user.</summary>
     SwitchedOff,
+
+    /// <summary>The user pressed disconnect on the phone. The client does not reconnect by itself.</summary>
+    DisconnectedByPhone,
+
+    /// <summary>The pairing was removed on the phone.</summary>
+    Unpaired,
 
     /// <summary>Another PC is using the phone.</summary>
     Busy,
