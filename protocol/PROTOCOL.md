@@ -103,7 +103,7 @@ Limits:
 {"type":"hello","protocol":{"min":1,"max":1},"name":"Pixel 8","app":"1.0.0","model":"Google Pixel 8","os":"Android 16","paired":true}
 ```
 
-The PC speaks first. Both sides use the highest version that both support. Without a common version, the phone sends the error `incompatible_version`. `paired` tells whether the phone already trusts this PC.
+The PC speaks first. The phone always answers with its own `hello`, even if the versions do not match. Both sides use the highest version that both support. Without a common version, the phone sends the error `incompatible_version` right after its `hello`, and the PC compares the two ranges to tell its user which app has to be updated. `paired` tells whether the phone already trusts this PC.
 
 Names come from the other side: show them as plain text, without control characters, and shortened to 64 characters.
 
@@ -208,7 +208,12 @@ After a fatal error or `bye`, the sender closes the connection. `message` is Eng
 
 `incompatible_version`, `bad_message`, `not_paired`, `pairing_rejected`, `pairing_failed`, `busy`, `unsupported_setting`, `internal`.
 
-`reason` is `user` (disconnected on purpose, do not reconnect by yourself), `off` (app switched off), or `replaced`.
+| `reason` | Meaning |
+|---|---|
+| `user` | Disconnected on purpose. Do not reconnect by yourself |
+| `off` | App switched off |
+| `replaced` | A new connection of the same PC took over |
+| `unpaired` | The sender has removed the pairing. The receiver removes it as well |
 
 ## Pairing
 
@@ -233,7 +238,7 @@ For USB, and for Wi-Fi without a QR code. The commitment makes sure that nobody 
 2. The phone checks the commitment. If it is wrong, it sends the fatal error `pairing_failed`.
 3. Both show the code: the first four bytes of `SHA-256('pw1 code' | F_pc | F_ph | N_pc | N_ph)` as a big-endian number modulo 1,000,000, always six digits, for example `048 213`.
 4. The user compares the codes and allows or denies the PC on the phone.
-5. Over Wi-Fi the PC stores the phone only after the user has confirmed the code on the PC as well.
+5. Over Wi-Fi the PC stores the phone only after the user has confirmed the code on the PC as well. For the phone the session starts with `pair_result`, so the PC already sends `ping` while it waits for its user, but no `start`. If the user says that the codes differ, or does not answer within 90 seconds, the PC sends `bye` with the reason `unpaired`.
 
 If the user denies or does not answer, `pair_result` has `"ok":false` and a `reason`: `rejected`, `timeout`.
 
