@@ -1,0 +1,86 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+
+namespace PhoneWebcam.Core.Session;
+
+/// <summary>
+/// The certificate this device shows to others, created once and kept.
+/// Windows holds the private key in the user profile, encrypted with DPAPI, because its TLS only works with stored keys.
+/// Each data folder has one key with a fixed name, so that keys never pile up, not even after a crash.
+/// </summary>
+internal sealed class DeviceIdentity : IDisposable
+{
+    public const string FileName = "identity.cer";
+
+    private DeviceIdentity(X509Certificate2 certificate)
+    {
+        Certificate = certificate;
+        Fingerprint = FingerprintOf(certificate);
+    }
+
+    public X509Certificate2 Certificate { get; }
+
+    public byte[] Fingerprint { get; }
+
+    public static byte[] FingerprintOf(X509Certificate certificate) => SHA256.HashData(certificate.GetRawCertData());
+
+    public static DeviceIdentity LoadOrCreate(string folder) =>
+        new(TryLoad(folder) ?? Create(folder));
+
+    /// <summary>Removes the certificate and its key.</summary>
+    public static void Delete(string folder)
+    {
+        File.Delete(Path.Combine(folder, FileName));
+        if (CngKey.Exists(KeyName(folder)))
+        {
+            using var key = CngKey.Open(KeyName(folder));
+            key.Delete();
+        }
+    }
+
+    public void Dispose() => Certificate.Dispose();
+
+    /// <returns>Null if there is none yet or it cannot be used, for example in a profile copied from another PC.</returns>
+    private static X509Certificate2? TryLoad(string folder)
+    {
+        try
+        {
+            using var certificate = X509CertificateLoader.LoadCertificateFromFile(Path.Combine(folder, FileName));
+            using var key = CngKey.Open(KeyName(folder));
+            using var signer = new ECDsaCng(key);
+            signer.SignHash(new byte[SHA256.HashSizeInBytes]);
+            return certificate.CopyWithPrivateKey(signer);
+        }
+        catch (Exception exception) when (exception is CryptographicException or ArgumentException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    private static X509Certificate2 Create(string folder)
+    {
+        var parameters = new CngKeyCreationParameters
+        {
+            ExportPolicy = CngExportPolicies.None,
+            KeyCreationOptions = CngKeyCreationOptions.OverwriteExistingKey,
+            KeyUsage = CngKeyUsages.Signing,
+        };
+        using var key = CngKey.Create(CngAlgorithm.ECDsaP256, KeyName(folder), parameters);
+        using var signer = new ECDsaCng(key);
+
+        var request = new CertificateRequest("CN=OpenSource Phone Webcam", signer, HashAlgorithmName.SHA256);
+        var now = DateTimeOffset.UtcNow;
+        var certificate = request.CreateSelfSigned(now.AddDays(-1), now.AddYears(50));
+
+        Directory.CreateDirectory(folder);
+        File.WriteAllBytes(Path.Combine(folder, FileName), certificate.RawData);
+        return certificate;
+    }
+
+    private static string KeyName(string folder)
+    {
+        var path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)).ToUpperInvariant();
+        return $"OpenSourcePhoneWebcam-{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(path)).AsSpan(0, 8))}";
+    }
+}

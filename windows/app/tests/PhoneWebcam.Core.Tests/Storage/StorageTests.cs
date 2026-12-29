@@ -1,0 +1,145 @@
+using System.Net.Sockets;
+using PhoneWebcam.Core.Storage;
+
+namespace PhoneWebcam.Core.Tests.Storage;
+
+public sealed class StorageTests : IDisposable
+{
+    private static readonly PairedPhone Phone = new("aa11", "Büro-Handy")
+    {
+        Model = "Pixel 8",
+        Address = "192.0.2.7:47653",
+        LastUsed = new DateTimeOffset(2026, 12, 24, 18, 0, 0, TimeSpan.FromHours(1)),
+    };
+
+    private readonly TestFolder _folder = new();
+    private readonly Log _log;
+
+    public StorageTests() => _log = new Log(_folder.Path);
+
+    public void Dispose() => _folder.Dispose();
+
+    [Fact]
+    public void Settings_survive_a_restart()
+    {
+        using (var store = Open())
+        {
+            Assert.True(store.Current.Options.ConnectAutomatically);
+            store.Update(settings => settings with { Options = new ClientOptions { CameraOnDemand = false }, Phones = [Phone] });
+        }
+
+        using var reopened = Open();
+        Assert.Equal(new ClientOptions { CameraOnDemand = false }, reopened.Current.Options);
+        Assert.Equal(Phone, Assert.Single(reopened.Current.Phones));
+    }
+
+    [Fact]
+    public void Phone_that_told_nothing_about_itself_survives_a_restart()
+    {
+        using (var store = Open())
+        {
+            store.Update(settings => settings with { Phones = [new PairedPhone("aa11", "")] });
+        }
+
+        using var reopened = Open();
+        Assert.Equal(new PairedPhone("aa11", ""), Assert.Single(reopened.Current.Phones));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("{\"options\":{\"connectAuto")]
+    [InlineData("null")]
+    [InlineData("{\"phones\":null}")]
+    [InlineData("{\"phones\":[{\"name\":\"without fingerprint\"}]}")]
+    [InlineData("\0\0\0\0\0\0\0\0")]
+    public void Previous_version_takes_over_when_the_file_is_broken(string broken)
+    {
+        SaveTwice();
+        File.WriteAllText(_folder.File(SettingsStore.FileName), broken);
+
+        using var store = Open();
+        Assert.Equal(Phone, Assert.Single(store.Current.Phones));
+    }
+
+    [Fact]
+    public void Starts_empty_when_nothing_is_usable_and_can_save_again()
+    {
+        SaveTwice();
+        foreach (var file in Directory.GetFiles(_folder.Path, SettingsStore.FileName + "*"))
+        {
+            File.WriteAllText(file, "broken");
+        }
+
+        using (var store = Open())
+        {
+            Assert.Empty(store.Current.Phones);
+            store.Update(settings => settings with { Phones = [Phone] });
+        }
+
+        using var reopened = Open();
+        Assert.Single(reopened.Current.Phones);
+    }
+
+    [Fact]
+    public void Changes_are_not_lost_when_many_arrive_at_once()
+    {
+        using (var store = Open())
+        {
+            Parallel.For(0, 200, i => store.Update(settings =>
+                settings with { Phones = [.. settings.Phones, new PairedPhone($"{i}", "x")] }));
+        }
+
+        using var reopened = Open();
+        Assert.Equal(200, reopened.Current.Phones.Count);
+    }
+
+    [Fact]
+    public void Log_describes_exceptions_without_their_message()
+    {
+        var exception = new IOException("Cannot reach 192.0.2.7", new SocketException((int)SocketError.ConnectionRefused));
+        _log.Warning("Connection failed", exception);
+
+        var text = File.ReadAllText(_folder.File(Log.FileName));
+        Assert.Contains("Connection failed: IOException (0x80131620) < SocketException (ConnectionRefused)", text);
+        Assert.DoesNotContain("192.0.2.7", text);
+    }
+
+    [Fact]
+    public void Log_does_not_grow_without_limit()
+    {
+        var line = new string('x', 1000);
+        for (var i = 0; i < 1200; i++)
+        {
+            _log.Info(line);
+        }
+
+        var files = Directory.GetFiles(_folder.Path, "log*");
+        Assert.Equal(2, files.Length);
+        Assert.All(files, file => Assert.InRange(new FileInfo(file).Length, 1, 600 * 1024));
+    }
+
+    [Fact]
+    public void Log_tolerates_a_locked_file()
+    {
+        _log.Info("first");
+        using (File.Open(_folder.File(Log.FileName), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            _log.Info("lost");
+        }
+
+        _log.Info("last");
+        Assert.Contains("last", File.ReadAllText(_folder.File(Log.FileName)));
+    }
+
+    private SettingsStore Open() => new(_folder.Path, _log);
+
+    /// <summary>Leaves the current version and a backup behind, both with the phone.</summary>
+    private void SaveTwice()
+    {
+        for (var i = 0; i < 2; i++)
+        {
+            using var store = Open();
+            store.Update(settings => settings with { Phones = [Phone], Options = new ClientOptions { CameraOnDemand = i == 0 } });
+        }
+    }
+}
