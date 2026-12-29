@@ -60,13 +60,15 @@ internal class WebcamServer(
     private val random = SecureRandom()
     private val connections = mutableSetOf<PcConnection>()
     private var session: PcConnection? = null
-    private var listener: ServerSocket? = null
+    private var listener: Listener? = null
+
+    // Listening and stopping wait for each other, so that nothing listens after the last stop. Both wait for the thread
+    // of the listener, which needs the lock, so they cannot hold that one all the time.
 
     /** Starts to accept connections, only from this device (that is where USB arrives) or from the whole network as well. */
-    fun listen(network: Boolean): Listening = synchronized(lock) {
-        val lastPort = listener?.localPort
-        listener?.close()
-        listener = null
+    @Synchronized
+    fun listen(network: Boolean): Listening {
+        val lastPort = synchronized(lock) { takeListener() }?.close()
         for (port in listOfNotNull(lastPort) + ports) {
             val socket = ServerSocket()
             try {
@@ -80,20 +82,25 @@ internal class WebcamServer(
                 Log.w(TAG, "Cannot listen: ${e.javaClass.simpleName}")
                 return Listening(null, ServerProblem.FAILED)
             }
-            listener = socket
-            thread(name = "pc-listener") { accept(socket) }
+            synchronized(lock) { listener = Listener(socket) }
             return Listening(socket.localPort, null)
         }
-        Listening(null, ServerProblem.PORTS_TAKEN)
+        return Listening(null, ServerProblem.PORTS_TAKEN)
     }
 
     /** Says good-bye and stops listening. */
-    fun stop() = synchronized(lock) {
+    @Synchronized
+    fun stop() {
+        val listener = synchronized(lock) {
+            pairing.expect(null)
+            connections.toList().forEach { it.end(Message.Bye(ByeReason.OFF)) }
+            takeListener()
+        }
         listener?.close()
-        listener = null
-        pairing.expect(null)
-        connections.toList().forEach { it.end(Message.Bye(ByeReason.OFF)) }
     }
+
+    /** From now on nobody gets in any more. */
+    private fun takeListener(): Listener? = listener.also { listener = null }
 
     /** Disconnects a PC if it is connected. */
     fun disconnect(pc: Fingerprint, reason: String) = synchronized(lock) {
@@ -120,15 +127,28 @@ internal class WebcamServer(
         connections -= connection
     }
 
-    private fun accept(listener: ServerSocket) {
-        while (!listener.isClosed) {
-            try {
-                open(listener.accept())
-            } catch (e: IOException) {
-                if (listener.isClosed) return
-                // For example too many open files. Trying again at once would not help.
-                Log.w(TAG, "Cannot accept a connection: ${e.javaClass.simpleName}")
-                Thread.sleep(ACCEPT_PAUSE_MS)
+    private inner class Listener(private val socket: ServerSocket) {
+        private val thread = thread(name = "pc-listener") { accept() }
+
+        /** Returns the port, which is free again. Must not be called with the lock. */
+        fun close(): Int {
+            val port = socket.localPort
+            socket.close()
+            // On Linux the port stays taken until the thread has noticed that.
+            thread.join()
+            return port
+        }
+
+        private fun accept() {
+            while (!socket.isClosed) {
+                try {
+                    open(socket.accept())
+                } catch (e: IOException) {
+                    if (socket.isClosed) return
+                    // For example too many open files. Trying again at once would not help.
+                    Log.w(TAG, "Cannot accept a connection: ${e.javaClass.simpleName}")
+                    Thread.sleep(ACCEPT_PAUSE_MS)
+                }
             }
         }
     }
