@@ -1,0 +1,14 @@
+{
+  "$schema": "https://aka.ms/CsWin32.schema.json",
+  "allowMarshaling": false,
+  "comInterop": {
+    "preserveSigMethods": [
+      "IMFMediaType.GetBlob",
+      "IMFMediaType.GetUINT32",
+      "IMFSample.GetUINT32",
+      "IMFTransform.GetOutputAvailableType",
+      "IMFTransform.ProcessInput",
+      "IMFTransform.ProcessOutput"
+    ]
+  }
+}
