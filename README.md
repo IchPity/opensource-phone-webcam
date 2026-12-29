@@ -18,7 +18,7 @@
 </div>
 
 > [!IMPORTANT]
-> **This project is in the planning phase.** There is no application code, no driver, no build and no download yet. Every feature described below is **planned**, not implemented.
+> **This project is under construction.** There is no usable version and no download yet. The features below are being built right now.
 
 ---
 
@@ -220,7 +220,7 @@ These are expected challenges, not solved problems.
 
 ## Roadmap
 
-The working order and technical decisions are in [docs/PLAN.md](docs/PLAN.md). It builds the virtual camera first and replaces the order and the Bluetooth and RTP proposals in this README where they differ.
+The working order and technical decisions are in [docs/PLAN.md](docs/PLAN.md). Where this README still differs, the plan is right.
 
 - [ ] **Phase 0: Preparation** (current): documentation and project layout
 - [ ] **Phase 1: Research:** virtual camera sample, USB options, latency measurements

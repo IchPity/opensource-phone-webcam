@@ -1,33 +1,44 @@
 # Implementation Plan
 
-The riskiest part is the Windows virtual camera, so it is built first.
-
 ## Milestones
 
 | # | Goal | Done when | Status |
 |---|---|---|---|
-| 1 | Virtual camera showing a test pattern (C++) | The Windows Camera app and a video call or streaming program show the pattern | Next |
-| 2 | Desktop program feeds the virtual camera | A picture sent by a normal program appears in the camera | Open |
-| 3 | Android app streams over USB (`adb forward`) | The phone picture runs in a preview window on the PC and latency is measured | Open |
+| 1 | Virtual camera (C++) | Windows programs show the picture it gets, or a placeholder | In progress |
+| 2 | Desktop program feeds the virtual camera | A picture sent by a normal program appears in the camera | In progress |
+| 3 | Android app streams over USB (`adb forward`) | The phone picture runs in the preview on the PC and latency is measured | In progress |
 | 4 | Connect all parts | The phone picture appears in a video call (first usable version) | Open |
-| 5 | Wi-Fi | QR code pairing, encryption and discovery work | Open |
-| 6 | Controls | Camera switching, resolution, frame rate and reconnecting work | Open |
+| 5 | Wi-Fi | QR code pairing, encryption and discovery work | In progress |
+| 6 | Controls | Camera switching, resolution, frame rate, phone position and reconnecting work | In progress |
 | 7 | Release | Installer and APK are tested with several programs and phones | Open |
+
+## Contracts
+
+The parts are built at the same time against fixed interfaces:
+
+- [Phone protocol](../protocol/PROTOCOL.md) between the Android app and the Windows app
+- [Frame pipe](../protocol/FRAME-PIPE.md) between the Windows app and the virtual camera
+- [Test vectors](../protocol/test-vectors) that every implementation is checked against
 
 ## Decisions
 
 | Topic | Decision | Reason |
 |---|---|---|
 | USB | ADB port forwarding first | Quick to build; needs USB debugging. Android Open Accessory may follow |
-| Protocol | Length-prefixed packets over TCP, with TLS on Wi-Fi | One protocol for both transports. RTP over UDP only if measurements show TCP is not enough |
-| Video | H.264, 720p at 30 fps first, then 1080p | Start small |
+| Protocol | Length-prefixed packets over TCP | One protocol for both transports. RTP over UDP only if measurements show TCP is not enough |
+| Encryption | TLS with pinned certificates, over USB as well | One code path, and other programs on the PC or phone cannot listen in |
+| Pairing | Compare a code, or scan a QR code | Works without a server and without accounts |
+| Video | H.264, 720p at 30 fps by default, up to 1080p at 60 fps | Hardware encoders everywhere |
+| Phone position | The phone turns, levels and crops the picture before encoding | Best quality, and the PC always gets a finished 16:9 picture |
+| Android camera | Camera2 with an OpenGL stage | Free rotation needs its own rendering anyway, and Camera2 gives control over frame rate and lens |
 | Desktop app | C# with WPF | |
-| Virtual camera | C++ with `MFCreateVirtualCamera` | Based on an existing sample, after checking its license |
+| Virtual camera | C++ with `MFCreateVirtualCamera` | Based on an existing sample, see [NOTICE](../windows/virtual-camera/NOTICE.md) |
+| Frames to the camera | Named pipe instead of shared memory | Works from a normal user account into the camera service, see [Frame pipe](../protocol/FRAME-PIPE.md) |
 | Bluetooth | Dropped | Not enough bandwidth for video |
 
 ## Main Risk
 
-The virtual camera media source is loaded by a Windows service, not by the desktop app. It has to be registered with administrator rights, is harder to debug, and sharing frames with the app needs suitable access rights.
+The virtual camera media source is loaded by a Windows service, not by the desktop app. It has to be registered with administrator rights and is harder to debug. It is therefore also tested in a normal process, without registration.
 
 ## Working Method
 
