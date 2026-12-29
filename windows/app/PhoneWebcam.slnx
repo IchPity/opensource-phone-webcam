@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PhoneWebcam.App/PhoneWebcam.App.csproj" />
+    <Project Path="src/PhoneWebcam.Core/PhoneWebcam.Core.csproj" />
+    <Project Path="src/PhoneWebcam.Simulator/PhoneWebcam.Simulator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PhoneWebcam.Core.Tests/PhoneWebcam.Core.Tests.csproj" />
+  </Folder>
+</Solution>
