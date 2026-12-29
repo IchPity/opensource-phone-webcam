@@ -1,87 +1,71 @@
 #pragma once
 
-struct MediaStream;
+#include "MediaStream.h"
 
-struct MediaSource : winrt::implements<MediaSource, CBaseAttributes<IMFAttributes>, IMFMediaSourceEx, IMFGetService, IKsControl, IMFSampleAllocatorControl>
+template <>
+inline bool winrt::is_guid_of<IMFMediaSourceEx>(const winrt::guid& id) noexcept
+{
+    return winrt::is_guid_of<IMFMediaSourceEx, IMFMediaSource, IMFMediaEventGenerator>(id);
+}
+
+// The camera as the camera service of Windows sees it. IInspectable makes weak references possible.
+class MediaSource : public winrt::implements<MediaSource, winrt::Windows::Foundation::IInspectable, IMFMediaSourceEx,
+                        IMFGetService, IKsControl, IMFSampleAllocatorControl>
 {
 public:
-	// IMFMediaEventGenerator
-	STDMETHOD(BeginGetEvent)(IMFAsyncCallback* pCallback, IUnknown* punkState);
-	STDMETHOD(EndGetEvent)(IMFAsyncResult* pResult, IMFMediaEvent** ppEvent);
-	STDMETHOD(GetEvent)(DWORD dwFlags, IMFMediaEvent** ppEvent);
-	STDMETHOD(QueueEvent)(MediaEventType met, REFGUID guidExtendedType, HRESULT hrStatus, const PROPVARIANT* pvValue);
+    static winrt::com_ptr<MediaSource> Create(IMFAttributes* activatorAttributes);
+    ~MediaSource();
 
-	// IMFMediaSource
-	STDMETHOD(CreatePresentationDescriptor)(IMFPresentationDescriptor** ppPresentationDescriptor);
-	STDMETHOD(GetCharacteristics)(DWORD* pdwCharacteristics);
-	STDMETHOD(Pause)();
-	STDMETHOD(Shutdown)();
-	STDMETHOD(Start)(IMFPresentationDescriptor* pPresentationDescriptor, const GUID* pguidTimeFormat, const PROPVARIANT* pvarStartPosition);
-	STDMETHOD(Stop)();
+    bool IsShutdown();
 
-	// IMFMediaSourceEx
-	STDMETHOD(GetSourceAttributes)(IMFAttributes** ppAttributes);
-	STDMETHOD(GetStreamAttributes)(DWORD dwStreamIdentifier, IMFAttributes** ppAttributes);
-	STDMETHOD(SetD3DManager)(IUnknown* pManager);
+    // IMFMediaEventGenerator
+    IFACEMETHODIMP BeginGetEvent(IMFAsyncCallback* callback, IUnknown* state) noexcept override;
+    IFACEMETHODIMP EndGetEvent(IMFAsyncResult* result, IMFMediaEvent** event) noexcept override;
+    IFACEMETHODIMP GetEvent(DWORD flags, IMFMediaEvent** event) noexcept override;
+    IFACEMETHODIMP QueueEvent(
+        MediaEventType type, REFGUID extendedType, HRESULT status, const PROPVARIANT* value) noexcept override;
 
-	// IMFMediaSource2 : we don't currently use it, change IMFMediaSourceEx to IMFMediaSource2 to enable it
-	STDMETHOD(SetMediaType)(DWORD dwStreamID, IMFMediaType* pMediaType);
+    // IMFMediaSource
+    IFACEMETHODIMP GetCharacteristics(DWORD* characteristics) noexcept override;
+    IFACEMETHODIMP CreatePresentationDescriptor(IMFPresentationDescriptor** descriptor) noexcept override;
+    IFACEMETHODIMP Start(IMFPresentationDescriptor* descriptor, const GUID* timeFormat,
+        const PROPVARIANT* startPosition) noexcept override;
+    IFACEMETHODIMP Stop() noexcept override;
+    IFACEMETHODIMP Pause() noexcept override;
+    IFACEMETHODIMP Shutdown() noexcept override;
 
-	// IMFGetService
-	STDMETHOD(GetService)(REFGUID guidService, REFIID riid, LPVOID* ppvObject);
+    // IMFMediaSourceEx
+    IFACEMETHODIMP GetSourceAttributes(IMFAttributes** attributes) noexcept override;
+    IFACEMETHODIMP GetStreamAttributes(DWORD streamId, IMFAttributes** attributes) noexcept override;
+    IFACEMETHODIMP SetD3DManager(IUnknown* manager) noexcept override;
 
-	// IMFSampleAllocatorControl
-	STDMETHOD(SetDefaultAllocator)(DWORD dwOutputStreamID, IUnknown* pAllocator);
-	STDMETHOD(GetAllocatorUsage)(DWORD dwOutputStreamID, DWORD* pdwInputStreamID, MFSampleAllocatorUsage* peUsage);
+    // IMFGetService
+    IFACEMETHODIMP GetService(REFGUID service, REFIID iid, void** object) noexcept override;
 
-	// IKsControl
-	STDMETHOD_(NTSTATUS, KsProperty)(PKSPROPERTY Property, ULONG PropertyLength, LPVOID PropertyData, ULONG DataLength, ULONG* BytesReturned);
-	STDMETHOD_(NTSTATUS, KsMethod)(PKSMETHOD Method, ULONG MethodLength, LPVOID MethodData, ULONG DataLength, ULONG* BytesReturned);
-	STDMETHOD_(NTSTATUS, KsEvent)(PKSEVENT Event, ULONG EventLength, LPVOID EventData, ULONG DataLength, ULONG* BytesReturned);
+    // IKsControl
+    IFACEMETHODIMP_(NTSTATUS)
+    KsProperty(PKSPROPERTY property, ULONG propertyLength, void* data, ULONG dataLength,
+        ULONG* bytesReturned) noexcept override;
+    IFACEMETHODIMP_(NTSTATUS)
+    KsMethod(PKSMETHOD method, ULONG methodLength, void* data, ULONG dataLength,
+        ULONG* bytesReturned) noexcept override;
+    IFACEMETHODIMP_(NTSTATUS)
+    KsEvent(PKSEVENT event, ULONG eventLength, void* data, ULONG dataLength, ULONG* bytesReturned) noexcept override;
 
-public:
-	MediaSource() :
-		_streams(_numStreams)
-	{
-		SetBaseAttributesTraceName(L"MediaSourceAtts");
-		for (auto i = 0; i < _numStreams; i++)
-		{
-			auto stream = winrt::make_self<MediaStream>();
-			stream->Initialize(this, i);
-			_streams[i].attach(stream.detach()); // this is needed because of wil+winrt mumbo-jumbo, as "_streams[i] = stream.detach()" just cause one extra AddRef
-		}
-	}
-
-	HRESULT Initialize(IMFAttributes* attributes);
+    // IMFSampleAllocatorControl
+    IFACEMETHODIMP SetDefaultAllocator(DWORD streamId, IUnknown* allocator) noexcept override;
+    IFACEMETHODIMP GetAllocatorUsage(
+        DWORD streamId, DWORD* inputStreamId, MFSampleAllocatorUsage* usage) noexcept override;
 
 private:
-#if _DEBUG
-	int32_t query_interface_tearoff(winrt::guid const& id, void** object) const noexcept override
-	{
-		// undoc'd
-		if (id == winrt::guid_of<IMFDeviceSourceInternal>() ||
-			id == winrt::guid_of<IMFDeviceSourceInternal2>() ||
-			id == winrt::guid_of<IMFDeviceTransformManager>() ||
-			id == winrt::guid_of<IMFCollection>() ||
-			id == winrt::guid_of<IMFDeviceController2>() ||
-			id == winrt::guid_of<IMFDeviceSourceStatus>())
-			return E_NOINTERFACE;
+    void Initialize(IMFAttributes* activatorAttributes);
 
-		if (id == winrt::guid_of<IMFRealTimeClientEx>() ||
-			id == winrt::guid_of<IMFMediaSource2>())
-			return E_NOINTERFACE;
+    wil::com_ptr<IMFMediaEventQueue> m_events; // Safe to use without the lock, also after its shutdown
+    wil::com_ptr<IMFAttributes> m_attributes;
+    wil::com_ptr<IMFPresentationDescriptor> m_descriptor;
+    winrt::com_ptr<MediaStream> m_stream;
 
-		RETURN_HR_MSG(E_NOINTERFACE, "MediaSource QueryInterface failed on IID %s", GUID_ToStringW(id).c_str());
-	}
-#endif
-
-	int GetStreamIndexById(DWORD id);
-
-private:
-	const int _numStreams = 1;  // 1 stream for now
-	winrt::slim_mutex _lock;
-	winrt::com_array<wil::com_ptr_nothrow<MediaStream>> _streams;
-	wil::com_ptr_nothrow<IMFMediaEventQueue> _queue;
-	wil::com_ptr_nothrow<IMFPresentationDescriptor> _descriptor;
+    std::mutex m_lock; // Serializes the changes of state
+    bool m_isShutdown = false;
+    bool m_isStreamSelected = false;
 };
-
