@@ -1,0 +1,81 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - windows/**
+      - assets/windows/**
+      - protocol/test-vectors/**
+      - VERSION
+      - .github/workflows/windows.yml
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+# On main, a run that has started always finishes, and only the newest waiting one follows.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: pwsh
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  camera:
+    name: Virtual camera (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: x64
+            runner: windows-2025
+          - platform: ARM64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
+      - name: Build
+        run: msbuild (Get-Item windows/virtual-camera/*.sln).FullName '-t:Restore,Build' -p:RestorePackagesConfig=true -p:Configuration=Release -p:Platform=${{ matrix.platform }} -m -v:m -nologo
+      - name: Test
+        run: |
+          Get-Item windows/virtual-camera/${{ matrix.platform }}/Release/*.Tests.exe -ErrorAction SilentlyContinue | ForEach-Object {
+            & $_.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: virtual-camera-${{ matrix.platform }}
+          path: |
+            windows/virtual-camera/${{ matrix.platform }}/Release/*.dll
+            windows/virtual-camera/${{ matrix.platform }}/Release/*.exe
+          retention-days: 7
+          if-no-files-found: error
+
+  app:
+    name: Desktop app
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: windows/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: dotnet build -c Release
+      - name: Test
+        run: dotnet test -c Release --no-build
