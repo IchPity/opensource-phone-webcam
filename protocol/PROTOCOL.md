@@ -93,7 +93,7 @@ Limits:
 
 - TLS handshake and `hello`: 10 seconds. Pairing: 90 seconds.
 - In a session the PC sends `ping` every second, and the phone sends `status` at least every two seconds. Six seconds without any message from the other side means that the connection is lost.
-- The phone handles at most four connections that are not yet in a session.
+- The phone handles at most four connections that are not yet in a session. USB and Wi-Fi count separately, so nobody in the network can block the cable.
 - If the PC that is already in a session connects again, the new connection replaces the old one. Any other PC gets the error `busy`.
 
 ### hello

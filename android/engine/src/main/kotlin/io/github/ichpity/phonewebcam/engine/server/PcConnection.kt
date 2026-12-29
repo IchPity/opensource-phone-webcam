@@ -29,13 +29,12 @@ import kotlin.concurrent.thread
  * One thread reads, one writes. All decisions are made under the lock of the server, because the connections compete
  * for the one session.
  */
-internal class PcConnection(private val socket: Socket, private val server: WebcamServer) {
+internal class PcConnection(private val socket: Socket, val link: Link, private val server: WebcamServer) {
     private enum class Phase { GREETING, PAIRING, SESSION, ENDED }
 
     /** Comparing a code: what the PC has committed itself to, and what the phone has answered. */
     private class CodeExchange(val commitment: ByteArray, val phoneNonce: ByteArray)
 
-    private val link = if (socket.inetAddress.isLoopbackAddress) Link.USB else Link.WIFI
     private val tls: SSLSocket = server.tls.wrap(socket)
     private val phone = server.tls.fingerprint
 
@@ -46,13 +45,15 @@ internal class PcConnection(private val socket: Socket, private val server: Webc
     private var timeout: ScheduledFuture<*>? = null
     private var codeExchange: CodeExchange? = null
 
+    /** Known after the TLS handshake. */
     lateinit var fingerprint: Fingerprint
         private set
     private lateinit var name: String
 
     val pc: ConnectedPc get() = ConnectedPc(fingerprint.hex, name, link)
-    val isGreeting: Boolean get() = phase == Phase.GREETING
     val isSession: Boolean get() = phase == Phase.SESSION
+
+    fun belongsTo(pc: Fingerprint) = ::fingerprint.isInitialized && fingerprint == pc
 
     /** kbit/s that the link can carry right now, at most [bitrateLimit]. */
     val bitrate: Int get() = outbox.bitrate
@@ -73,7 +74,10 @@ internal class PcConnection(private val socket: Socket, private val server: Webc
     fun run() {
         try {
             expireIn(server.limits.greeting)
-            val reader = greet()
+            tls.startHandshake()
+            synchronized(server.lock) { fingerprint = Fingerprint.of(tls.session.peerCertificates.first().encoded) }
+            thread(name = "pc-writer") { write() }
+            val reader = PacketReader(tls.inputStream)
             while (true) {
                 val packet = reader.read(::isSession) ?: break
                 if (packet.type == Packet.CONTROL) handle(packet.payload)
@@ -108,6 +112,9 @@ internal class PcConnection(private val socket: Socket, private val server: Webc
         }
     }
 
+    /** The user has not answered in time, or the PC has not asked for pairing. */
+    fun onPairingTimeout() = end(Message.PairResult(ok = false, reason = "timeout"))
+
     private fun abort() = socket.close()
 
     private fun close() {
@@ -138,34 +145,8 @@ internal class PcConnection(private val socket: Socket, private val server: Webc
 
     private fun onTimeout() {
         synchronized(server.lock) {
-            if (phase == Phase.PAIRING) end(Message.PairResult(ok = false, reason = "timeout")) else abort()
+            if (phase == Phase.PAIRING) onPairingTimeout() else abort()
         }
-    }
-
-    private fun greet(): PacketReader {
-        tls.startHandshake()
-        fingerprint = Fingerprint.of(tls.session.peerCertificates.first().encoded)
-        thread(name = "pc-writer") { write() }
-
-        val reader = PacketReader(tls.inputStream)
-        val hello = reader.read { false }?.let { Message.parse(it.payload) } as? Message.Hello
-            ?: throw ProtocolException("The PC did not say hello")
-        name = displayName(hello.name).ifEmpty { "PC" }
-        synchronized(server.lock) {
-            val paired = server.host.isPaired(fingerprint)
-            send(server.host.hello.copy(paired = paired))
-            when {
-                VersionRange.SUPPORTED.common(hello.protocol) == null ->
-                    fail(ErrorCode.INCOMPATIBLE_VERSION, "This phone supports ${VersionRange.SUPPORTED}")
-                server.isBusy(fingerprint) -> fail(ErrorCode.BUSY, "Another PC is connected")
-                paired -> startSession()
-                else -> {
-                    phase = Phase.PAIRING
-                    expireIn(server.limits.pairing)
-                }
-            }
-        }
-        return reader
     }
 
     private fun write() {
@@ -185,6 +166,7 @@ internal class PcConnection(private val socket: Socket, private val server: Webc
     }
 
     private fun handle(payload: ByteArray) = synchronized(server.lock) {
+        // The end is final, for example after switching off: nothing gets past this line any more.
         if (phase == Phase.ENDED) return
         if (isSession) expireIn(server.limits.silence)
         val message = try {
@@ -193,6 +175,7 @@ internal class PcConnection(private val socket: Socket, private val server: Webc
             val error = Message.Error(ErrorCode.BAD_MESSAGE, e.message.orEmpty(), fatal = !isSession)
             return if (isSession) send(error) else end(error)
         }
+        if (phase == Phase.GREETING) return greet(message)
         when (message) {
             is Message.Ping -> send(Message.Pong(message.id, message.time, server.host.microseconds()))
             is Message.Pong -> outbox.onPong(message.id)
@@ -205,6 +188,24 @@ internal class PcConnection(private val socket: Socket, private val server: Webc
             is Message.PairReveal -> revealNonce(message)
             is Message.Unknown, is Message.Error -> Unit
             else -> if (isSession) server.host.onRequest(this, message) else fail(ErrorCode.NOT_PAIRED, "Pair this PC first")
+        }
+    }
+
+    private fun greet(message: Message) {
+        if (message is Message.Unknown) return
+        if (message !is Message.Hello) return fail(ErrorCode.BAD_MESSAGE, "hello has to come first")
+        name = displayName(message.name).ifEmpty { "PC" }
+        val paired = server.host.isPaired(fingerprint)
+        send(server.host.hello.copy(paired = paired))
+        when {
+            VersionRange.SUPPORTED.common(message.protocol) == null ->
+                fail(ErrorCode.INCOMPATIBLE_VERSION, "This phone supports ${VersionRange.SUPPORTED}")
+            server.isBusy(fingerprint) -> fail(ErrorCode.BUSY, "Another PC is connected")
+            paired -> startSession()
+            else -> {
+                phase = Phase.PAIRING
+                expireIn(server.limits.pairing)
+            }
         }
     }
 

@@ -32,12 +32,15 @@ import java.net.Socket
 import java.nio.ByteBuffer
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CopyOnWriteArraySet
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
 
 /** Talks to the real server over real sockets with TLS. */
 class WebcamServerTest {
     private class Host : ServerHost {
         val paired = CopyOnWriteArraySet<Fingerprint>()
         val sessions = CopyOnWriteArrayList<PcConnection>()
+        val sessionsSoFar = AtomicInteger()
         val requests = CopyOnWriteArrayList<Message>()
 
         @Volatile
@@ -59,6 +62,7 @@ class WebcamServerTest {
 
         override fun onSessionStarted(session: PcConnection) {
             sessions += session
+            sessionsSoFar.incrementAndGet()
             session.send(Message.Settings(StreamSettings()))
         }
 
@@ -87,6 +91,11 @@ class WebcamServerTest {
             await<Message.Settings>()
         }
     }
+
+    private fun head(type: Int, size: Int): ByteArray =
+        ByteBuffer.allocate(8).put(type.toByte()).put(0).putShort(0).putInt(size).array()
+
+    private fun control(text: String): ByteArray = text.encodeToByteArray().let { head(1, it.size) + it }
 
     private fun waitUntil(what: String, condition: () -> Boolean) {
         val end = System.nanoTime() + 5_000_000_000
@@ -121,10 +130,11 @@ class WebcamServerTest {
 
         val code = pc.requestCode()
         waitUntil("code is shown") { host.request != null }
-        assertEquals(PairingRequest("OFFICE-PC", code, Link.USB), host.request)
+        val request = PairingRequest("OFFICE-PC", code, Link.USB)
+        assertEquals(request, host.request)
         assertTrue(host.sessions.isEmpty())
 
-        server.pairing.answer(allow = true)
+        server.pairing.answer(request, allow = true)
         assertEquals(Message.PairResult(ok = true), pc.await<Message.PairResult>())
         pc.await<Message.Settings>()
         assertTrue(host.isPaired(pc.identity.fingerprint))
@@ -139,11 +149,30 @@ class WebcamServerTest {
         pc.greet()
         pc.requestCode()
         waitUntil("code is shown") { host.request != null }
-        server.pairing.answer(allow = false)
+        server.pairing.answer(host.request!!, allow = false)
         assertEquals(Message.PairResult(ok = false, reason = "rejected"), pc.await<Message.PairResult>())
         assertClosed(pc)
         assertFalse(host.isPaired(pc.identity.fingerprint))
         assertTrue(host.sessions.isEmpty())
+    }
+
+    @Test
+    fun `an answer only counts for the PC whose code was shown`() {
+        start()
+        val first = connect().apply { greet(); requestCode() }
+        waitUntil("first code is shown") { host.request != null }
+        val shown = host.request!!
+        first.close()
+        waitUntil("first PC is gone") { host.request == null }
+        val second = connect().apply { greet(); requestCode() }
+        waitUntil("second code is shown") { host.request != null }
+
+        server.pairing.answer(shown, allow = true)
+        server.pairing.answer(shown, allow = false)
+        assertTrue(host.paired.isEmpty())
+        server.pairing.answer(host.request!!, allow = true)
+        assertTrue(second.await<Message.PairResult>().ok)
+        assertEquals(setOf(second.identity.fingerprint), host.paired)
     }
 
     @Test
@@ -155,6 +184,19 @@ class WebcamServerTest {
         assertEquals(Message.PairResult(ok = false, reason = "timeout"), pc.await<Message.PairResult>())
         assertClosed(pc)
         assertNull(host.request)
+    }
+
+    @Test
+    fun `a code that is asked for in a session has a time limit as well`() {
+        start(PcConnection.TimeLimits(pairing = 300))
+        val pc = connectPaired()
+        pc.requestCode()
+        waitUntil("code is shown") { host.request != null }
+        val pings = thread { runCatching { repeat(1000) { pc.send(Message.Ping(it.toLong(), 0)); Thread.sleep(10) } } }
+        assertEquals(Message.PairResult(ok = false, reason = "timeout"), pc.await<Message.PairResult>())
+        assertNull(host.request)
+        pc.close()
+        pings.join()
     }
 
     @Test
@@ -319,6 +361,19 @@ class WebcamServerTest {
     }
 
     @Test
+    fun `waiting connections from the network do not block the cable`() {
+        // Another address of the same computer plays the part of the network.
+        val outside = InetAddress.getByName("127.0.0.2")
+        server = WebcamServer(server.tls, host, ports = 0..0, linkOf = { if (it == outside) Link.WIFI else Link.USB })
+        port = server.listen(network = false).port!!
+        val waiting = List(4) { Socket("127.0.0.1", port, outside, 0) }
+        val fifth = Socket("127.0.0.1", port, outside, 0).apply { soTimeout = 5000 }
+        assertEquals(-1, fifth.getInputStream().read())
+        connect().greet()
+        waiting.forEach(Socket::close)
+    }
+
+    @Test
     fun `only four connections may wait at the same time`() {
         start()
         val waiting = List(4) { Socket("127.0.0.1", port) }
@@ -338,19 +393,13 @@ class WebcamServerTest {
     @Test
     fun `hostile input ends the connection, not the server`() {
         start()
-        fun head(type: Int, size: Int) = ByteBuffer.allocate(8).put(type.toByte()).put(0).putShort(0).putInt(size).array()
-        fun control(text: ByteArray) = head(1, text.size) + text
         val garbage = listOf(
             head(1, 65_537),
             head(1, -1),
             head(2, 0),
             head(9, 0),
-            control("{".encodeToByteArray()),
-            control(ByteArray(100) { -1 }),
-            control("""{"type":"hello"}""".encodeToByteArray()),
-            control("""{"type":"hello","x":${"[".repeat(60_000)}""".encodeToByteArray()),
-            control("""{"type":"start"}""".encodeToByteArray()),
-            control("""{"type":"future"}""".encodeToByteArray()),
+            head(1, 100) + ByteArray(100) { -1 },
+            control("""{"type":"hello","x":${"[".repeat(60_000)}"""),
         )
         for (bytes in garbage) connect().run { send(bytes); assertClosed(this) }
         Socket("127.0.0.1", port).use { socket ->
@@ -362,11 +411,26 @@ class WebcamServerTest {
     }
 
     @Test
+    fun `a malformed greeting is answered, an unknown message before it is ignored`() {
+        start()
+        for (text in listOf("{", """{"type":"hello"}""", """{"type":"start"}""")) {
+            val pc = connect()
+            pc.send(control("""{"type":"future"}"""))
+            pc.send(control(text))
+            val error = pc.readMessage() as Message.Error
+            assertEquals(ErrorCode.BAD_MESSAGE, error.code)
+            assertTrue(error.fatal)
+            assertClosed(pc)
+        }
+        connect().run { send(control("""{"type":"future"}""")); greet() }
+    }
+
+    @Test
     fun `a malformed message in a session is answered and does not end it`() {
         start()
         val pc = connectPaired()
         for (text in listOf("""{"type":"set"}""", "{", "[]", """{"type":"ping","id":"x"}""")) {
-            pc.send(ByteBuffer.allocate(8 + text.length).put(1).put(0).putShort(0).putInt(text.length).put(text.encodeToByteArray()).array())
+            pc.send(control(text))
             val error = pc.await<Message.Error>()
             assertEquals(ErrorCode.BAD_MESSAGE, error.code)
             assertFalse(error.fatal)
@@ -402,6 +466,25 @@ class WebcamServerTest {
         assertEquals(ByeReason.OFF, pc.await<Message.Bye>().reason)
         assertClosed(pc)
         assertThrows(IOException::class.java) { Socket("127.0.0.1", port) }
+    }
+
+    @Test
+    fun `switching off is final, no matter how far a greeting is`() {
+        start()
+        val identity = TestIdentity().also { host.paired += it.fingerprint }
+        val beforeTls = Socket("127.0.0.1", port)
+        val afterTls = connect(identity)
+        server.stop()
+        // Whatever still arrives in the time for the good-bye must not have any effect.
+        afterTls.send(Message.Hello(VersionRange.SUPPORTED, "LATE", "1.0.0"))
+        afterTls.send(Message.Start)
+        assertEquals(ByeReason.OFF, afterTls.await<Message.Bye>().reason)
+        assertClosed(afterTls)
+        assertEquals(0, host.sessionsSoFar.get())
+        assertTrue(host.requests.isEmpty())
+
+        server.disconnect(identity.fingerprint, ByeReason.UNPAIRED)
+        beforeTls.close()
     }
 
     @Test

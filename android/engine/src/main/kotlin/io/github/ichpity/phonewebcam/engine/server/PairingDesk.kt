@@ -8,17 +8,20 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 /**
- * Where PCs queue up for pairing: only while the app is on the screen, and one at a time.
+ * Where PCs come for pairing: only while the app is on the screen, one at a time, and not for longer than [timeLimit]
+ * in milliseconds.
  *
  * Everything runs under the lock of the server.
  */
 internal class PairingDesk(
     private val lock: Any,
     private val timers: ScheduledExecutorService,
+    private val timeLimit: Long,
     private val onChanged: (request: PairingRequest?, invitation: QrCode.Invitation?) -> Unit,
 ) {
     private var appVisible = false
     private var visitor: PcConnection? = null
+    private var visitTimeout: ScheduledFuture<*>? = null
     private var request: PairingRequest? = null
     private var invitation: QrCode.Invitation? = null
     private var invitationTimeout: ScheduledFuture<*>? = null
@@ -30,7 +33,10 @@ internal class PairingDesk(
     /** Returns false if [connection] has to come back later. */
     fun enter(connection: PcConnection): Boolean {
         if (!appVisible || (visitor != null && visitor !== connection)) return false
-        visitor = connection
+        if (visitor == null) {
+            visitor = connection
+            visitTimeout = timers.schedule(connection::onPairingTimeout, timeLimit, TimeUnit.MILLISECONDS)
+        }
         show(null)
         return true
     }
@@ -40,12 +46,14 @@ internal class PairingDesk(
         if (visitor === connection) show(request)
     }
 
-    fun answer(allow: Boolean) {
-        synchronized(lock) { if (request != null) visitor?.answerPairing(allow) }
+    /** The answer to a request that was shown before. It does not count for another one that has taken its place. */
+    fun answer(request: PairingRequest, allow: Boolean) {
+        synchronized(lock) { if (request == this.request) visitor?.answerPairing(allow) }
     }
 
     fun leave(connection: PcConnection) {
         if (visitor !== connection) return
+        visitTimeout?.cancel(false)
         visitor = null
         show(null)
     }

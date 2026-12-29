@@ -1,6 +1,7 @@
 package io.github.ichpity.phonewebcam.engine.server
 
 import android.util.Log
+import io.github.ichpity.phonewebcam.engine.Link
 import io.github.ichpity.phonewebcam.engine.PairingRequest
 import io.github.ichpity.phonewebcam.engine.ServerProblem
 import io.github.ichpity.phonewebcam.protocol.ByeReason
@@ -45,6 +46,7 @@ internal class WebcamServer(
     val host: ServerHost,
     private val ports: IntRange = 47653..47657,
     val limits: PcConnection.TimeLimits = PcConnection.TimeLimits(),
+    private val linkOf: (InetAddress) -> Link = { if (it.isLoopbackAddress) Link.USB else Link.WIFI },
     private val tune: (Socket) -> Unit = {},
 ) {
     /** The outcome of [listen]. */
@@ -53,7 +55,7 @@ internal class WebcamServer(
     val lock = Any()
     val timers = ScheduledThreadPoolExecutor(1) { thread(start = false, isDaemon = true, name = "pc-timers", block = it::run) }
         .apply { removeOnCancelPolicy = true }
-    val pairing = PairingDesk(lock, timers, host::onPairingChanged)
+    val pairing = PairingDesk(lock, timers, limits.pairing, host::onPairingChanged)
 
     private val random = SecureRandom()
     private val connections = mutableSetOf<PcConnection>()
@@ -95,7 +97,7 @@ internal class WebcamServer(
 
     /** Disconnects a PC if it is connected. */
     fun disconnect(pc: Fingerprint, reason: String) = synchronized(lock) {
-        connections.filter { !it.isGreeting && it.fingerprint == pc }.forEach { it.end(Message.Bye(reason)) }
+        connections.filter { it.belongsTo(pc) }.forEach { it.end(Message.Bye(reason)) }
     }
 
     fun newNonce() = ByteArray(Pairing.SIZE).also(random::nextBytes)
@@ -133,12 +135,14 @@ internal class WebcamServer(
 
     private fun open(socket: Socket) {
         synchronized(lock) {
-            if (listener == null || connections.count { !it.isSession } >= MAX_WAITING) return socket.close()
+            // Counted for each link, so that nobody in the network can block the cable.
+            val link = linkOf(socket.inetAddress)
+            if (listener == null || connections.count { it.link == link && !it.isSession } >= MAX_WAITING) return socket.close()
             try {
                 socket.tcpNoDelay = true
                 socket.sendBufferSize = SEND_BUFFER
                 tune(socket)
-                val connection = PcConnection(socket, this)
+                val connection = PcConnection(socket, link, this)
                 connections += connection
                 thread(name = "pc-reader") { connection.run() }
             } catch (e: IOException) {
