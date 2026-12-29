@@ -29,6 +29,19 @@ public sealed class IdentityTests : IDisposable
     }
 
     [Fact]
+    public void Locked_certificate_does_not_cost_the_identity()
+    {
+        using var before = DeviceIdentity.LoadOrCreate(_pcFolder.Path);
+        using (File.Open(_pcFolder.File(DeviceIdentity.FileName), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Assert.Throws<IOException>(() => DeviceIdentity.LoadOrCreate(_pcFolder.Path));
+        }
+
+        using var after = DeviceIdentity.LoadOrCreate(_pcFolder.Path);
+        Assert.Equal(before.Fingerprint, after.Fingerprint);
+    }
+
+    [Fact]
     public void Broken_or_foreign_certificate_is_replaced()
     {
         using var original = DeviceIdentity.LoadOrCreate(_pcFolder.Path);

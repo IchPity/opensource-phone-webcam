@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using PhoneWebcam.Core.Storage;
 
 namespace PhoneWebcam.Core.Session;
 
@@ -12,6 +13,8 @@ namespace PhoneWebcam.Core.Session;
 internal sealed class DeviceIdentity : IDisposable
 {
     public const string FileName = "identity.cer";
+
+    private static readonly TimeSpan LoadPatience = TimeSpan.FromSeconds(1);
 
     private DeviceIdentity(X509Certificate2 certificate)
     {
@@ -25,8 +28,9 @@ internal sealed class DeviceIdentity : IDisposable
 
     public static byte[] FingerprintOf(X509Certificate certificate) => SHA256.HashData(certificate.GetRawCertData());
 
-    public static DeviceIdentity LoadOrCreate(string folder) =>
-        new(TryLoad(folder) ?? Create(folder));
+    /// <exception cref="IOException">The file with the certificate cannot be accessed right now.</exception>
+    /// <exception cref="UnauthorizedAccessException">Same as above.</exception>
+    public static DeviceIdentity LoadOrCreate(string folder) => new(Load(folder) ?? Create(folder));
 
     /// <summary>Removes the certificate and its key.</summary>
     public static void Delete(string folder)
@@ -41,21 +45,29 @@ internal sealed class DeviceIdentity : IDisposable
 
     public void Dispose() => Certificate.Dispose();
 
-    /// <returns>Null if there is none yet or it cannot be used, for example in a profile copied from another PC.</returns>
-    private static X509Certificate2? TryLoad(string folder)
+    /// <returns>
+    /// Null if there is none yet, or one that will never work again, for example in a profile copied from another PC.
+    /// Then a new one takes its place, and all phones have to be paired again.
+    /// </returns>
+    private static X509Certificate2? Load(string folder)
     {
         try
         {
-            using var certificate = X509CertificateLoader.LoadCertificateFromFile(Path.Combine(folder, FileName));
-            using var key = CngKey.Open(KeyName(folder));
-            using var signer = new ECDsaCng(key);
-            signer.SignHash(new byte[SHA256.HashSizeInBytes]);
-            return certificate.CopyWithPrivateKey(signer);
+            return Patience.Try(LoadPatience, () => Open(folder));
         }
-        catch (Exception exception) when (exception is CryptographicException or ArgumentException or IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException or CryptographicException or ArgumentException)
         {
             return null;
         }
+    }
+
+    private static X509Certificate2 Open(string folder)
+    {
+        using var certificate = X509CertificateLoader.LoadCertificate(File.ReadAllBytes(Path.Combine(folder, FileName)));
+        using var key = CngKey.Open(KeyName(folder));
+        using var signer = new ECDsaCng(key);
+        signer.SignHash(new byte[SHA256.HashSizeInBytes]);
+        return certificate.CopyWithPrivateKey(signer);
     }
 
     private static X509Certificate2 Create(string folder)

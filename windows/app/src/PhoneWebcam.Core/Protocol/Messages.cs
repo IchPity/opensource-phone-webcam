@@ -37,7 +37,7 @@ internal sealed record Ping(long Id, long Time);
 
 internal sealed record Pong(long Id, long Time, long Received);
 
-internal sealed record ErrorReport(string Code, string? Message = null, bool Fatal = false);
+internal sealed record ErrorReport(string Code, string Message = "", bool Fatal = false);
 
 internal sealed record Bye(string Reason);
 

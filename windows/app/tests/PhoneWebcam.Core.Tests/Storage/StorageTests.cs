@@ -61,6 +61,42 @@ public sealed class StorageTests : IDisposable
         Assert.Equal(Phone, Assert.Single(store.Current.Phones));
     }
 
+    [Theory]
+    [InlineData(200)]
+    [InlineData(1300)]
+    public void Change_is_saved_later_when_the_file_is_locked(int milliseconds)
+    {
+        SaveTwice();
+        using (var store = Open())
+        {
+            using (LockFile(SettingsStore.FileName))
+            {
+                store.Update(settings => settings with { Phones = [Phone, new PairedPhone("bb22", "new")] });
+                Thread.Sleep(milliseconds);
+            }
+        }
+
+        using var reopened = Open();
+        Assert.Equal(["aa11", "bb22"], reopened.Current.Phones.Select(phone => phone.Fingerprint));
+    }
+
+    [Fact]
+    public async Task Newest_version_is_loaded_when_the_file_is_locked_at_the_start()
+    {
+        SaveTwice();
+        using (var store = Open())
+        {
+            store.Update(settings => settings with { Phones = [Phone, new PairedPhone("bb22", "only in the newest version")] });
+        }
+
+        var locked = LockFile(SettingsStore.FileName);
+        var opening = Task.Run(Open, TestContext.Current.CancellationToken);
+        await Task.Delay(200, TestContext.Current.CancellationToken);
+        locked.Dispose();
+        using var reopened = await opening;
+        Assert.Equal(2, reopened.Current.Phones.Count);
+    }
+
     [Fact]
     public void Starts_empty_when_nothing_is_usable_and_can_save_again()
     {
@@ -132,6 +168,8 @@ public sealed class StorageTests : IDisposable
     }
 
     private SettingsStore Open() => new(_folder.Path, _log);
+
+    private FileStream LockFile(string name) => File.Open(_folder.File(name), FileMode.Open, FileAccess.Read, FileShare.None);
 
     /// <summary>Leaves the current version and a backup behind, both with the phone.</summary>
     private void SaveTwice()

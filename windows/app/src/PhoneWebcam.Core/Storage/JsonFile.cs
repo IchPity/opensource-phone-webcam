@@ -10,35 +10,53 @@ namespace PhoneWebcam.Core.Storage;
 internal sealed class JsonFile<T>(string path, JsonTypeInfo<T> type, Log log)
     where T : class
 {
-    private readonly string _backupPath = path + ".bak";
-    private readonly string _newPath = path + ".new";
+    public const string BackupSuffix = ".bak";
+    public const string NewSuffix = ".new";
+
+    // Reading waits longer: with the previous version instead, the last change would be lost.
+    private static readonly TimeSpan ReadPatience = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan WritePatience = TimeSpan.FromSeconds(1);
+
+    private readonly string _backupPath = path + BackupSuffix;
+    private readonly string _newPath = path + NewSuffix;
 
     /// <returns>Null if there is no usable file.</returns>
     public T? Load() => Load(path) ?? Load(_backupPath);
 
-    public void Save(T value)
+    /// <returns>False if the file could not be written.</returns>
+    public bool Save(T value)
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            using (var file = new FileStream(_newPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            return Patience.Try(WritePatience, () =>
             {
-                JsonSerializer.Serialize(file, value, type);
-                file.Flush(flushToDisk: true);
-            }
-
-            if (File.Exists(path))
-            {
-                File.Replace(_newPath, path, _backupPath, ignoreMetadataErrors: true);
-            }
-            else
-            {
-                File.Move(_newPath, path);
-            }
+                Write(value);
+                return true;
+            });
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             log.Warning($"Cannot save {Path.GetFileName(path)}", exception);
+            return false;
+        }
+    }
+
+    private void Write(T value)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        using (var file = new FileStream(_newPath, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            JsonSerializer.Serialize(file, value, type);
+            file.Flush(flushToDisk: true);
+        }
+
+        if (File.Exists(path))
+        {
+            File.Replace(_newPath, path, _backupPath, ignoreMetadataErrors: true);
+        }
+        else
+        {
+            File.Move(_newPath, path);
         }
     }
 
@@ -46,8 +64,7 @@ internal sealed class JsonFile<T>(string path, JsonTypeInfo<T> type, Log log)
     {
         try
         {
-            using var file = File.OpenRead(source);
-            return JsonSerializer.Deserialize(file, type);
+            return JsonSerializer.Deserialize(Patience.Try(ReadPatience, () => File.ReadAllBytes(source)), type);
         }
         catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
         {

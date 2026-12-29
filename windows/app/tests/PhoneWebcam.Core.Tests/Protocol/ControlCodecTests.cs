@@ -92,6 +92,15 @@ public class ControlCodecTests
     }
 
     [Fact]
+    public void Writes_errors_with_all_fields()
+    {
+        var message = ControlCodec.ToMessage(new ErrorReport(ErrorCode.BadMessage, Fatal: true));
+        Assert.Equal(
+            """{"type":"error","code":"bad_message","message":"","fatal":true}""",
+            Encoding.UTF8.GetString(message.AsSpan(MessageReader.HeaderSize)));
+    }
+
+    [Fact]
     public void Ignores_unknown_types_and_fields()
     {
         Assert.Null(Parse("""{"type":"future","value":1}"""));
