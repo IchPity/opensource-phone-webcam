@@ -4,7 +4,7 @@
 gradlew text eol=lf
 *.bat text eol=crlf
 protocol/test-vectors/*.json text eol=lf
-*.rc binary
 *.ico binary
+*.bmp binary
 *.png binary
 *.jar binary

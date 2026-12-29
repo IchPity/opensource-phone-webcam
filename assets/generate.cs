@@ -1,6 +1,6 @@
 #:package SkiaSharp@4.159.0
 
-// Creates the icons of both apps from logo.svg and logo-small.svg.
+// Creates the icons of both apps and the pictures of the installer from logo.svg and logo-small.svg.
 // Run it in this folder after changing one of them: dotnet run generate.cs
 
 using System.Globalization;
@@ -19,6 +19,8 @@ WriteIcon("windows/tray.ico", traySizes, source => source);
 WriteIcon("windows/tray-live.ico", traySizes, WithLiveDot);
 WriteIcon("windows/tray-off.ico", traySizes, Muted);
 WriteXaml("windows/Logo.xaml");
+WriteInstallerPicture("windows/installer-dialog.bmp", width: 493, height: 312, tintedWidth: 164, logoSize: 116, x: 24, y: 28);
+WriteInstallerPicture("windows/installer-banner.bmp", width: 493, height: 58, tintedWidth: 493, logoSize: 44, x: 439, y: 7);
 
 // An adaptive icon is 108 units wide, but only a circle of 66 in the middle is always visible.
 WriteVector("android/res/drawable/ic_launcher_foreground.xml", logo, canvas: 108, content: 56);
@@ -100,14 +102,7 @@ static byte[] Bitmap(SKBitmap bitmap)
     var maskBytes = (size + 31) / 32 * 4 * size;
     using var stream = new MemoryStream();
     using var writer = new BinaryWriter(stream);
-    writer.Write(40);
-    writer.Write(size);
-    writer.Write(size * 2); // picture and mask
-    writer.Write((short)1);
-    writer.Write((short)32);
-    writer.Write(0);
-    writer.Write(rowBytes * size + maskBytes);
-    writer.Write(new byte[16]);
+    WriteBitmapHeader(writer, size, size * 2, bitsPerPixel: 32, rowBytes * size + maskBytes); // picture and mask
     for (var y = size - 1; y >= 0; y--)
     {
         writer.Write(pixels.Slice(y * rowBytes, rowBytes));
@@ -115,6 +110,53 @@ static byte[] Bitmap(SKBitmap bitmap)
 
     writer.Write(new byte[maskBytes]); // the transparency is in the picture itself
     return stream.ToArray();
+}
+
+static void WriteBitmapHeader(BinaryWriter writer, int width, int height, short bitsPerPixel, int bytes)
+{
+    writer.Write(40);
+    writer.Write(width);
+    writer.Write(height);
+    writer.Write((short)1);
+    writer.Write(bitsPerPixel);
+    writer.Write(0);
+    writer.Write(bytes);
+    writer.Write(new byte[16]);
+}
+
+// The installer writes its texts over these pictures. The part without the tint has the color of its windows, because
+// the background of a checkbox there is not transparent.
+void WriteInstallerPicture(string file, int width, int height, int tintedWidth, int logoSize, int x, int y)
+{
+    using var picture = new SKBitmap(width, height, SKColorType.Bgra8888, SKAlphaType.Opaque);
+    using (var canvas = new SKCanvas(picture))
+    {
+        using var tint = new SKPaint { Color = SKColor.Parse("#ddf1f3") };
+        using var mark = Render(logo, logoSize);
+        canvas.Clear(SKColor.Parse("#f0f0f0"));
+        canvas.DrawRect(0, 0, tintedWidth, height, tint);
+        canvas.DrawBitmap(mark, x, y, SKSamplingOptions.Default);
+    }
+
+    const int HeaderBytes = 54;
+    var rowBytes = (width * 3 + 3) / 4 * 4;
+    using var writer = new BinaryWriter(File.Create(file));
+    writer.Write("BM"u8);
+    writer.Write(HeaderBytes + rowBytes * height);
+    writer.Write(0);
+    writer.Write(HeaderBytes);
+    WriteBitmapHeader(writer, width, height, bitsPerPixel: 24, rowBytes * height);
+    var row = new byte[rowBytes];
+    for (var line = height - 1; line >= 0; line--)
+    {
+        for (var column = 0; column < width; column++)
+        {
+            var color = picture.GetPixel(column, line);
+            (row[column * 3], row[column * 3 + 1], row[column * 3 + 2]) = (color.Blue, color.Green, color.Red);
+        }
+
+        writer.Write(row);
+    }
 }
 
 void WriteXaml(string file)
