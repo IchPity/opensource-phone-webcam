@@ -8,8 +8,7 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
 /** The identity of a device: the SHA-256 of its DER-encoded certificate, as lowercase hex digits. */
-@JvmInline
-value class Fingerprint(val hex: String) {
+data class Fingerprint(val hex: String) {
     val bytes: ByteArray get() = hex.hexToByteArray()
 
     /** How the device calls itself in announcements on the network. */

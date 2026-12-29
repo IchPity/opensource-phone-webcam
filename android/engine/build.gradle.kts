@@ -1,6 +1,7 @@
 // Camera, encoder, server and foreground service.
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -16,6 +17,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    testOptions {
+        // For android.util.Log in JVM tests.
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {
@@ -23,8 +29,9 @@ dependencies {
     api(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.core.ktx)
 
+    testImplementation(testFixtures(project(":protocol")))
     testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(testFixtures(project(":protocol")))
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
 }

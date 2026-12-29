@@ -57,7 +57,7 @@ class PacketReader(input: InputStream) {
      * Returns the next packet, or null when the other side has closed the connection.
      * In a session, packets of an unknown type are skipped. Before that only control messages are allowed.
      */
-    fun read(inSession: Boolean): Packet? {
+    fun read(inSession: () -> Boolean): Packet? {
         while (true) {
             val type = input.read()
             if (type < 0) return null
@@ -67,7 +67,7 @@ class PacketReader(input: InputStream) {
             if (size !in 0..if (type == Packet.CONTROL) Packet.MAX_CONTROL_PAYLOAD else Packet.MAX_PAYLOAD) {
                 throw ProtocolException("Packet of type $type is too large")
             }
-            if (type != Packet.CONTROL && !inSession) throw ProtocolException("Packet of type $type before the session")
+            if (type != Packet.CONTROL && !inSession()) throw ProtocolException("Packet of type $type before the session")
             if (type == Packet.CONTROL || type == Packet.VIDEO) {
                 return Packet(type, flags, ByteArray(size).also(input::readFully))
             }

@@ -19,11 +19,11 @@ class PacketTest {
     @Test
     fun `control packets of the vectors are read`() {
         for (case in vectors.objects("control")) {
-            val packet = reader(case.bytes("hex")).read(inSession = false)!!
+            val packet = reader(case.bytes("hex")).read { false }!!
             assertEquals(Packet.CONTROL, packet.type)
             assertEquals(case.text("json"), packet.payload.decodeToString())
         }
-        val (first, second) = vectors.objects("control").map { Message.parse(reader(it.bytes("hex")).read(false)!!.payload) }
+        val (first, second) = vectors.objects("control").map { Message.parse(reader(it.bytes("hex")).read { false }!!.payload) }
         assertEquals(ping, first)
         assertEquals(Message.Bye("user"), second)
     }
@@ -53,7 +53,7 @@ class PacketTest {
     @Test
     fun `video packets are read as in the vectors`() {
         for (case in vectors.objects("video")) {
-            val packet = reader(case.bytes("hex")).read(inSession = true)!!
+            val packet = reader(case.bytes("hex")).read { true }!!
             val video = VideoFrame.parse(packet)
             assertEquals(case.getValue("keyFrame").jsonPrimitive.boolean, video.keyFrame)
             assertEquals(case.long("sequence"), video.sequence)
@@ -68,24 +68,24 @@ class PacketTest {
     fun `unknown flags and unknown types are ignored in a session`() {
         val (flags, type) = vectors.objects("ignored").map { it.bytes("hex") }
         val input = reader(type, flags, type, Packet.control(Message.Start))
-        assertEquals(ping, Message.parse(input.read(inSession = true)!!.payload))
-        assertEquals(Message.Start, Message.parse(input.read(inSession = true)!!.payload))
-        assertNull(input.read(inSession = true))
+        assertEquals(ping, Message.parse(input.read { true }!!.payload))
+        assertEquals(Message.Start, Message.parse(input.read { true }!!.payload))
+        assertNull(input.read { true })
     }
 
     @Test
     fun `only control packets are allowed before the session`() {
         val unknown = vectors.objects("ignored")[1].bytes("hex")
         val video = vectors.objects("video").first().bytes("hex")
-        assertThrows(ProtocolException::class.java) { reader(unknown).read(inSession = false) }
-        assertThrows(ProtocolException::class.java) { reader(video).read(inSession = false) }
+        assertThrows(ProtocolException::class.java) { reader(unknown).read { false } }
+        assertThrows(ProtocolException::class.java) { reader(video).read { false } }
     }
 
     @Test
     fun `everything invalid in the vectors is refused`() {
         for (case in vectors.objects("invalid")) {
             assertThrows(case.text("why"), ProtocolException::class.java) {
-                val packet = reader(case.bytes("hex")).read(inSession = true)!!
+                val packet = reader(case.bytes("hex")).read { true }!!
                 if (packet.type == Packet.VIDEO) VideoFrame.parse(packet) else Message.parse(packet.payload)
             }
         }
@@ -94,19 +94,19 @@ class PacketTest {
     @Test
     fun `the largest allowed payloads are read`() {
         val header = ByteBuffer.allocate(8).put(1).put(0).putShort(0).putInt(Packet.MAX_CONTROL_PAYLOAD).array()
-        assertEquals(65_536, reader(header, ByteArray(65_536)).read(inSession = false)!!.payload.size)
+        assertEquals(65_536, reader(header, ByteArray(65_536)).read { false }!!.payload.size)
         val video = ByteBuffer.allocate(8).put(2).put(0).putShort(0).putInt(Packet.MAX_PAYLOAD).array()
-        assertEquals(4_194_304, reader(video, ByteArray(4_194_304)).read(inSession = true)!!.payload.size)
+        assertEquals(4_194_304, reader(video, ByteArray(4_194_304)).read { true }!!.payload.size)
     }
 
     @Test
     fun `a packet that ends too early is an error, a closed connection is not`() {
         val complete = Packet.control(ping)
-        assertNull(reader(ByteArray(0)).read(inSession = true))
+        assertNull(reader(ByteArray(0)).read { true })
         for (length in listOf(1, 7, 8, complete.size - 1)) {
-            assertThrows(EOFException::class.java) { reader(complete.copyOf(length)).read(inSession = true) }
+            assertThrows(EOFException::class.java) { reader(complete.copyOf(length)).read { true } }
         }
         val unknown = ByteBuffer.allocate(8).put(9).put(0).putShort(0).putInt(100).array()
-        assertThrows(EOFException::class.java) { reader(unknown, ByteArray(99)).read(inSession = true) }
+        assertThrows(EOFException::class.java) { reader(unknown, ByteArray(99)).read { true } }
     }
 }
