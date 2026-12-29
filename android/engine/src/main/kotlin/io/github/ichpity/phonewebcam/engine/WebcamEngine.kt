@@ -36,8 +36,8 @@ interface WebcamEngine {
     /** Pairing is only possible while the app is on the screen. */
     fun setAppVisible(visible: Boolean)
 
-    /** Answers [EngineState.pairing]. */
-    fun answerPairing(allow: Boolean)
+    /** Answers the [request] that was shown to the user. Has no effect if [EngineState.pairing] is another one by now. */
+    fun answerPairing(request: PairingRequest, allow: Boolean)
 
     /** Takes the text of a scanned QR code and waits for that PC, see [EngineState.expectedPc]. */
     fun acceptQrCode(text: String): QrCodeResult
