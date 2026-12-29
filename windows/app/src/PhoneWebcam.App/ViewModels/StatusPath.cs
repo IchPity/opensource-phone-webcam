@@ -41,7 +41,7 @@ public sealed record StatusPath(Station Phone, Station Picture, Station Programs
             ConnectionPhase.Pairing => texts["Path_Pairing"],
             ConnectionPhase.Reconnecting => texts["Path_Reconnecting"],
             ConnectionPhase.Disconnected => texts["Path_NotConnected"],
-            _ => texts[connection.Link == Link.WiFi ? "Path_WiFi" : "Path_Usb"],
+            _ => texts[connection.Link == Core.Link.WiFi ? "Path_WiFi" : "Path_Usb"],
         };
         if (isConnected && state.PhoneStatus is { } status)
         {

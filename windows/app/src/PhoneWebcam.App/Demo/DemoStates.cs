@@ -133,7 +133,7 @@ public static class DemoStates
             yield return new(texts[$"Problem_{problem}_Title"], With(problem));
         }
 
-        foreach (var camera in new[] { VirtualCameraState.NotInstalled, VirtualCameraState.Unsupported, VirtualCameraState.Failed })
+        foreach (var camera in Enum.GetValues<VirtualCameraState>().Where(camera => camera > VirtualCameraState.Running))
         {
             yield return new(texts[$"Camera_{camera}_Title"], With(camera));
         }

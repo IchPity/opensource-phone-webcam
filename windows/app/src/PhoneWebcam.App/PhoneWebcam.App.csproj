@@ -5,6 +5,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>PhoneWebcam</AssemblyName>
     <RootNamespace>PhoneWebcam.App</RootNamespace>
+    <StartupObject>PhoneWebcam.App.Program</StartupObject>
     <AssemblyTitle>OpenSource Phone Webcam</AssemblyTitle>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\..\..\assets\windows\phone-webcam.ico</ApplicationIcon>

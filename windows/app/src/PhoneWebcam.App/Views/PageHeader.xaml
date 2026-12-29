@@ -1,0 +1,14 @@
+<UserControl x:Class="PhoneWebcam.App.Views.PageHeader"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PhoneWebcam.App.Controls"
+             xmlns:t="clr-namespace:PhoneWebcam.App.Text">
+    <StackPanel Orientation="Horizontal" Margin="18,14,24,14">
+        <Button Style="{StaticResource IconButton}" Command="{Binding Back}" VerticalAlignment="Center"
+                ToolTip="{t:Text Back}" AutomationProperties.Name="{t:Text Back}">
+            <c:Icon Data="{StaticResource Icon.Back}" />
+        </Button>
+        <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}" Style="{StaticResource Title}"
+                   VerticalAlignment="Center" Margin="10,0,0,0" />
+    </StackPanel>
+</UserControl>

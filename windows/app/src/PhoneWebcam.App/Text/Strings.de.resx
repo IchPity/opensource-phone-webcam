@@ -145,11 +145,17 @@
   <data name="Programs_Unsupported_Detail" xml:space="preserve">
     <value>Windows 11 nötig</value>
   </data>
+  <data name="Programs_NotAllowed" xml:space="preserve">
+    <value>Webcam gesperrt</value>
+  </data>
+  <data name="Programs_NotAllowed_Detail" xml:space="preserve">
+    <value>durch eine Windows-Einstellung</value>
+  </data>
   <data name="Programs_Failed" xml:space="preserve">
     <value>Webcam ist aus</value>
   </data>
   <data name="Programs_Failed_Detail" xml:space="preserve">
-    <value>Windows blockiert sie</value>
+    <value>Windows startet sie nicht</value>
   </data>
 
   <!-- Details of the picture -->
@@ -445,10 +451,16 @@
     <value>Windows startet die Webcam nicht</value>
   </data>
   <data name="Camera_Failed_Text" xml:space="preserve">
-    <value>Prüfe, ob Apps die Kamera benutzen dürfen. Alle paar Sekunden wird es neu versucht.</value>
+    <value>Alle paar Sekunden wird es neu versucht. Bleibt es dabei, starte den PC neu.</value>
   </data>
-  <data name="Camera_Failed_Button" xml:space="preserve">
-    <value>Kamera-Einstellungen öffnen</value>
+  <data name="Camera_NotAllowed_Title" xml:space="preserve">
+    <value>Windows lässt Programme nicht an die Kamera</value>
+  </data>
+  <data name="Camera_NotAllowed_Text" xml:space="preserve">
+    <value>Schalte in den Einstellungen „Desktop-Apps den Zugriff auf Ihre Kamera erlauben“ ein. Die Webcam startet dann von selbst.</value>
+  </data>
+  <data name="Camera_NotAllowed_Button" xml:space="preserve">
+    <value>Einstellungen öffnen</value>
   </data>
   <data name="Hot_Title" xml:space="preserve">
     <value>Das Handy wird heiß</value>
@@ -594,6 +606,9 @@
   </data>
   <data name="Zoom" xml:space="preserve">
     <value>Zoom</value>
+  </data>
+  <data name="Zoom_Reset" xml:space="preserve">
+    <value>Zurück auf 1×</value>
   </data>
   <data name="Brightness" xml:space="preserve">
     <value>Helligkeit</value>
@@ -809,6 +824,12 @@
   </data>
   <data name="Pairing_TextBoth" xml:space="preserve">
     <value>Sind die Zahlen gleich, tippe auf dem Handy auf „Erlauben“ und bestätige es auch hier.</value>
+  </data>
+  <data name="Pairing_TextConfirmed" xml:space="preserve">
+    <value>Tippe jetzt noch auf dem Handy auf „Erlauben“.</value>
+  </data>
+  <data name="Pairing_New" xml:space="preserve">
+    <value>Das ist eine neue Zahl. Vergleiche sie noch einmal.</value>
   </data>
   <data name="Pairing_Yes" xml:space="preserve">
     <value>Ja, dieselbe</value>

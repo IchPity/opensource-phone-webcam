@@ -8,6 +8,7 @@
         <!-- A small picture that explains one way to fit the picture -->
         <Style x:Key="FramingChoice" TargetType="RadioButton">
             <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">

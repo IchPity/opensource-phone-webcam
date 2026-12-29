@@ -5,12 +5,13 @@ namespace PhoneWebcam.App.Demo;
 /// <summary>Works out what a real phone would measure and do, see "Position of the phone" in protocol/PROTOCOL.md.</summary>
 public sealed class DemoPhone
 {
-    private double _angleInUse;
-
     /// <summary>Clockwise rotation of the phone in degrees, null while it lies flat.</summary>
     public double? Angle { get; private set; } = 90;
 
     public Position Position { get; private set; } = Position.Right;
+
+    /// <summary>The last angle that could be measured.</summary>
+    private double AngleInUse { get; set; } = 90;
 
     public void Turn(double? angle)
     {
@@ -27,7 +28,7 @@ public sealed class DemoPhone
             Position = (Position)((int)Math.Round(measured / 90) % 4);
         }
 
-        _angleInUse = measured;
+        AngleInUse = measured;
     }
 
     /// <summary>The clockwise rotation of the camera picture, and how far the finished picture is from upright.</summary>
@@ -39,12 +40,12 @@ public sealed class DemoPhone
             Orientation.Right => 90,
             Orientation.Down => 180,
             Orientation.Left => 270,
-            Orientation.Level => _angleInUse,
-            _ => Position is Position.Flat ? Math.Round(_angleInUse / 90) * 90 : DegreesOf(Position),
+            Orientation.Level => AngleInUse,
+            _ => Position is Position.Flat ? Math.Round(AngleInUse / 90) * 90 : DegreesOf(Position),
         };
         var direction = facing == Facing.Front ? -1 : 1;
         var rotation = Normalize(DemoCamera.SensorOrientation + direction * used + settings.Tilt);
-        var lean = direction * Difference(used, _angleInUse) + settings.Tilt;
+        var lean = direction * Difference(used, AngleInUse) + settings.Tilt;
         return (rotation, lean);
     }
 

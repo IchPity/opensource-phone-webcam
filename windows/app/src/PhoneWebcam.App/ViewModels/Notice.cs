@@ -71,9 +71,11 @@ public sealed record Notice(NoticeKind Kind, string Title, string Text = "", Not
                     new(texts["Camera_NotInstalled_Button"], UserAction.GetInstaller));
             case VirtualCameraState.Unsupported:
                 return new(NoticeKind.Warning, texts["Camera_Unsupported_Title"], texts["Camera_Unsupported_Text"]);
+            case VirtualCameraState.NotAllowed:
+                return new(NoticeKind.Warning, texts["Camera_NotAllowed_Title"], texts["Camera_NotAllowed_Text"],
+                    new(texts["Camera_NotAllowed_Button"], UserAction.OpenCameraPrivacy));
             case VirtualCameraState.Failed:
-                return new(NoticeKind.Error, texts["Camera_Failed_Title"], texts["Camera_Failed_Text"],
-                    new(texts["Camera_Failed_Button"], UserAction.OpenCameraPrivacy));
+                return new(NoticeKind.Error, texts["Camera_Failed_Title"], texts["Camera_Failed_Text"]);
         }
 
         if (state.PhoneStatus is { Thermal: Thermal.Hot, Problem: null })

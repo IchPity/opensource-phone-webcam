@@ -102,6 +102,19 @@ public sealed class CameraViewModel : Observable
 
     public double ExposureStep => CanChangeExposure && _camera!.Exposure.Step > 0 ? _camera.Exposure.Step : 0.1;
 
+    public double ExposurePosition
+    {
+        get => Exposure.Value;
+        set
+        {
+            var rounded = Math.Round(value / ExposureStep) * ExposureStep;
+            if (CanChangeExposure && Math.Abs(rounded - Exposure.Value) > ExposureStep / 2)
+            {
+                Exposure.Value = Math.Abs(rounded) < ExposureStep / 2 ? 0 : rounded;
+            }
+        }
+    }
+
     /// <summary>Marks at every full step, like the exposure scale of a camera.</summary>
     public DoubleCollection ExposureMarks { get; } = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
 

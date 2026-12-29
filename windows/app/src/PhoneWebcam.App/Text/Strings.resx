@@ -145,11 +145,17 @@
   <data name="Programs_Unsupported_Detail" xml:space="preserve">
     <value>Windows 11 needed</value>
   </data>
+  <data name="Programs_NotAllowed" xml:space="preserve">
+    <value>Webcam blocked</value>
+  </data>
+  <data name="Programs_NotAllowed_Detail" xml:space="preserve">
+    <value>by a Windows setting</value>
+  </data>
   <data name="Programs_Failed" xml:space="preserve">
     <value>Webcam is off</value>
   </data>
   <data name="Programs_Failed_Detail" xml:space="preserve">
-    <value>Windows blocks it</value>
+    <value>Windows does not start it</value>
   </data>
 
   <!-- Details of the picture -->
@@ -445,10 +451,16 @@
     <value>Windows does not start the webcam</value>
   </data>
   <data name="Camera_Failed_Text" xml:space="preserve">
-    <value>Check whether apps may use the camera. It is tried again every few seconds.</value>
+    <value>It is tried again every few seconds. If it stays like this, restart the PC.</value>
   </data>
-  <data name="Camera_Failed_Button" xml:space="preserve">
-    <value>Open camera settings</value>
+  <data name="Camera_NotAllowed_Title" xml:space="preserve">
+    <value>Windows does not let programs use the camera</value>
+  </data>
+  <data name="Camera_NotAllowed_Text" xml:space="preserve">
+    <value>Switch on “Let desktop apps access your camera” in the settings. The webcam then starts by itself.</value>
+  </data>
+  <data name="Camera_NotAllowed_Button" xml:space="preserve">
+    <value>Open settings</value>
   </data>
   <data name="Hot_Title" xml:space="preserve">
     <value>The phone is getting hot</value>
@@ -594,6 +606,9 @@
   </data>
   <data name="Zoom" xml:space="preserve">
     <value>Zoom</value>
+  </data>
+  <data name="Zoom_Reset" xml:space="preserve">
+    <value>Back to 1×</value>
   </data>
   <data name="Brightness" xml:space="preserve">
     <value>Brightness</value>
@@ -809,6 +824,12 @@
   </data>
   <data name="Pairing_TextBoth" xml:space="preserve">
     <value>If the numbers are the same, tap “Allow” on the phone and confirm it here too.</value>
+  </data>
+  <data name="Pairing_TextConfirmed" xml:space="preserve">
+    <value>Now tap “Allow” on the phone.</value>
+  </data>
+  <data name="Pairing_New" xml:space="preserve">
+    <value>This is a new number. Compare it again.</value>
   </data>
   <data name="Pairing_Yes" xml:space="preserve">
     <value>Yes, the same</value>

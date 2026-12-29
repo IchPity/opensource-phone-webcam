@@ -1,0 +1,29 @@
+<Window x:Class="PhoneWebcam.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:PhoneWebcam.App.Controls"
+        xmlns:t="clr-namespace:PhoneWebcam.App.Text"
+        xmlns:v="clr-namespace:PhoneWebcam.App.Views"
+        Title="{t:Text App_Name}" Width="1120" Height="720" MinWidth="800" MinHeight="560" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Background}" Foreground="{DynamicResource OnSurface}"
+        FontFamily="{StaticResource TextFont}" FontSize="14" UseLayoutRounding="True">
+    <Grid>
+        <Grid x:Name="Pages">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <!-- While a question is open, only the question can be answered. -->
+                        <DataTrigger Binding="{Binding Pairing.IsOpen}" Value="True">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <v:CameraPage x:Name="CameraPage" Visibility="{Binding Page, Converter={c:When Camera}}" />
+            <v:PhonesPage Visibility="{Binding Page, Converter={c:When Phones}}" />
+            <v:GuidePage Visibility="{Binding Page, Converter={c:When Guide}}" />
+            <v:SettingsPage Visibility="{Binding Page, Converter={c:When Settings}}" />
+        </Grid>
+        <v:PairingQuestion DataContext="{Binding Pairing}" Visibility="{Binding IsOpen, Converter={c:When}}" />
+    </Grid>
+</Window>

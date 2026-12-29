@@ -58,7 +58,7 @@
 
     <StackPanel>
         <DockPanel>
-            <ToggleButton x:Name="QualityButton" DockPanel.Dock="Right" Tag="{StaticResource Icon.Open}" Margin="12,0,0,0"
+            <ToggleButton x:Name="QualityButton" DockPanel.Dock="Right" Margin="12,0,0,0"
                           VerticalAlignment="Center" Content="{Binding QualityText}" ToolTip="{t:Text Quality}"
                           IsEnabled="{Binding CanChangeQuality}" Style="{StaticResource DropDown}">
                 <AutomationProperties.Name>

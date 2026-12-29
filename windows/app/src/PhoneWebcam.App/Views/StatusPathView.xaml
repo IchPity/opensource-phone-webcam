@@ -8,6 +8,7 @@
         <!-- One station on the way of the picture. Tag holds the icon. -->
         <Style x:Key="Station" TargetType="ButtonBase">
             <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />
             <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
             <Setter Property="Template">
                 <Setter.Value>

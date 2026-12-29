@@ -35,7 +35,6 @@ public sealed class MainViewModel : Observable
     private Notice? _stage;
     private Notice? _bar;
     private StatusPath _path;
-    private PairingPrompt? _pairing;
 
     public MainViewModel(IWebcamClient client, SettingsStore store, IDesktop desktop, UiThread ui, Texts texts)
     {
@@ -46,6 +45,7 @@ public sealed class MainViewModel : Observable
         Guide = new(this, client, ui, texts);
         Settings = new(client, store, desktop, texts);
         Adb = new(client, texts);
+        Pairing = new(client, ui, texts);
         _path = StatusPath.For(client.State, false, false, texts);
 
         Do = new Command(action => Execute((UserAction)action!));
@@ -53,8 +53,6 @@ public sealed class MainViewModel : Observable
         ShowSettings = new Command(() => Page = Page.Settings);
         AddPhone = new Command(() => OpenGuide(GuideStep.App));
         Back = new Command(GoBack);
-        ConfirmCode = new Command(() => client.AnswerPairing(true));
-        RejectCode = new Command(() => client.AnswerPairing(false));
         TryCamera = new Command(() => desktop.Open("microsoft.windows.camera:"));
         ReadAdbTerms = new Command(() => desktop.Open("https://developer.android.com/studio/releases/platform-tools"));
 
@@ -74,6 +72,8 @@ public sealed class MainViewModel : Observable
     public SettingsViewModel Settings { get; }
 
     public AdbViewModel Adb { get; }
+
+    public PairingViewModel Pairing { get; }
 
     public Page Page
     {
@@ -105,19 +105,6 @@ public sealed class MainViewModel : Observable
         private set => Set(ref _bar, value);
     }
 
-    public PairingPrompt? Pairing
-    {
-        get => _pairing;
-        private set => Set(ref _pairing, value);
-    }
-
-    public string PairingTitle => _texts.Format("Pairing_Title", Pairing is { PhoneName: { Length: > 0 } name } ? name : _texts["Phone_Unnamed"]);
-
-    public string PairingText => _texts[Pairing?.ConfirmHere == true ? "Pairing_TextBoth" : "Pairing_TextPhone"];
-
-    /// <summary>In two groups, which are easier to compare.</summary>
-    public string PairingCode => Pairing is { Code.Length: 6 } prompt ? $"{prompt.Code[..3]} {prompt.Code[3..]}" : "";
-
     /// <summary>The phone and its settings are known, so the controls make sense.</summary>
     public bool HasControls => _client.State.Settings is not null && _client.State.Cameras.Count > 0;
 
@@ -139,10 +126,6 @@ public sealed class MainViewModel : Observable
     public Command AddPhone { get; }
 
     public Command Back { get; }
-
-    public Command ConfirmCode { get; }
-
-    public Command RejectCode { get; }
 
     public Command TryCamera { get; }
 
@@ -282,7 +265,7 @@ public sealed class MainViewModel : Observable
         Path = StatusPath.For(state, HasPicture, _isPreviewVisible, _texts);
         Stage = Notice.ForStage(state, HasPicture, _texts);
         Bar = Notice.ForBar(state, _texts);
-        Pairing = state.Pairing;
+        Pairing.Update(state);
 
         var isNewlyConnected = phase is ConnectionPhase.Connected or ConnectionPhase.Streaming
             && _phase is not (ConnectionPhase.Connected or ConnectionPhase.Streaming);
