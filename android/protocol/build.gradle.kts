@@ -2,6 +2,8 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
+    // The PC side of the protocol, for the tests of all modules.
+    `java-test-fixtures`
 }
 
 kotlin {
