@@ -1,5 +1,7 @@
 package io.github.ichpity.phonewebcam.engine
 
+import android.hardware.SensorPrivacyManager
+import android.os.Build
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -14,14 +16,17 @@ import io.github.ichpity.phonewebcam.protocol.MicrophoneState
 import io.github.ichpity.phonewebcam.protocol.Packet
 import io.github.ichpity.phonewebcam.protocol.PictureSize
 import io.github.ichpity.phonewebcam.protocol.SettingsChange
+import io.github.ichpity.phonewebcam.protocol.StreamProblem
 import io.github.ichpity.phonewebcam.protocol.StreamSettings
 import io.github.ichpity.phonewebcam.protocol.TestIdentity
 import io.github.ichpity.phonewebcam.protocol.TestPc
+import io.github.ichpity.phonewebcam.protocol.Thermal
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -185,6 +190,61 @@ class EngineTest {
         }
     }
 
+    private fun shell(command: String) = instrumentation.uiAutomation.executeShellCommand(command).close()
+
+    @Test
+    fun aBlockedCameraIsReportedAndContinuesByItself() {
+        assumeTrue(Build.VERSION.SDK_INT >= 31)
+        val privacy = instrumentation.targetContext.getSystemService(SensorPrivacyManager::class.java)
+        assumeTrue(privacy.supportsSensorToggle(SensorPrivacyManager.Sensors.CAMERA))
+        val pc = connect()
+        pc.send(Message.Start)
+        pc.awaitVideo()
+        try {
+            shell("cmd sensor_privacy enable 0 camera")
+            val blocked = pc.await<Message.Status> { it.problem != null }
+            assertEquals(StreamProblem.CAMERA_DISABLED, blocked.problem)
+            assertFalse(blocked.streaming)
+        } finally {
+            shell("cmd sensor_privacy disable 0 camera")
+        }
+        assertTrue(pc.await<Message.Status> { it.problem == null }.streaming)
+        pc.awaitVideo()
+    }
+
+    @Test
+    fun aHotPhoneDoesLessAndThenPauses() {
+        assumeTrue(Build.VERSION.SDK_INT >= 29)
+        val pc = connect()
+        pc.send(Message.Start)
+        pc.awaitVideo()
+        try {
+            shell("cmd thermalservice override-status $SEVERE")
+            assertEquals(15, pc.await<Message.Status> { it.thermal == Thermal.HOT }.fps)
+            pc.awaitVideo()
+            shell("cmd thermalservice override-status $CRITICAL")
+            assertFalse(pc.await<Message.Status> { it.problem == StreamProblem.TOO_HOT }.streaming)
+            await("camera is off") { !it.cameraActive }
+        } finally {
+            shell("cmd thermalservice reset")
+        }
+        assertEquals(30, pc.await<Message.Status> { it.problem == null && it.thermal == Thermal.NORMAL }.fps)
+        pc.awaitVideo()
+    }
+
+    @Test
+    fun thePreviewEndsWithTheApp() {
+        PictureCatcher(PictureSize(320, 180)).use { preview ->
+            onMain { engine.attachPreview(preview.surface, 320, 180) }
+            preview.next()
+            onMain { engine.setAppVisible(false) }
+            await("camera is off, although the surface is still there") { !it.cameraActive }
+            onMain { engine.setAppVisible(true) }
+            await("camera is on again") { it.cameraActive }
+            onMain { engine.detachPreview(preview.surface) }
+        }
+    }
+
     @Test
     fun thePreviewWorksWithoutAPc() {
         PictureCatcher(PictureSize(320, 180)).use { preview ->
@@ -230,5 +290,11 @@ class EngineTest {
         repeat(15) { once() }
         waitUntil("open files go back from ${openFiles()} to about $files") { openFiles() <= files + 5 }
         waitUntil("threads go back from ${threads()} to about $threads") { threads().size <= threads.size + 2 }
+    }
+
+    private companion object {
+        /** From PowerManager.THERMAL_STATUS_... */
+        const val SEVERE = 3
+        const val CRITICAL = 4
     }
 }
