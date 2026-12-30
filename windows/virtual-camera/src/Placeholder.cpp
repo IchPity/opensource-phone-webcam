@@ -78,7 +78,7 @@ namespace
         wil::com_ptr<ID2D1Factory> factory;
         THROW_IF_FAILED(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, factory.put()));
         wil::com_ptr<IDWriteFactory> fonts;
-        THROW_IF_FAILED(DWriteCreateFactory(DWRITE_FACTORY_TYPE_ISOLATED, __uuidof(IDWriteFactory), fonts.put_unknown()));
+        THROW_IF_FAILED(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), fonts.put_unknown()));
         wil::com_ptr<ID2D1RenderTarget> canvas;
         THROW_IF_FAILED(factory->CreateWicBitmapRenderTarget(bitmap.get(), D2D1::RenderTargetProperties(), &canvas));
 
@@ -97,52 +97,71 @@ namespace
         THROW_IF_FAILED(bitmap->CopyPixels(nullptr, stride, stride * height, reinterpret_cast<BYTE*>(pixels.data())));
     }
 
-    struct Color
+    // How much each color adds to a value of the picture, in units of 1/65536
+    struct Weights
     {
-        double red = 0;
-        double green = 0;
-        double blue = 0;
+        int red;
+        int green;
+        int blue;
+        int zero; // The value without any color, plus one half for rounding
+
+        Weights(double redShare, double greenShare, double blueShare, double black) :
+            red(static_cast<int>(std::lround(redShare * 65536 / 255))),
+            green(static_cast<int>(std::lround(greenShare * 65536 / 255))),
+            blue(static_cast<int>(std::lround(blueShare * 65536 / 255))),
+            zero(static_cast<int>((black + 0.5) * 65536))
+        {
+        }
+
+        // The mean of several pixels, given by their sums
+        BYTE Mix(int redSum, int greenSum, int blueSum, int count) const
+        {
+            return static_cast<BYTE>((zero + (red * redSum + green * greenSum + blue * blueSum) / count) >> 16);
+        }
     };
 
-    Color ColorOf(UINT32 pixel)
+    int Red(UINT32 pixel)
     {
-        return { ((pixel >> 16) & 0xFF) / 255.0, ((pixel >> 8) & 0xFF) / 255.0, (pixel & 0xFF) / 255.0 };
+        return (pixel >> 16) & 0xFF;
+    }
+
+    int Green(UINT32 pixel)
+    {
+        return (pixel >> 8) & 0xFF;
+    }
+
+    int Blue(UINT32 pixel)
+    {
+        return pixel & 0xFF;
     }
 
     Picture ToNv12(const std::vector<UINT32>& pixels, UINT32 width, UINT32 height, ColorMatrix matrix)
     {
         Picture picture{ .width = width, .height = height, .stride = width, .matrix = matrix };
         picture.pixels.resize(static_cast<size_t>(width) * height * 3 / 2 + Picture::Padding);
-        BYTE* luma = picture.pixels.data();
-        BYTE* chroma = luma + static_cast<size_t>(width) * height;
 
         const auto [red, blue] = LumaWeightsOf(matrix);
         const double green = 1 - red - blue;
-        for (UINT32 y = 0; y < height; ++y)
+        const Weights y(219 * red, 219 * green, 219 * blue, 16);
+        std::ranges::transform(pixels, picture.pixels.begin(),
+            [&](UINT32 pixel) { return y.Mix(Red(pixel), Green(pixel), Blue(pixel), 1); });
+
+        const double uRange = 224 / (2 - 2 * blue);
+        const double vRange = 224 / (2 - 2 * red);
+        const Weights u(-uRange * red, -uRange * green, uRange * (1 - blue), 128);
+        const Weights v(vRange * (1 - red), -vRange * green, -vRange * blue, 128);
+        BYTE* chroma = picture.pixels.data() + pixels.size();
+        for (UINT32 row = 0; row < height; row += 2)
         {
-            for (UINT32 x = 0; x < width; ++x)
+            for (UINT32 column = 0; column < width; column += 2)
             {
-                const Color color = ColorOf(pixels[static_cast<size_t>(y) * width + x]);
-                const double value = red * color.red + green * color.green + blue * color.blue;
-                *luma++ = static_cast<BYTE>(std::lround(16 + 219 * value));
-            }
-        }
-        for (UINT32 y = 0; y < height; y += 2)
-        {
-            for (UINT32 x = 0; x < width; x += 2)
-            {
-                Color mean;
-                const size_t corner = static_cast<size_t>(y) * width + x;
-                for (const size_t pixel : { corner, corner + 1, corner + width, corner + width + 1 })
-                {
-                    const Color color = ColorOf(pixels[pixel]);
-                    mean.red += color.red / 4;
-                    mean.green += color.green / 4;
-                    mean.blue += color.blue / 4;
-                }
-                const double value = red * mean.red + green * mean.green + blue * mean.blue;
-                *chroma++ = static_cast<BYTE>(std::lround(128 + 224 * (mean.blue - value) / (2 - 2 * blue)));
-                *chroma++ = static_cast<BYTE>(std::lround(128 + 224 * (mean.red - value) / (2 - 2 * red)));
+                const UINT32* top = &pixels[static_cast<size_t>(row) * width + column];
+                const UINT32* bottom = top + width;
+                const int redSum = Red(top[0]) + Red(top[1]) + Red(bottom[0]) + Red(bottom[1]);
+                const int greenSum = Green(top[0]) + Green(top[1]) + Green(bottom[0]) + Green(bottom[1]);
+                const int blueSum = Blue(top[0]) + Blue(top[1]) + Blue(bottom[0]) + Blue(bottom[1]);
+                *chroma++ = u.Mix(redSum, greenSum, blueSum, 4);
+                *chroma++ = v.Mix(redSum, greenSum, blueSum, 4);
             }
         }
         return picture;
