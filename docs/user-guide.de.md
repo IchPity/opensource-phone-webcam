@@ -6,7 +6,7 @@ Du richtest alles einmal ein, das dauert etwa fünf Minuten. Danach schaltest du
 
 ## Was du brauchst
 
-- Einen PC mit **Windows 11**. Unter Windows 10 lässt sich eine Kamera nicht ohne Treiber hinzufügen.
+- Einen PC mit **Windows 11** und einem Prozessor von Intel oder AMD. Unter Windows 10 lässt sich eine Kamera nicht ohne Treiber hinzufügen, und PCs mit ARM-Prozessor, zum Beispiel Snapdragon, gehen noch nicht.
 - Ein Handy mit **Android 8 oder neuer**.
 - Ein USB-Kabel, das Daten überträgt, oder ein WLAN, in dem beide Geräte sind. Manche Kabel laden nur.
 

@@ -3,7 +3,7 @@
 
   <String Id="Summary" Value="Turns your Android phone into a webcam for this PC" />
   <String Id="NeedsWindows11" Value="OpenSource Phone Webcam needs Windows 11." />
-  <String Id="NotForArm" Value="This version does not support PCs with an ARM processor." />
+  <String Id="NotForArm" Value="OpenSource Phone Webcam does not work on PCs with an ARM processor yet, for example Snapdragon." />
   <String Id="NewerVersion" Value="A newer version of OpenSource Phone Webcam is already installed. To go back to this one, first remove the newer version in the Windows settings under Apps." />
 
   <String Id="StartTitle" Value="Your phone becomes a webcam" />

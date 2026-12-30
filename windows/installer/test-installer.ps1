@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-Tests the installer: a first installation, a failed and a successful update, a repair, and the removal.
+Tests the installer: a first installation, a failed and a successful update, a repair, and the removal. On ARM it tests
+that the installer refuses.
 
 .DESCRIPTION
 Only for machines that exist for tests, because in the end the program is removed with all its data.
@@ -144,6 +145,17 @@ function Confirm-UserDataKept {
     $changes | ForEach-Object { Write-Host "  $($_.SideIndicator -eq '<=' ? 'before' : 'now   ')  $($_.InputObject)" }
     Confirm-That (-not $changes) 'the identity, the paired phones, foreign files and the start with Windows are unchanged'
     Confirm-That (-not (Select-String 'Cannot (read|save)' "$data\log.txt")) 'the program can read and save its settings'
+}
+
+if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') {
+    Step 'Not for ARM'
+    Invoke-Installer "/i `"$Installer`"" -ExitCode 1603
+    Confirm-That (Select-String 'does not work on PCs with an ARM processor' "$Results\$step.log" -Quiet) 'it says why'
+    Step 'Not for ARM, in German'
+    Invoke-Installer "/i `"$Installer`" TRANSFORMS=:1031" -ExitCode 1603
+    Confirm-That (Select-String 'noch nicht auf PCs mit ARM-Prozessor' "$Results\$step.log" -Quiet) 'it says why in German'
+    Confirm-That (-not (Get-Entry) -and -not (Test-Path $folder) -and -not (Test-Path $class)) 'nothing was installed'
+    exit
 }
 
 Step 'First installation'

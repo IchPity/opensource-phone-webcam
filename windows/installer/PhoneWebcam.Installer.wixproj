@@ -18,10 +18,8 @@
 
     <ProductCode>$([System.Guid]::NewGuid())</ProductCode>
     <AppFolder>$(MSBuildThisFileDirectory)obj\app\</AppFolder>
-    <CameraX64>$(MSBuildThisFileDirectory)..\virtual-camera\x64\Release\PhoneWebcam.VirtualCamera.dll</CameraX64>
-    <CameraArm64>$(MSBuildThisFileDirectory)..\virtual-camera\ARM64\Release\PhoneWebcam.VirtualCamera.dll</CameraArm64>
-    <DefineConstants>Version=$(Version);ProductCode=$(ProductCode);AppFolder=$(AppFolder);CameraX64=$(CameraX64)</DefineConstants>
-    <DefineConstants Condition="Exists('$(CameraArm64)')">$(DefineConstants);CameraArm64=$(CameraArm64)</DefineConstants>
+    <CameraDll>$(MSBuildThisFileDirectory)..\virtual-camera\x64\Release\PhoneWebcam.VirtualCamera.dll</CameraDll>
+    <DefineConstants>Version=$(Version);ProductCode=$(ProductCode);AppFolder=$(AppFolder);CameraDll=$(CameraDll)</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -30,8 +28,7 @@
   </ItemGroup>
 
   <Target Name="PublishApp" BeforeTargets="BeforeBuild" Condition="'$(Cultures)' == 'en-US'">
-    <Error Condition="!Exists('$(CameraX64)')" Text="Build the virtual camera first, see docs/building.md." />
-    <Warning Condition="!Exists('$(CameraArm64)')" Text="The virtual camera was not built for ARM64, so this installer does not support Windows on ARM." />
+    <Error Condition="!Exists('$(CameraDll)')" Text="Build the virtual camera first, see docs/building.md." />
     <RemoveDir Directories="$(AppFolder)" />
     <!-- The program chooses its own SDK in global.json. Without the variable, it does not get mixed with the one that runs this. -->
     <Exec Command="set MSBuildSDKsPath=&amp; dotnet publish src/PhoneWebcam.App -c Release -r win-x64 --self-contained -p:Version=$(Version) -p:DebugType=none -o &quot;$(AppFolder.TrimEnd('\'))&quot;" WorkingDirectory="..\app" />

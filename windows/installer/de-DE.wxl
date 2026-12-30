@@ -3,7 +3,7 @@
 
   <String Id="Summary" Value="Macht dein Android-Handy zur Webcam für diesen PC" />
   <String Id="NeedsWindows11" Value="OpenSource Phone Webcam braucht Windows 11." />
-  <String Id="NotForArm" Value="Diese Version unterstützt keine PCs mit ARM-Prozessor." />
+  <String Id="NotForArm" Value="OpenSource Phone Webcam läuft noch nicht auf PCs mit ARM-Prozessor, zum Beispiel Snapdragon." />
   <String Id="NewerVersion" Value="Eine neuere Version von OpenSource Phone Webcam ist schon installiert. Wenn du zu dieser zurück möchtest, entferne zuerst die neuere in den Windows-Einstellungen unter Apps." />
 
   <String Id="StartTitle" Value="Dein Handy wird zur Webcam" />

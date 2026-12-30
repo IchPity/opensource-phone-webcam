@@ -6,7 +6,7 @@ You set everything up once, which takes about five minutes. After that you only 
 
 ## What you need
 
-- A PC with **Windows 11**. Windows 10 has no way to add a camera without a driver.
+- A PC with **Windows 11** and an Intel or AMD processor. Windows 10 has no way to add a camera without a driver, and PCs with an ARM processor, for example Snapdragon, do not work yet.
 - A phone with **Android 8 or newer**.
 - A USB cable that transfers data, or a Wi-Fi that both devices are in. Some cables only charge.
 

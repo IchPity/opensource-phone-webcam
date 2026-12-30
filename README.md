@@ -17,7 +17,7 @@
 > [!IMPORTANT]
 > **There is no download yet.** The first version is being finished. Until then you can [build it yourself](docs/building.md). What works and what has not been tried yet is under [Status](#status).
 
-- **Works in every program with a camera setting:** Teams, Zoom, OBS, browsers and others.
+- **A normal webcam for your programs:** Teams, Zoom, OBS, browsers and everything else that has a camera setting.
 - **Place the phone any way you like.** The picture turns with it and even stays level when the phone leans at an angle.
 - **By cable or over Wi-Fi.** Set up once, and from then on it connects by itself.
 - **Better than most webcams:** all cameras of the phone, zoom, light, focus and up to 1080p with 60 pictures per second, if the phone can do it.
@@ -25,7 +25,7 @@
 
 ## Get started
 
-You need a PC with **Windows 11** and a phone with **Android 8 or newer**.
+You need a PC with **Windows 11** and an Intel or AMD processor, and a phone with **Android 8 or newer**.
 
 1. Download the `.msi` file from the [latest release](https://github.com/IchPity/opensource-phone-webcam/releases/latest) and install it on the PC.
 2. Start **OpenSource Phone Webcam**. It shows you how to get the app on the phone and connects the two.
@@ -36,14 +36,14 @@ The [user guide](docs/user-guide.md) ([auf Deutsch](docs/user-guide.de.md)) expl
 ## Good to know
 
 - **Windows warns before the installation**, because the installer has no paid certificate. The [guide](docs/user-guide.md#1-install-the-program-on-the-pc) shows how to continue.
-- **Windows 10 is not supported.** It has no way to add a camera without a driver of its own.
+- **Windows 10 is not supported.** It has no way to add a camera without a driver of its own. PCs with an ARM processor, for example Snapdragon, do not work yet.
 - **The cable needs a setting on the phone** called USB debugging. The app shows where it is. Wi-Fi works without it.
 - **The microphone needs a driver from another maker**, because Windows accepts microphones only from signed drivers. It is called [VB-CABLE](https://www.vb-cable.com), comes from VB-Audio, and is donationware: free at home, a license is due at work. It is not part of this project. The app helps you to set it up, and without it only the picture works.
 - **Your phone may be able to do this by itself.** Some phones with Android 14 or newer have *Webcam* among their USB settings. That is simpler, but only works by cable.
 
 ## Status
 
-Every change is tested automatically: the camera in the real camera service of Windows on x64 and ARM64, the installer including updates and removal, and the phone app in emulators with Android 8 and 17.
+Every change is tested automatically: the camera in the real camera service of Windows, the installer including updates and removal, and the phone app in emulators with Android 8 and 17.
 
 Not tried yet: real phones, and the camera in Teams and Zoom. If you try it, [tell us how it went](https://github.com/IchPity/opensource-phone-webcam/issues).
 

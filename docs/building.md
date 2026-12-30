@@ -46,7 +46,7 @@ Without the next part, the app shows the picture in its window, but other progra
 
 ## Virtual camera
 
-You need Windows 11 and Visual Studio 2022, or its Build Tools, with **Desktop development with C++**. For Windows on ARM, add the component **MSVC v143 ARM64 build tools**.
+You need Windows 11 and Visual Studio 2022, or its Build Tools, with **Desktop development with C++**.
 
 In a *Developer PowerShell for VS 2022*:
 
@@ -55,11 +55,11 @@ cd windows\virtual-camera
 msbuild PhoneWebcam.VirtualCamera.sln -t:Restore,Build -p:RestorePackagesConfig=true -p:Configuration=Release -p:Platform=x64
 ```
 
-`-p:Platform=ARM64` builds for Windows on ARM. How to try it without an installer is in its [README](../windows/virtual-camera/README.md).
+How to try it without an installer is in its [README](../windows/virtual-camera/README.md).
 
 ## Installer
 
-Build the virtual camera first, for ARM64 as well if the installer should support it. Then:
+Build the virtual camera first. Then:
 
 ```powershell
 dotnet build windows\installer
