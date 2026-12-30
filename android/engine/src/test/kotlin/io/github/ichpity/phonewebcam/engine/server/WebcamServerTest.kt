@@ -41,6 +41,7 @@ class WebcamServerTest {
         val paired = CopyOnWriteArraySet<Fingerprint>()
         val sessions = CopyOnWriteArrayList<PcConnection>()
         val sessionsSoFar = AtomicInteger()
+        val pairingChanges = AtomicInteger()
         val requests = CopyOnWriteArrayList<Message>()
 
         @Volatile
@@ -58,6 +59,7 @@ class WebcamServerTest {
         override fun onPairingChanged(request: PairingRequest?, invitation: QrCode.Invitation?) {
             this.request = request
             this.invitation = invitation
+            pairingChanges.incrementAndGet()
         }
 
         override fun onSessionStarted(session: PcConnection) {
@@ -328,6 +330,27 @@ class WebcamServerTest {
         again.send(Message.Start)
         waitUntil("new connection works") { host.requests.size == 1 }
         assertEquals(1, host.sessions.size)
+    }
+
+    @Test
+    fun `a PC that only looks who is there leaves no trace`() {
+        start()
+        val streaming = connectPaired()
+        val session = host.sessions.single()
+        val changes = host.pairingChanges.get()
+        val known = host.paired.toSet()
+        // The PC on the cable does that every few seconds, a paired one as well as a stranger.
+        for (identity in List(10) { TestIdentity() } + streaming.identity) {
+            assertEquals(server.tls.fingerprint, connect(identity).also(TestPc::close).phone)
+        }
+        session.sendVideo(Packet.video(true, 0, 0, 640, 360, ByteBuffer.allocate(100)))
+        assertEquals(0, streaming.awaitVideo().sequence)
+        assertEquals(listOf(session), host.sessions.toList())
+        assertEquals(changes, host.pairingChanges.get())
+        assertEquals(known, host.paired.toSet())
+        assertTrue(host.requests.isEmpty())
+        // All places for waiting PCs are free again.
+        repeat(4) { waitUntil("there is room for PC $it") { runCatching { connect().greet() }.isSuccess } }
     }
 
     @Test
