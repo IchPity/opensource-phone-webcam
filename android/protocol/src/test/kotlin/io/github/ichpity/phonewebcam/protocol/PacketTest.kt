@@ -1,6 +1,9 @@
 package io.github.ichpity.phonewebcam.protocol
 
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -62,6 +65,24 @@ class PacketTest {
             assertEquals(case.int("height"), video.height)
             assertArrayEquals(case.bytes("data"), video.data)
         }
+    }
+
+    private fun samples(case: JsonObject) = case.getValue("samples").jsonArray.map { it.jsonPrimitive.int.toShort() }.toShortArray()
+
+    @Test
+    fun `audio packets are written and read as in the vectors`() {
+        for (case in vectors.objects("audio")) {
+            assertEquals(case.text("hex"), Packet.audio(case.long("position"), case.long("captureTime"), samples(case)).toHexString())
+            val audio = AudioFrame.parse(reader(case.bytes("hex")).read { true }!!)
+            assertEquals(case.long("position"), audio.position)
+            assertEquals(case.long("captureTime"), audio.captureTime)
+            assertArrayEquals(samples(case), audio.samples)
+        }
+        for (case in vectors.objects("invalidAudio")) {
+            assertThrows(case.text("why"), ProtocolException::class.java) { AudioFrame.parse(reader(case.bytes("hex")).read { true }!!) }
+        }
+        assertEquals(4800, AudioFrame.parse(reader(Packet.audio(0, 0, ShortArray(4800))).read { true }!!).samples.size)
+        assertThrows(ProtocolException::class.java) { reader(Packet.audio(0, 0, ShortArray(1))).read { false } }
     }
 
     @Test

@@ -21,16 +21,18 @@ class MessageTest {
                 """{"type":"hello","protocol":{"min":1,"max":1},"name":"OFFICE-PC","app":"1.0.0"}""",
             Message.Settings(StreamSettings()) to
                 """{"type":"settings","settings":{"camera":"0","width":1280,"height":720,"fps":30,"bitrate":0,"zoom":1.0,"exposure":0.0,"torch":false,"focus":"auto","mirror":false,"framing":"fill","orientation":"auto","tilt":0.0}}""",
-            Message.Status(true, 1280, 720, 30, 6000, 29.9, 0, Position.RIGHT, 88.4, 180.0, 81, true, Thermal.NORMAL, null) to
-                """{"type":"status","streaming":true,"width":1280,"height":720,"fps":30,"bitrate":6000,"measuredFps":29.9,"dropped":0,"position":"right","angle":88.4,"rotation":180.0,"battery":81,"charging":true,"thermal":"normal","problem":null}""",
+            Message.Status(true, 1280, 720, 30, 6000, 29.9, 0, Position.RIGHT, 88.4, 180.0, 81, true, Thermal.NORMAL, null, MicrophoneState.ON) to
+                """{"type":"status","streaming":true,"width":1280,"height":720,"fps":30,"bitrate":6000,"measuredFps":29.9,"dropped":0,"position":"right","angle":88.4,"rotation":180.0,"battery":81,"charging":true,"thermal":"normal","problem":null,"microphone":"on"}""",
             Message.Status(false, 1280, 720, 30, 0, 0.0, 3, Position.FLAT, null, 90.0, 8, false, Thermal.HOT, StreamProblem.CAMERA_IN_USE) to
-                """{"type":"status","streaming":false,"width":1280,"height":720,"fps":30,"bitrate":0,"measuredFps":0.0,"dropped":3,"position":"flat","angle":null,"rotation":90.0,"battery":8,"charging":false,"thermal":"hot","problem":"camera_in_use"}""",
+                """{"type":"status","streaming":false,"width":1280,"height":720,"fps":30,"bitrate":0,"measuredFps":0.0,"dropped":3,"position":"flat","angle":null,"rotation":90.0,"battery":8,"charging":false,"thermal":"hot","problem":"camera_in_use","microphone":"off"}""",
             Message.Pong(7, 81234567, 99887766) to """{"type":"pong","id":7,"time":81234567,"received":99887766}""",
             Message.Error(ErrorCode.BUSY, "Another PC is connected", true) to
                 """{"type":"error","code":"busy","message":"Another PC is connected","fatal":true}""",
             Message.PairResult(true) to """{"type":"pair_result","ok":true}""",
             Message.PairResult(false, reason = "rejected") to """{"type":"pair_result","ok":false,"reason":"rejected"}""",
             Message.Start to """{"type":"start"}""",
+            Message.StartAudio to """{"type":"start_audio"}""",
+            Message.StopAudio to """{"type":"stop_audio"}""",
         )
         for ((message, json) in expected) {
             assertEquals(json, sent(message))

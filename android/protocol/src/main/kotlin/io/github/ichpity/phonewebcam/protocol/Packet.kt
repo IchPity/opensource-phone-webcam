@@ -3,6 +3,7 @@ package io.github.ichpity.phonewebcam.protocol
 import java.io.DataInputStream
 import java.io.InputStream
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 /** A message as it travels: the 8-byte header of protocol/PROTOCOL.md and its payload. */
 class Packet(val type: Int, val flags: Int, val payload: ByteArray) {
@@ -10,7 +11,9 @@ class Packet(val type: Int, val flags: Int, val payload: ByteArray) {
     companion object {
         const val CONTROL = 1
         const val VIDEO = 2
+        const val AUDIO = 3
         const val MAX_CONTROL_PAYLOAD = 65_536
+        const val MAX_AUDIO_PAYLOAD = 9616
         const val MAX_PAYLOAD = 4_194_304
 
         /** Size of everything in front of the access unit in a video packet. */
@@ -42,6 +45,17 @@ class Packet(val type: Int, val flags: Int, val payload: ByteArray) {
             return packet.array()
         }
 
+        /**
+         * A complete audio packet, ready to send.
+         *
+         * @param position of the first sample since the microphone was started
+         */
+        fun audio(position: Long, captureTime: Long, samples: ShortArray): ByteArray {
+            val packet = header(AUDIO, 0, 2 * Long.SIZE_BYTES + samples.size * Short.SIZE_BYTES).putLong(position).putLong(captureTime)
+            packet.order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(samples)
+            return packet.array()
+        }
+
         internal const val HEADER = 8
 
         private fun header(type: Int, flags: Int, size: Int): ByteBuffer =
@@ -64,11 +78,16 @@ class PacketReader(input: InputStream) {
             val flags = input.readUnsignedByte()
             input.readUnsignedShort()
             val size = input.readInt()
-            if (size !in 0..if (type == Packet.CONTROL) Packet.MAX_CONTROL_PAYLOAD else Packet.MAX_PAYLOAD) {
+            val limit = when (type) {
+                Packet.CONTROL -> Packet.MAX_CONTROL_PAYLOAD
+                Packet.AUDIO -> Packet.MAX_AUDIO_PAYLOAD
+                else -> Packet.MAX_PAYLOAD
+            }
+            if (size !in 0..limit) {
                 throw ProtocolException("Packet of type $type is too large")
             }
             if (type != Packet.CONTROL && !inSession()) throw ProtocolException("Packet of type $type before the session")
-            if (type == Packet.CONTROL || type == Packet.VIDEO) {
+            if (type == Packet.CONTROL || type == Packet.VIDEO || type == Packet.AUDIO) {
                 return Packet(type, flags, ByteArray(size).also(input::readFully))
             }
             skip(size)

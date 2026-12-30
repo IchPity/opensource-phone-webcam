@@ -52,6 +52,14 @@ sealed interface Message {
     data object Stop : Message
 
     @Serializable
+    @SerialName("start_audio")
+    data object StartAudio : Message
+
+    @Serializable
+    @SerialName("stop_audio")
+    data object StopAudio : Message
+
+    @Serializable
     @SerialName("keyframe")
     data object KeyFrame : Message
 
@@ -72,6 +80,7 @@ sealed interface Message {
         val charging: Boolean,
         val thermal: Thermal,
         val problem: StreamProblem?,
+        val microphone: MicrophoneState = MicrophoneState.OFF,
     ) : Message
 
     @Serializable
