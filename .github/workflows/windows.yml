@@ -54,6 +54,9 @@ jobs:
         run: windows/virtual-camera/${{ matrix.platform }}/Release/PhoneWebcam.VirtualCamera.Tests.exe
       - name: Allow the camera
         run: .github/scripts/allow-camera.ps1
+      # Pictures of a fake app through the camera service of Windows
+      - name: Test inside the camera service
+        run: windows/virtual-camera/test-camera-service.ps1 -Folder windows/virtual-camera/${{ matrix.platform }}/Release
       # Here the camera service of Windows loads the DLL, and another program reads every format through it
       - name: Test with the camera service
         run: |
