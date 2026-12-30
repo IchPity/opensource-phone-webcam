@@ -97,6 +97,7 @@ Frame CopyFrame(IMFSample* sample, const Format& format)
 {
     Frame frame{ .arrival = Now() };
     THROW_IF_FAILED(sample->GetSampleTime(&frame.time));
+    frame.age = (MFGetSystemTime() - frame.time) / 10'000.0;
     THROW_IF_FAILED(sample->GetSampleDuration(&frame.duration));
 
     DWORD count = 0;

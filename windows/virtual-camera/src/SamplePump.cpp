@@ -140,13 +140,11 @@ LONGLONG SamplePump::DueTime() const
 
 void SamplePump::AnswerRequest()
 {
-    const LONGLONG now = MFGetSystemTime();
-
     wil::com_ptr<IMFSample> sample;
     const HRESULT result = m_allocator->AllocateSample(&sample);
     if (result == MF_E_SAMPLEALLOCATOR_EMPTY)
     {
-        m_earliest = now + NoSampleDelay;
+        m_earliest = MFGetSystemTime() + NoSampleDelay;
         return;
     }
 
@@ -165,6 +163,13 @@ void SamplePump::AnswerRequest()
         }
     }
     THROW_IF_FAILED(result);
+    if (!isFromPhone && m_placeholder.pixels.empty())
+    {
+        m_placeholder = DrawPlaceholder(m_format);
+    }
+
+    // Not earlier, because drawing the first placeholder takes longer than the time between two frames
+    const LONGLONG now = MFGetSystemTime();
     m_earliest = std::max(m_earliest, now - m_tolerance) + m_format.Interval();
 
     if (isNew)
@@ -179,10 +184,6 @@ void SamplePump::AnswerRequest()
     else
     {
         ++m_statistics.placeholders;
-        if (m_placeholder.pixels.empty())
-        {
-            m_placeholder = DrawPlaceholder(m_format);
-        }
     }
     Fill(sample.get(), isFromPhone ? m_picture : m_placeholder);
 

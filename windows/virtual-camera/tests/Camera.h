@@ -47,6 +47,7 @@ struct Frame
     LONGLONG time = 0;        // In units of 100 nanoseconds
     LONGLONG duration = 0;
     double arrival = 0;       // Like Now()
+    double age = 0;           // Milliseconds from its time stamp to its arrival
 
     // The luma value in the middle of the picture
     BYTE Brightness(const Format& format) const;

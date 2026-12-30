@@ -70,6 +70,20 @@ TEST(placeholder, StaysTheSame)
     }
 }
 
+// Drawing it takes longer than the time between two frames. If that counted as age of the first frame, the second one
+// would follow at once.
+TEST(placeholder, IsFreshWhenItGoesOut)
+{
+    Viewer viewer(PipeServer::UniqueName());
+    double age = INFINITY;
+    for (const UINT32 rate : { 30, 60, 30, 60, 30 })
+    {
+        viewer.SetFormat({ MFVideoFormat_NV12, 1920, 1080, rate });
+        age = std::min(age, viewer.Read().age); // The best of all, because the PC may be busy with other things
+    }
+    CHECK_BETWEEN(0, age, 15);
+}
+
 // The first frame must already be a real picture if there is one
 TEST(placeholder, DoesNotFlashUpBeforeThePicture)
 {
