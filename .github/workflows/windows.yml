@@ -98,3 +98,80 @@ jobs:
         run: dotnet build -c Release
       - name: Test
         run: dotnet test -c Release --no-build
+
+  installer:
+    name: Installer
+    needs: camera
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: virtual-camera-x64
+          path: windows/virtual-camera/x64/Release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: virtual-camera-ARM64
+          path: windows/virtual-camera/ARM64/Release
+      - name: Build an older version for the test of updates
+        run: |
+          dotnet build windows/installer -p:Version=0.0.1 -p:DefaultCompressionLevel=none
+          Move-Item windows/installer/bin older
+      - name: Build
+        run: dotnet build windows/installer
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          path: windows/installer/bin/*.msi
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: older-installer
+          path: older/*.msi
+          retention-days: 7
+          if-no-files-found: error
+
+  installer-test:
+    name: Installer test (${{ matrix.platform }})
+    needs: installer
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: x64
+            runner: windows-2025
+          - platform: ARM64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+          path: installer
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: older-installer
+          path: older
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: virtual-camera-${{ matrix.platform }}
+          path: virtual-camera
+      - name: Allow the camera
+        run: .github/scripts/allow-camera.ps1
+      - name: Test
+        run: windows/installer/test-installer.ps1 (Get-Item installer/*.msi) (Get-Item older/*.msi) virtual-camera/PhoneWebcam.VirtualCamera.Tool.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: installer-test-${{ matrix.platform }}
+          path: installer-test
+          retention-days: 7
