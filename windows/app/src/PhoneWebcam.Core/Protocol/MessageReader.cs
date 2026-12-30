@@ -7,6 +7,7 @@ internal enum MessageKind : byte
 {
     Control = 1,
     Video = 2,
+    Audio = 3,
 }
 
 /// <summary>One message from the other side. The payload is only valid until the next message is read.</summary>
@@ -20,6 +21,7 @@ internal sealed class MessageReader(Stream stream)
 {
     public const int HeaderSize = 8;
     public const int MaxControlPayload = 65_536;
+    public const int MaxAudioPayload = 9_616;
     public const int MaxPayload = 4_194_304;
 
     private readonly byte[] _header = new byte[HeaderSize];
@@ -33,7 +35,7 @@ internal sealed class MessageReader(Stream stream)
 
         var kind = (MessageKind)_header[0];
         var length = BinaryPrimitives.ReadUInt32BigEndian(_header.AsSpan(4));
-        if (length > (kind == MessageKind.Control ? MaxControlPayload : MaxPayload))
+        if (length > LimitOf(kind))
         {
             throw new ProtocolException("Message is too long");
         }
@@ -55,4 +57,11 @@ internal sealed class MessageReader(Stream stream)
         BinaryPrimitives.WriteUInt16BigEndian(destination[2..], 0);
         BinaryPrimitives.WriteUInt32BigEndian(destination[4..], (uint)payloadLength);
     }
+
+    private static int LimitOf(MessageKind kind) => kind switch
+    {
+        MessageKind.Control => MaxControlPayload,
+        MessageKind.Audio => MaxAudioPayload,
+        _ => MaxPayload,
+    };
 }

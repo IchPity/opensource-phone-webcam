@@ -126,18 +126,40 @@ public sealed class BadPhoneTests : IDisposable
         Assert.Equal(ConnectionProblem.LinkLost, await pc.Ended);
     }
 
-    [Fact]
-    public async Task Video_before_the_pairing_is_not_accepted()
+    [Theory]
+    [InlineData((byte)MessageKind.Video)]
+    [InlineData((byte)MessageKind.Audio)]
+    public async Task Media_before_the_pairing_is_not_accepted(byte kind)
     {
         var pc = Connect(Link.Usb, isPaired: false);
         await using var phone = await AcceptAsync();
         await phone.SayAsync(ScriptedPhone.Hello(isPaired: false));
-        await phone.SendAsync(MessageKind.Video, new byte[100]);
+        await phone.SendAsync((MessageKind)kind, new byte[100]);
 
         Assert.Contains("\"fatal\":true", await phone.HearAsync("error"));
         await phone.DisposeAsync();
         Assert.Equal(ConnectionProblem.Internal, await pc.Ended);
         Assert.Empty(pc.Pictures);
+    }
+
+    [Fact]
+    public async Task Sound_nobody_asked_for_is_thrown_away()
+    {
+        var pc = Connect(Link.Usb, isPaired: true);
+        await using var phone = await AcceptAsync();
+        await phone.SayAsync(ScriptedPhone.Hello(isPaired: true) + "\n" + ScriptedPhone.State);
+        await phone.SendAsync(MessageKind.Audio, new byte[SoundBlock.HeaderSize + 2]);
+        await pc.Reaches(() => pc.State is not null);
+
+        pc.Session.SetSoundWanted(true);
+        await phone.HearAsync("start_audio");
+        await phone.SendAsync(MessageKind.Audio, new byte[SoundBlock.HeaderSize + 4]);
+        await phone.SendAsync(MessageKind.Audio, new byte[SoundBlock.HeaderSize + 1]);
+        Assert.Contains("\"fatal\":false", await phone.HearAsync("error"));
+        await phone.SendAsync(MessageKind.Audio, new byte[SoundBlock.HeaderSize + 6]);
+
+        await pc.Reaches(() => pc.Sounds.Count == 2);
+        Assert.Equal([2, 3], pc.Sounds.Select(sound => sound.Samples.Length));
     }
 
     [Fact]

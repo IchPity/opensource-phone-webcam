@@ -11,6 +11,8 @@ public class FramingTests
 
     public static TheoryData<string, string> Invalid => Vectors.Explained("framing.json", "invalid");
 
+    public static TheoryData<string, string> InvalidAudio => Vectors.Explained("framing.json", "invalidAudio");
+
     [Fact]
     public async Task Reads_control_messages()
     {
@@ -50,6 +52,20 @@ public class FramingTests
         }
     }
 
+    [Fact]
+    public async Task Reads_and_writes_audio_messages()
+    {
+        foreach (var vector in Framing.GetProperty("audio").EnumerateArray())
+        {
+            var sound = SoundBlock.Parse(await ReadAsync(vector.Hex("hex")));
+
+            Assert.Equal(vector.GetProperty("position").GetInt64(), sound.Position);
+            Assert.Equal(vector.GetProperty("captureTime").GetInt64(), sound.CaptureTime);
+            Assert.Equal(vector.GetProperty("samples").EnumerateArray().Select(sample => sample.GetInt16()), sound.Samples.ToArray());
+            Assert.Equal(vector.Hex("hex"), sound.ToMessage());
+        }
+    }
+
     [Theory]
     [MemberData(nameof(Ignored))]
     public async Task Tolerates_what_a_newer_version_may_send(string why, string hex)
@@ -61,12 +77,18 @@ public class FramingTests
 
     [Theory]
     [MemberData(nameof(Invalid))]
+    [MemberData(nameof(InvalidAudio))]
     public async Task Refuses_invalid_messages(string why, string hex)
     {
         var exception = await Record.ExceptionAsync(async () =>
         {
             var message = await ReadAsync(Convert.FromHexString(hex));
-            _ = message.Kind == MessageKind.Video ? (object)VideoFrame.Parse(message) : ControlCodec.Parse(message.Payload);
+            _ = message.Kind switch
+            {
+                MessageKind.Video => VideoFrame.Parse(message),
+                MessageKind.Audio => SoundBlock.Parse(message),
+                _ => ControlCodec.Parse(message.Payload),
+            };
         });
         Assert.True(exception is ProtocolException, $"{why}: {exception}");
     }

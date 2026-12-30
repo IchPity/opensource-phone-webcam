@@ -44,6 +44,9 @@ internal interface ISessionListener
 
     /// <param name="captureTime">In microseconds on the clock of this PC. Null as long as the clock of the phone is unknown.</param>
     void OnVideo(VideoFrame frame, long? captureTime);
+
+    /// <summary>Only comes while sound is wanted. Same time as for <see cref="OnVideo"/>.</summary>
+    void OnSound(SoundBlock sound, long? captureTime);
 }
 
 /// <summary>One connection to a phone, from the TLS handshake to the end. See "Session" and "Pairing" in protocol/PROTOCOL.md.</summary>
@@ -94,6 +97,7 @@ internal sealed class PhoneSession(
     private ConnectionProblem? _closingProblem;
     private bool _hasComplained;
     private bool _isVideoWanted;
+    private bool _isSoundWanted;
     private Capabilities? _capabilities;
     private StreamSettings? _settings;
     private PhoneStatus? _status;
@@ -167,6 +171,19 @@ internal sealed class PhoneSession(
             {
                 _isVideoWanted = isWanted;
                 SendIfTrusted(isWanted ? new StartStream() : new StopStream());
+            }
+        }
+    }
+
+    /// <summary>Asks for sound, or tells the phone that nobody is listening. Can be called at any time.</summary>
+    public void SetSoundWanted(bool isWanted)
+    {
+        lock (_gate)
+        {
+            if (_isSoundWanted != isWanted)
+            {
+                _isSoundWanted = isWanted;
+                SendIfTrusted(isWanted ? new StartSound() : new StopSound());
             }
         }
     }
@@ -264,9 +281,9 @@ internal sealed class PhoneSession(
     {
         try
         {
-            if (raw.Kind == MessageKind.Video)
+            if (raw.Kind is MessageKind.Video or MessageKind.Audio)
             {
-                HandleVideo(raw);
+                HandleMedia(raw);
                 return;
             }
 
@@ -314,7 +331,7 @@ internal sealed class PhoneSession(
         }
     }
 
-    private void HandleVideo(RawMessage raw)
+    private void HandleMedia(RawMessage raw)
     {
         lock (_gate)
         {
@@ -325,21 +342,29 @@ internal sealed class PhoneSession(
 
             if (!_isTrusted)
             {
-                throw new ProtocolException("Video before the session");
+                throw new ProtocolException("Picture or sound before the session");
             }
 
             _reading.CancelAfter(limits.Silence);
 
-            // The phone may not know yet that nobody is watching any more.
-            if (!_isVideoWanted)
+            // The phone may not know yet that nobody wants this any more.
+            if (!(raw.Kind == MessageKind.Video ? _isVideoWanted : _isSoundWanted))
             {
                 return;
             }
         }
 
         // Decoding takes a while, and nobody has to wait for it.
-        var frame = VideoFrame.Parse(raw);
-        listener.OnVideo(frame, frame.CaptureTime - _clock.Offset);
+        if (raw.Kind == MessageKind.Video)
+        {
+            var frame = VideoFrame.Parse(raw);
+            listener.OnVideo(frame, frame.CaptureTime - _clock.Offset);
+        }
+        else
+        {
+            var sound = SoundBlock.Parse(raw);
+            listener.OnSound(sound, sound.CaptureTime - _clock.Offset);
+        }
     }
 
     private void Handle(RawMessage raw)
@@ -568,6 +593,11 @@ internal sealed class PhoneSession(
         if (_isVideoWanted)
         {
             _sender!.Send(new StartStream());
+        }
+
+        if (_isSoundWanted)
+        {
+            _sender!.Send(new StartSound());
         }
 
         ReportState();

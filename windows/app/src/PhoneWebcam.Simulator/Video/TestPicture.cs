@@ -42,8 +42,17 @@ internal sealed class TestPicture
     private View _backgroundView;
 
     /// <summary>The same number, time and view always give the same picture.</summary>
-    public void Draw(Span<byte> picture, uint number, TimeSpan time, in View view)
+    /// <param name="isLit">Paints everything white, except for the frame code.</param>
+    public void Draw(Span<byte> picture, uint number, TimeSpan time, in View view, bool isLit = false)
     {
+        if (isLit)
+        {
+            picture[..(view.Width * view.Height)].Fill(235);
+            picture[(view.Width * view.Height)..].Fill(128);
+            FrameCode.Write(picture, view.Width, view.Height, number);
+            return;
+        }
+
         if (view != _backgroundView)
         {
             _background = DrawBackground(view);

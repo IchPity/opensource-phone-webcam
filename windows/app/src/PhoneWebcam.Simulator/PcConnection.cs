@@ -38,6 +38,8 @@ internal sealed class PcConnection(Socket socket, SimulatedPhone phone, DeviceId
 
     public void Send(VideoFrame frame) => _sender?.Send(frame.ToMessage());
 
+    public void Send(SoundBlock sound) => _sender?.Send(sound.ToMessage());
+
     /// <summary>Says good-bye with a last message.</summary>
     public void End(object lastMessage)
     {

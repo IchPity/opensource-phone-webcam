@@ -152,6 +152,34 @@ public sealed class SessionTests : IDisposable
         Assert.Null(await pc.Ended);
     }
 
+    [Fact]
+    public async Task Sound_only_comes_while_both_sides_want_it()
+    {
+        await using var phone = StartPhone();
+        var pc = Connect(phone, Link.Usb);
+        pc.Session.SetSoundWanted(true);
+        await pc.Reaches(() => pc.State is not null);
+        Assert.Equal(MicrophoneState.Off, pc.State!.Microphone);
+
+        phone.IsMicrophoneOn = true;
+        await pc.Reaches(() => pc.State.Microphone == MicrophoneState.On && pc.Sounds.Count >= 10);
+        phone.IsMicrophoneOn = false;
+
+        // What comes after this state would be sound that the user has switched off.
+        await pc.Reaches(() => pc.State.Microphone == MicrophoneState.Off);
+        var first = pc.Sounds.ToArray();
+        phone.IsMicrophoneOn = true;
+        await pc.Reaches(() => pc.Sounds.Count >= first.Length + 10);
+
+        // Each time the microphone starts, it counts from the beginning.
+        Assert.Equal(Enumerable.Range(0, first.Length).Select(i => i * 960L), first.Select(sound => sound.Position));
+        Assert.Equal(Enumerable.Range(0, 10).Select(i => i * 960L), pc.Sounds.Skip(first.Length).Take(10).Select(sound => sound.Position));
+        Assert.All(first, sound => Assert.InRange(PhoneClock.Now - sound.Time!.Value, 0, 20_000_000));
+
+        pc.Session.SetSoundWanted(false);
+        await pc.Reaches(() => pc.State.Microphone == MicrophoneState.Ready);
+    }
+
     private SimulatedPhone StartPhone(Func<PhoneOptions, PhoneOptions>? change = null)
     {
         var options = new PhoneOptions(_phoneFolder.Path) { Port = 0 };

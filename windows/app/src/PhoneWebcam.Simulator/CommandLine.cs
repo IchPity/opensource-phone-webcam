@@ -25,6 +25,9 @@ internal sealed record CommandLine
           --data <folder>       Where the phone keeps its identity and its PCs. Several phones at the same
                                 time need different folders (default: %LOCALAPPDATA%\{DefaultFolderName})
           --temporary           Be a new phone that forgets everything at the end
+          --microphone          The microphone is switched on. It hears a made-up voice, and once per second a beep
+                                together with a white flash in the picture
+          --tone <hertz>        The same, but it hears a steady tone and nothing else
           --no-sensor           The phone cannot tell how it is held
           --version-range <n-m> Protocol versions of the phone, for example 2-3 (default: 1-1)
           --usb <port>          Put the phone on a cable: play the adb server on this port, 0 for any free one.
@@ -79,6 +82,8 @@ internal sealed record CommandLine
                 "--usb" => result with { AdbPort = Number(name, Value(), 0, 65535) },
                 "--with-pc" => result with { IsTemporary = true, HasPc = true },
                 "--mode" => result with { Phone = result.Phone with { Settings = Mode(Value()) } },
+                "--microphone" => result with { Phone = result.Phone with { HasMicrophoneOn = true } },
+                "--tone" => result with { Phone = result.Phone with { HasMicrophoneOn = true, Tone = Number(name, Value(), 20, 20_000) } },
                 "--no-sensor" => result with { Phone = result.Phone with { HasSensor = false } },
                 "--version-range" => result with { Phone = result.Phone with { Versions = Versions(Value()) } },
                 "--duration" => result with { Duration = TimeSpan.FromSeconds(Number(name, Value(), 1, 1_000_000)) },

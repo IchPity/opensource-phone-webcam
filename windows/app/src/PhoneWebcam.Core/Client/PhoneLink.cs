@@ -167,6 +167,10 @@ internal sealed class PhoneLink : ISessionListener
         }
     }
 
+    void ISessionListener.OnSound(SoundBlock sound, long? captureTime)
+    {
+    }
+
     /// <returns>False if nobody wants pictures any more. This one was still on its way then.</returns>
     private bool Show(PictureBuffer picture)
     {

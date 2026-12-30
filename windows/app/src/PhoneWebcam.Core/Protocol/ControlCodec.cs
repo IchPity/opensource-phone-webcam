@@ -17,6 +17,8 @@ internal static class ControlCodec
         ["start"] = typeof(StartStream),
         ["stop"] = typeof(StopStream),
         ["keyframe"] = typeof(KeyFrameRequest),
+        ["start_audio"] = typeof(StartSound),
+        ["stop_audio"] = typeof(StopSound),
         ["status"] = typeof(PhoneStatus),
         ["ping"] = typeof(Ping),
         ["pong"] = typeof(Pong),

@@ -33,6 +33,8 @@ internal sealed class Controls(SimulatedPhone phone, Action<string> write)
         new("off", ConsoleKey.D0, "Switch the app off", (phone, _) => phone.SwitchOff()),
         new("on", ConsoleKey.D1, "Switch it on again", (phone, _) => phone.SwitchOn()),
         new("problem", ConsoleKey.E, "Next problem with the camera, or none", (phone, _) => phone.Problem = NextProblem(phone.Problem)),
+        new("microphone", ConsoleKey.S, "Switch the microphone on, or off", (phone, _) => phone.IsMicrophoneOn = !phone.IsMicrophoneOn),
+        new("trouble", ConsoleKey.T, "Next trouble with the microphone, or none", (phone, _) => phone.MicrophoneTrouble = NextTrouble(phone.MicrophoneTrouble)),
         new("info", ConsoleKey.I, "Show the state of the phone", (_, _) => { }),
     ];
 
@@ -127,6 +129,7 @@ internal sealed class Controls(SimulatedPhone phone, Action<string> write)
         return $"held {status.Position}{angle}{turning}, camera {settings.Camera}, {settings.Width} x {settings.Height} at {settings.Fps} fps, "
                + $"{settings.Orientation}, {settings.Framing}{(settings.Mirror ? ", mirrored" : "")}, "
                + (phone.Problem is { } problem ? problem.ToString() : status.Streaming ? $"streaming {status.MeasuredFps} fps, {status.Dropped} dropped" : "camera closed")
+               + $", microphone {status.Microphone}"
                + (phone.ConnectedPc is { } pc ? $", connected to {pc}" : ", no PC");
     }
 
@@ -165,6 +168,13 @@ internal sealed class Controls(SimulatedPhone phone, Action<string> write)
 
     private static StreamProblem? NextProblem(StreamProblem? problem) =>
         problem is null ? StreamProblem.CameraInUse : problem == Enum.GetValues<StreamProblem>()[^1] ? null : Next(problem.Value);
+
+    private static MicrophoneState? NextTrouble(MicrophoneState? trouble) => trouble switch
+    {
+        null => MicrophoneState.Silenced,
+        MicrophoneState.Silenced => MicrophoneState.Failed,
+        _ => null,
+    };
 
     private static string Next(string camera)
     {

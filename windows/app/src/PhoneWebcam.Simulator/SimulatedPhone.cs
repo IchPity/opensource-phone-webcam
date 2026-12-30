@@ -5,6 +5,7 @@ using PhoneWebcam.Core;
 using PhoneWebcam.Core.Protocol;
 using PhoneWebcam.Core.Session;
 using PhoneWebcam.Core.Storage;
+using PhoneWebcam.Simulator.Sound;
 using PhoneWebcam.Simulator.Video;
 
 namespace PhoneWebcam.Simulator;
@@ -40,6 +41,11 @@ internal sealed class SimulatedPhone : IAsyncDisposable
     private QrInvitation? _invitation;
     private PhoneCamera? _camera;
     private bool _isVideoWanted;
+    private readonly Clapper _clapper = new();
+    private PhoneMicrophone? _microphone;
+    private bool _isMicrophoneOn;
+    private MicrophoneState? _microphoneTrouble;
+    private bool _isSoundWanted;
     private StreamProblem? _problem;
     private PhoneStatus? _lastStatus;
     private TimeSpan _lastStatusTime;
@@ -49,6 +55,7 @@ internal sealed class SimulatedPhone : IAsyncDisposable
         Directory.CreateDirectory(options.Folder);
         _options = options;
         Settings = options.Settings;
+        _isMicrophoneOn = options.HasMicrophoneOn;
         _identity = DeviceIdentity.LoadOrCreate(options.Folder);
         _pairedPcs = new PairedPcs(options.Folder);
         _sensor = new PhoneSensor(options.HasSensor);
@@ -134,6 +141,36 @@ internal sealed class SimulatedPhone : IAsyncDisposable
             {
                 _problem = value;
                 UpdateCamera();
+            }
+        }
+    }
+
+    /// <summary>The switch of the user for the microphone.</summary>
+    public bool IsMicrophoneOn
+    {
+        get => _isMicrophoneOn;
+        set
+        {
+            lock (_gate)
+            {
+                _isMicrophoneOn = value;
+                UpdateMicrophone();
+                SendStatus();
+            }
+        }
+    }
+
+    /// <summary><see cref="MicrophoneState.Silenced"/>, <see cref="MicrophoneState.Failed"/>, or null if the microphone works.</summary>
+    public MicrophoneState? MicrophoneTrouble
+    {
+        get => _microphoneTrouble;
+        set
+        {
+            lock (_gate)
+            {
+                _microphoneTrouble = value;
+                UpdateMicrophone();
+                SendStatus();
             }
         }
     }
@@ -310,8 +347,10 @@ internal sealed class SimulatedPhone : IAsyncDisposable
             {
                 _session?.End(new Bye(ByeReason.Replaced));
                 _isVideoWanted = false;
+                _isSoundWanted = false;
                 _session = connection;
                 UpdateCamera();
+                UpdateMicrophone();
             }
 
             connection.StartSession();
@@ -342,6 +381,16 @@ internal sealed class SimulatedPhone : IAsyncDisposable
                 case StopStream:
                     _isVideoWanted = false;
                     UpdateCamera();
+                    SendStatus();
+                    break;
+                case StartSound:
+                    _isSoundWanted = true;
+                    UpdateMicrophone();
+                    SendStatus();
+                    break;
+                case StopSound:
+                    _isSoundWanted = false;
+                    UpdateMicrophone();
                     SendStatus();
                     break;
                 case KeyFrameRequest:
@@ -383,7 +432,9 @@ internal sealed class SimulatedPhone : IAsyncDisposable
             {
                 _session = null;
                 _isVideoWanted = false;
+                _isSoundWanted = false;
                 UpdateCamera();
+                UpdateMicrophone();
                 Report($"{connection.PcName} is no longer connected");
             }
         }
@@ -453,6 +504,15 @@ internal sealed class SimulatedPhone : IAsyncDisposable
                 settings.Framing,
                 $"{settings.Width} x {settings.Height}  {settings.Fps} fps  {settings.Orientation}  {settings.Framing}  {settings.Zoom:0.0}x");
             return (new VideoFormat(settings.Width, settings.Height, settings.Fps, PhoneCameras.Bitrate(settings)), view);
+        }
+    }
+
+    /// <summary>Whether the clapper lights up the picture taken at this time. It only does that while the microphone runs.</summary>
+    public bool IsLit(long time)
+    {
+        lock (_gate)
+        {
+            return _microphone is not null && _clapper.IsLit(time);
         }
     }
 
@@ -554,6 +614,27 @@ internal sealed class SimulatedPhone : IAsyncDisposable
         }
     }
 
+    private MicrophoneState CurrentMicrophone() =>
+        !_isMicrophoneOn ? MicrophoneState.Off :
+        _session is null || !_isSoundWanted ? MicrophoneState.Ready :
+        _microphoneTrouble ?? MicrophoneState.On;
+
+    private void UpdateMicrophone()
+    {
+        var isNeeded = CurrentMicrophone() is MicrophoneState.On or MicrophoneState.Silenced;
+        if (isNeeded && _microphone is null)
+        {
+            _microphone = new PhoneMicrophone(
+                _session!, _options.Tone, _clapper, () => _microphoneTrouble == MicrophoneState.Silenced, () => _camera is not null);
+            _microphone.Start();
+        }
+        else if (!isNeeded && _microphone is not null)
+        {
+            _microphone.Stop();
+            _microphone = null;
+        }
+    }
+
     private double CurrentRotation()
     {
         var facing = PhoneCameras.Find(Settings.Camera).Facing;
@@ -575,7 +656,8 @@ internal sealed class SimulatedPhone : IAsyncDisposable
         81,
         Charging: true,
         Thermal.Normal,
-        _isVideoWanted ? _problem : null);
+        _isVideoWanted ? _problem : null,
+        CurrentMicrophone());
 
     /// <summary>Tells the PC about the phone once per second, and faster while something moves.</summary>
     private void Tick()
@@ -592,8 +674,8 @@ internal sealed class SimulatedPhone : IAsyncDisposable
     }
 
     private static bool IsDifferent(PhoneStatus status, PhoneStatus? last) =>
-        (status.Position, status.Angle, status.Rotation, status.Streaming, status.Problem)
-        != (last?.Position, last?.Angle, last?.Rotation, last?.Streaming, last?.Problem);
+        (status.Position, status.Angle, status.Rotation, status.Streaming, status.Problem, status.Microphone)
+        != (last?.Position, last?.Angle, last?.Rotation, last?.Streaming, last?.Problem, last?.Microphone);
 
     private void SendStatus()
     {

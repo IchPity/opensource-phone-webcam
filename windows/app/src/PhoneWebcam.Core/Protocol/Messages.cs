@@ -33,6 +33,10 @@ internal sealed record StopStream;
 
 internal sealed record KeyFrameRequest;
 
+internal sealed record StartSound;
+
+internal sealed record StopSound;
+
 internal sealed record Ping(long Id, long Time);
 
 internal sealed record Pong(long Id, long Time, long Received);
@@ -122,6 +126,8 @@ internal sealed class SecretConverter : JsonConverter<byte[]>
 [JsonSerializable(typeof(StartStream))]
 [JsonSerializable(typeof(StopStream))]
 [JsonSerializable(typeof(KeyFrameRequest))]
+[JsonSerializable(typeof(StartSound))]
+[JsonSerializable(typeof(StopSound))]
 [JsonSerializable(typeof(PhoneStatus))]
 [JsonSerializable(typeof(Ping))]
 [JsonSerializable(typeof(Pong))]

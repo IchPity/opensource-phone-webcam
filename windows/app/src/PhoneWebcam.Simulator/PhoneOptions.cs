@@ -30,6 +30,12 @@ internal sealed record PhoneOptions(string Folder)
 
     public bool HasSensor { get; init; } = true;
 
+    /// <summary>Whether the user has switched the microphone on when the app starts.</summary>
+    public bool HasMicrophoneOn { get; init; }
+
+    /// <summary>The microphone hears a steady tone of this frequency instead of a voice, in hertz.</summary>
+    public double? Tone { get; init; }
+
     public VersionRange Versions { get; init; } = VersionRange.Supported;
 
     public SessionLimits Limits { get; init; } = new();

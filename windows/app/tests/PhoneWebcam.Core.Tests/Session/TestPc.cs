@@ -37,6 +37,9 @@ internal sealed class TestPc : ISessionListener
     /// <summary>The numbers that are painted into the decoded pictures.</summary>
     public ConcurrentQueue<ushort?> Pictures { get; } = [];
 
+    /// <summary>Position, capture time on the clock of this PC, and samples.</summary>
+    public ConcurrentQueue<(long Position, long? Time, short[] Samples)> Sounds { get; } = [];
+
     public async Task Reaches(Func<bool> condition, bool evenAfterTheEnd = false)
     {
         using var patience = new CancellationTokenSource(Patience);
@@ -65,6 +68,8 @@ internal sealed class TestPc : ISessionListener
         Pictures.Enqueue(picture is null ? null : FrameCode.Read(picture.Bytes, picture.Width, picture.Height, picture.Width));
         picture?.Release();
     }
+
+    void ISessionListener.OnSound(SoundBlock sound, long? captureTime) => Sounds.Enqueue((sound.Position, captureTime, sound.Samples.ToArray()));
 
     private async Task<ConnectionProblem?> RunAsync(int port)
     {

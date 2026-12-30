@@ -97,7 +97,7 @@ internal sealed class PhoneCamera
                 continue;
             }
 
-            picture.Draw(pixels, number, TimeSpan.FromMicroseconds(now - start), view);
+            picture.Draw(pixels, number, TimeSpan.FromMicroseconds(now - start), view, _phone.IsLit(now));
             _phone.OnPicture(number, pixels);
             var force = _isKeyFrameWanted;
             _isKeyFrameWanted = false;
