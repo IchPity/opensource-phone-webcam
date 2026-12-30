@@ -5,8 +5,10 @@
 
 namespace
 {
-    // Full name of the pipe. Tests set it to reach a server of their own.
-    constexpr GUID PipeNameAttribute{ 0xa14cff87, 0x8f8b, 0x4fe2, { 0xae, 0x90, 0x88, 0x15, 0x8d, 0x5c, 0x55, 0xf5 } };
+    // Full name of the pipe of a test. Any user can create a camera with this attribute, and the camera service would
+    // open whatever it says. So it must lead neither to a file nor to the pictures of another user.
+    constexpr GUID TestPipeAttribute{ 0xa14cff87, 0x8f8b, 0x4fe2, { 0xae, 0x90, 0x88, 0x15, 0x8d, 0x5c, 0x55, 0xf5 } };
+    constexpr std::wstring_view TestPipePrefix = LR"(\\.\pipe\OpenSourcePhoneWebcam.Test.)";
 
     // MF_FRAMESERVER_CLIENTCONTEXT_CLIENTPID, which Windows sets but does not declare: the program that uses the camera
     constexpr GUID ClientProcessAttribute{
@@ -22,12 +24,16 @@ namespace
 
 PipeAddress FindPipe(IMFAttributes* attributes)
 {
-    wil::unique_cotaskmem_string name;
+    wil::unique_cotaskmem_string text;
     UINT32 length = 0;
-    if (SUCCEEDED(attributes->GetAllocatedString(PipeNameAttribute, &name, &length)) &&
-        std::wstring_view(name.get()).starts_with(LR"(\\.\pipe\)"))
+    if (SUCCEEDED(attributes->GetAllocatedString(TestPipeAttribute, &text, &length)))
     {
-        return { name.get(), std::nullopt };
+        const std::wstring_view name = text.get();
+        if (name.starts_with(TestPipePrefix) &&
+            name.find_first_of(LR"(\/)", TestPipePrefix.size()) == std::wstring_view::npos)
+        {
+            return { std::wstring(name), std::nullopt };
+        }
     }
 
     UINT32 program = 0;

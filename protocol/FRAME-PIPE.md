@@ -19,15 +19,15 @@ Windows loads the virtual camera DLL into the camera service, which runs as `Loc
 | Client | Each active instance of the media source |
 | Mode | Duplex, byte stream |
 
-**Access:** only the user who runs the app, `LocalService` and `SYSTEM`. Remote clients are rejected. The app creates the first instance exclusively, so a pipe that already exists is an error.
+**Access:** only the user who runs the app, `LocalService` and `SYSTEM`. The two service accounts may read and write, but not create instances of the pipe: in .NET that is `PipeAccessRights.ReadWrite`, not `FullControl`. Remote clients are rejected. The app creates the first instance exclusively, so a pipe that already exists is an error.
 
-**Client:** opens the pipe with `SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION`, so that the server cannot act on its behalf.
+**Client:** opens the pipe with `FILE_READ_DATA | FILE_WRITE_DATA`. Not with `GENERIC_WRITE`, because that includes the right to create instances and fails with "access denied". It adds `SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION`, so that the server cannot act on its behalf. Any user can create a pipe with this name, so the client then asks Windows for the session of the server (`GetNamedPipeServerSessionId`) and disconnects if it is not the one in the name.
 
 ### Finding the session
 
 The media source looks for the session of the app in this order:
 
-1. The string attribute `{A14CFF87-8F8B-4FE2-AE90-88158D5C55F5}` on its activation object, which contains the full pipe name. Tests use this.
+1. The string attribute `{A14CFF87-8F8B-4FE2-AE90-88158D5C55F5}` on its activation object, with the full name of the pipe of a test. It has to start with `\\.\pipe\OpenSourcePhoneWebcam.Test.` and contain no further `\` or `/`. The media source ignores anything else: any user can create a camera with this attribute, and it must lead neither to a file nor to the pictures of another user.
 2. The session of the process that opened the camera, from `MF_FRAMESERVER_CLIENTCONTEXT_CLIENTPID`.
 3. The active console session.
 
@@ -79,6 +79,7 @@ The server answers as soon as it has a newer frame. If several frames arrived in
 - If the pipe is missing or breaks, show the placeholder and try again every 500 ms.
 - Never wait for the pipe while the camera service is calling. A worker thread does the reading.
 - Deliver a new frame at once. If none arrives in time, repeat the last one, so that programs keep running. Never deliver faster than the negotiated frame rate.
+- Stamp each frame with the time at which it is handed over. The capture time is only there for measuring: the virtual microphone does not know when its sound was recorded, so programs that go by time stamps would otherwise separate picture and sound by the whole latency.
 - Scale and convert to whatever format the program chose. Keep the aspect ratio and fill the rest with black.
 
 ## Rules for the app

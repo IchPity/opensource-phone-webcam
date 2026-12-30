@@ -5,7 +5,7 @@
 // Class ID of the camera
 constexpr GUID CameraClass{ 0x124d9465, 0xcbc4, 0x4f96, { 0xb4, 0xb9, 0x20, 0x07, 0x8a, 0xfe, 0x19, 0xf4 } };
 
-// Tells the camera the full name of the pipe, see "Finding the session" in FRAME-PIPE.md
+// Tells the camera the full name of the pipe of a test, see "Finding the session" in FRAME-PIPE.md
 constexpr GUID PipeNameAttribute{ 0xa14cff87, 0x8f8b, 0x4fe2, { 0xae, 0x90, 0x88, 0x15, 0x8d, 0x5c, 0x55, 0xf5 } };
 
 // Everything the camera has to offer, in this order

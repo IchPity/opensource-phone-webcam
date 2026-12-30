@@ -85,7 +85,7 @@ PipeServer::~PipeServer()
 std::wstring PipeServer::UniqueName()
 {
     static std::atomic<int> count = 0;
-    return std::format(LR"(\\.\pipe\OpenSourcePhoneWebcam.Tests.{}.{})", GetCurrentProcessId(), ++count);
+    return std::format(LR"(\\.\pipe\OpenSourcePhoneWebcam.Test.{}.{})", GetCurrentProcessId(), ++count);
 }
 
 const std::wstring& PipeServer::Name() const
