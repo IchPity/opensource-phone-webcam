@@ -104,6 +104,29 @@ TEST(service, KeepsTheRateAndDeliversAtOnce)
     }
 }
 
+// While a program does not read, the camera service may collect frames for it. Their time stamps still have to tell when
+// the camera handed them out.
+TEST(service, KeepsTheTimeOfEveryPicture)
+{
+    const RegisteredCamera camera;
+    FakeApp app(SessionPipe());
+    Viewer viewer(camera.Find().get());
+    const Format& format = viewer.CurrentFormat();
+    const Movie movie(app, [] { return 1000.0 / 30; });
+    viewer.ReadUntil([&](const Frame& frame) { return frame.Brightness(format) >= Movie::Darkest; });
+    SleepUntil(Now() + 600);
+
+    int late = 0;
+    for (int i = 0; i < 60; ++i)
+    {
+        const Frame frame = viewer.Read();
+        late += frame.age > 50;
+        CHECK_BETWEEN(0, frame.arrival - frame.age - movie.TimeOf(frame.Brightness(format)), 100);
+        CHECK(i < 30 || frame.age < 50); // After a second, the program has caught up
+    }
+    Note(std::format("{} frames had been waiting", late));
+}
+
 TEST(service, FollowsTheApp)
 {
     const RegisteredCamera camera;
