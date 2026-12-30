@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -189,7 +191,7 @@ private fun StatusBand(
                     Modifier.weight(1f),
                 )
             } else {
-                Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+                Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) {
                     Column(Modifier.weight(1f, fill = false).then(words)) {
                         BandTitle(status, compact = false)
                         Text(status.text.get())
@@ -300,14 +302,18 @@ private fun Controls(
     sideBySide: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val sides = if (sideBySide) WindowInsetsSides.End + WindowInsetsSides.Bottom else WindowInsetsSides.Horizontal
+    // The colors reach the edges of the screen, so the contents of the list keep clear of the camera cutout themselves.
+    // Next to the picture nothing is in the way at the start, but the list goes down to the bottom of the screen.
+    val insets = WindowInsets.safeDrawing
+    val clearOfPicture = if (sideBySide) insets.only(WindowInsetsSides.Start) else WindowInsets()
+    val bottom = if (sideBySide) insets.asPaddingValues().calculateBottomPadding() else 0.dp
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val hintScrolls = hint != null && !roomForHint
     LazyColumn(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(sides)),
+        Modifier.fillMaxSize().consumeWindowInsets(clearOfPicture),
         list,
-        contentPadding = PaddingValues(bottom = 24.dp),
+        contentPadding = PaddingValues(bottom = 24.dp + bottom),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         item("microphone") { microphone() }
@@ -324,7 +330,13 @@ private fun Controls(
             }
         }
         item("page") {
-            Box(Modifier.widthIn(max = READABLE_WIDTH).fillMaxWidth().padding(16.dp)) { content() }
+            Box(
+                Modifier
+                    .windowInsetsPadding(insets.only(WindowInsetsSides.Horizontal))
+                    .widthIn(max = READABLE_WIDTH)
+                    .fillMaxWidth()
+                    .padding(16.dp),
+            ) { content() }
         }
     }
 }
@@ -337,6 +349,7 @@ private fun HintBar(hint: Hint, onHelp: (Help) -> Unit, onDismiss: () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .background(colors.background)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(start = 16.dp, end = 8.dp)
                 .heightIn(min = 56.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
@@ -371,7 +384,14 @@ private fun HintBar(hint: Hint, onHelp: (Help) -> Unit, onDismiss: () -> Unit) {
 @Composable
 private fun PageNames(selected: Page, onSelect: (Page) -> Unit) {
     val roomForIcons = !veryLargeFont()
-    PrimaryTabRow(selected.ordinal, containerColor = MaterialTheme.colorScheme.background) {
+    val background = MaterialTheme.colorScheme.background
+    PrimaryTabRow(
+        selected.ordinal,
+        Modifier
+            .background(background)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+        containerColor = background,
+    ) {
         for (page in Page.entries) {
             Tab(
                 page == selected,

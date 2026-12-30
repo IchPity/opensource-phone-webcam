@@ -109,18 +109,21 @@ private val PLACES = listOf(
     BiasAlignment(0.5f, 0.1f),
 )
 
-/** The lowest brightness and no system bars, as long as this is on the screen. */
+/**
+ * The lowest brightness and no status bar, as long as this is on the screen. The navigation bar stays: without it,
+ * Android covers the screen with an explanation, and leaving the app takes two swipes.
+ */
 @Composable
 private fun DarkWindow() {
     val window = checkNotNull(LocalActivity.current).window
     DisposableEffect(window) {
         val bars = WindowCompat.getInsetsController(window, window.decorView)
         bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        bars.hide(WindowInsetsCompat.Type.systemBars())
+        bars.hide(WindowInsetsCompat.Type.statusBars())
         window.setBrightness(LOWEST_BRIGHTNESS)
         onDispose {
             window.setBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE)
-            bars.show(WindowInsetsCompat.Type.systemBars())
+            bars.show(WindowInsetsCompat.Type.statusBars())
         }
     }
 }

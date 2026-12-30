@@ -1,6 +1,8 @@
 package io.github.ichpity.phonewebcam.ui
 
+import android.view.Window
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,11 +43,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -61,6 +65,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import androidx.core.view.WindowCompat
 import io.github.ichpity.phonewebcam.R
 
 /** An icon next to words that already say the same, so it stays silent in TalkBack. */
@@ -92,7 +97,7 @@ fun WordsWithButton(words: @Composable () -> Unit, button: @Composable () -> Uni
     val comfortable = 130.dp * LocalDensity.current.fontScale
     Layout(listOf(words, button), modifier) { (words, button), constraints ->
         val gap = 12.dp.roundToPx()
-        val below = 4.dp.roundToPx()
+        val below = 6.dp.roundToPx()
         val width = constraints.maxWidth
         val buttonPart = button.first().measure(Constraints(maxWidth = width))
         val beside = width - gap - buttonPart.width
@@ -309,6 +314,20 @@ fun ValueHeader(title: String, valueText: String, onReset: (() -> Unit)?) {
     }
 }
 
+/**
+ * The app draws a dark color behind the status bar almost everywhere, so its icons are light. This makes them dark for
+ * a screen that starts with the plain background, unless that is dark as well.
+ */
+@Composable
+fun StatusBarOnBackground(window: Window) {
+    val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    DisposableEffect(window, light) {
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        bars.isAppearanceLightStatusBars = light
+        onDispose { bars.isAppearanceLightStatusBars = false }
+    }
+}
+
 /** Lines longer than this are hard to read on a tablet. */
 val READABLE_WIDTH = 640.dp
 
@@ -316,6 +335,7 @@ val READABLE_WIDTH = 640.dp
 @Composable
 fun SubScreen(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     BackHandler(onBack = onBack)
+    StatusBarOnBackground(checkNotNull(LocalActivity.current).window)
     Box(
         Modifier
             .fillMaxSize()

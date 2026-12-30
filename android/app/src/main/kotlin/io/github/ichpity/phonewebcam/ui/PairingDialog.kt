@@ -1,6 +1,7 @@
 package io.github.ichpity.phonewebcam.ui
 
 import android.os.Build
+import android.view.Window
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,7 +20,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,7 +63,9 @@ fun PairingDialog(request: PairingRequest, onAnswer: (PairingRequest, allow: Boo
         onDismissRequest = { onAnswer(request, false) },
         DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        BlockOtherWindows()
+        val window = (LocalView.current.parent as DialogWindowProvider).window
+        BlockOtherWindows(window)
+        StatusBarOnBackground(window)
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             BoxWithConstraints(Modifier.safeDrawingPadding().padding(24.dp), Alignment.Center) {
                 val sideBySide = maxWidth > maxHeight && maxWidth >= 560.dp
@@ -130,13 +132,9 @@ private fun Answers(ready: Boolean, onAnswer: (allow: Boolean) -> Unit) {
 
 /** Another app could draw over this window to make somebody tap "Allow" without knowing. */
 @Composable
-private fun BlockOtherWindows() {
-    val view = LocalView.current
-    DisposableEffect(view) {
-        view.rootView.filterTouchesWhenObscured = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            (view.parent as? DialogWindowProvider)?.window?.setHideOverlayWindows(true)
-        }
-        onDispose {}
+private fun BlockOtherWindows(window: Window) {
+    LaunchedEffect(window) {
+        window.decorView.filterTouchesWhenObscured = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(true)
     }
 }
