@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
 Tests the installer: a first installation, a failed and a successful update, a repair and the removal, first without
-pages and then by clicking through them. On ARM it tests that the installer refuses.
+pages and then by clicking through them.
 
 .DESCRIPTION
 Only for machines that exist for tests, because in the end the program is removed with all its data.
@@ -35,6 +35,7 @@ $app = "$folder\PhoneWebcam.exe"
 $class = 'HKLM:\Software\Classes\CLSID\{124d9465-cbc4-4f96-b4b9-20078afe19f4}'
 $shortcut = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\$name.lnk"
 $data = "$env:LOCALAPPDATA\OpenSourcePhoneWebcam"
+$cameraDll = "$folder\PhoneWebcam.VirtualCamera$($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' ? '.Arm' : '').dll"
 $autostart = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $version = [version](Split-Path $Installer -LeafBase).Split('-')[-1]
 $Installer, $OlderInstaller, $Tool = Convert-Path $Installer, $OlderInstaller, $Tool
@@ -122,7 +123,8 @@ function Confirm-Installed([version]$Expected) {
     Confirm-That ($entries.Count -eq 1 -and $entries[0].DisplayVersion -eq $Expected) "the only installed version is $Expected"
     Confirm-That ((Get-Item $app).VersionInfo.FileVersion.StartsWith("$Expected")) "the program has the version $Expected"
     Confirm-That ((New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath -eq $app) 'the start menu leads to it'
-    Confirm-That ((Get-CameraDll).StartsWith("$folder\") -and (Test-Path (Get-CameraDll))) "the camera is registered as $(Get-CameraDll)"
+    Confirm-That ((Get-CameraDll) -eq $cameraDll) "the camera is registered as $cameraDll"
+    Confirm-That ((Get-Item "$folder\PhoneWebcam.VirtualCamera*").FullName -eq $cameraDll) 'only the camera for this processor is installed'
 }
 
 # In a console of its own, because the installer closes such a program by sending Ctrl+C to its whole console
@@ -175,17 +177,6 @@ function Confirm-UserDataKept {
     Confirm-That (-not (Select-String 'Cannot (read|save)' "$data\log.txt")) 'the program can read and save its settings'
 }
 
-if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') {
-    Step 'Not for ARM'
-    Invoke-Installer "/i `"$Installer`"" -ExitCode 1603
-    Confirm-That (Select-String 'does not work on PCs with an ARM processor' "$Results\$step.log" -Quiet) 'it says why'
-    Step 'Not for ARM, in German'
-    Invoke-Installer "/i `"$Installer`" TRANSFORMS=:1031" -ExitCode 1603
-    Confirm-That (Select-String 'noch nicht auf PCs mit ARM-Prozessor' "$Results\$step.log" -Quiet) 'it says why in German'
-    Confirm-That (-not (Get-Entry) -and -not (Test-Path $folder) -and -not (Test-Path $class)) 'nothing was installed'
-    exit
-}
-
 Step 'First installation'
 Start-Service FrameServer
 $service = (Get-CimInstance Win32_Service -Filter "Name='FrameServer'").ProcessId
@@ -202,7 +193,7 @@ if (-not (Test-Path $autostart)) { New-Item $autostart | Out-Null }
 Set-ItemProperty $autostart OpenSourcePhoneWebcam "`"$app`" --background"
 $userData = @(Get-UserData)
 $userData | ForEach-Object { Write-Host "  $_" }
-Confirm-That ($userData.Count -eq 4) 'everything to compare is there'
+Confirm-That ($userData.Count -eq 4 -and (Get-ProgramKey)) 'everything to compare is there'
 
 Step 'Failed update'
 $key = "$class\InprocServer32"

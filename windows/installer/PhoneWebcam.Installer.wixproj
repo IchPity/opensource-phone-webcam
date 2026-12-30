@@ -19,7 +19,10 @@
     <ProductCode>$([System.Guid]::NewGuid())</ProductCode>
     <AppFolder>$(MSBuildThisFileDirectory)obj\app\</AppFolder>
     <CameraDll>$(MSBuildThisFileDirectory)..\virtual-camera\x64\Release\PhoneWebcam.VirtualCamera.dll</CameraDll>
+    <ArmCameraDll>$(MSBuildThisFileDirectory)..\virtual-camera\ARM64\Release\PhoneWebcam.VirtualCamera.dll</ArmCameraDll>
     <DefineConstants>Version=$(Version);ProductCode=$(ProductCode);AppFolder=$(AppFolder);CameraDll=$(CameraDll)</DefineConstants>
+    <!-- Not everybody has the tools for ARM. An installer without this DLL refuses there. -->
+    <DefineConstants Condition="Exists('$(ArmCameraDll)')">$(DefineConstants);ArmCameraDll=$(ArmCameraDll)</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,6 +32,7 @@
 
   <Target Name="PublishApp" BeforeTargets="BeforeBuild" Condition="'$(Cultures)' == 'en-US'">
     <Error Condition="!Exists('$(CameraDll)')" Text="Build the virtual camera first, see docs/building.md." />
+    <Message Condition="!Exists('$(ArmCameraDll)')" Importance="high" Text="This installer will not work on ARM, because the virtual camera was not built for it." />
     <RemoveDir Directories="$(AppFolder)" />
     <!-- The program chooses its own SDK in global.json. Without the variable, it does not get mixed with the one that runs this. -->
     <Exec Command="set MSBuildSDKsPath=&amp; dotnet publish src/PhoneWebcam.App -c Release -r win-x64 --self-contained -p:Version=$(Version) -p:DebugType=none -o &quot;$(AppFolder.TrimEnd('\'))&quot;" WorkingDirectory="..\app" />

@@ -27,11 +27,12 @@
     </Property>
     <Launch Condition="Installed OR WINDOWSBUILD &gt;= 22000" Message="!(loc.NeedsWindows11)" />
 
-    <!-- The camera service on ARM needs a DLL for ARM, and that one does not fit into our program -->
     <Property Id="PROCESSOR">
       <RegistrySearch Root="HKLM" Key="SYSTEM\CurrentControlSet\Control\Session Manager\Environment" Name="PROCESSOR_ARCHITECTURE" Type="raw" />
     </Property>
+    <?ifndef ArmCameraDll ?>
     <Launch Condition="Installed OR PROCESSOR &lt;&gt; &quot;ARM64&quot;" Message="!(loc.NotForArm)" />
+    <?endif?>
 
     <Icon Id="Product.ico" SourceFile="..\..\assets\windows\phone-webcam.ico" />
     <Property Id="ARPPRODUCTICON" Value="Product.ico" />
@@ -51,18 +52,31 @@
       <File Id="App" Source="$(AppFolder)PhoneWebcam.exe">
         <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="OpenSource Phone Webcam" Description="!(loc.Summary)" WorkingDirectory="INSTALLFOLDER" />
       </File>
+      <!-- The camera service holds the DLL of the camera -->
+      <ServiceControl Id="FrameServer" Name="FrameServer" Stop="both" />
+      <ServiceControl Id="FrameServerMonitor" Name="FrameServerMonitor" Stop="both" />
     </Component>
 
-    <!-- Windows loads the DLL into its camera service and into the program -->
-    <Component Directory="INSTALLFOLDER">
+    <!--
+      Windows loads the DLL into its camera service and into the program. On ARM the service is a program for ARM, and ours is
+      one for x64. The DLL for ARM fits into both, but not into the service of other PCs.
+    -->
+    <Component Directory="INSTALLFOLDER" Condition="PROCESSOR &lt;&gt; &quot;ARM64&quot;">
       <File Id="Camera" Source="$(CameraDll)" />
       <RegistryKey Root="HKLM" Key="Software\Classes\CLSID\$(Camera)\InprocServer32">
         <RegistryValue Value="[#Camera]" />
         <RegistryValue Name="ThreadingModel" Value="Both" />
       </RegistryKey>
-      <ServiceControl Id="FrameServer" Name="FrameServer" Stop="both" />
-      <ServiceControl Id="FrameServerMonitor" Name="FrameServerMonitor" Stop="both" />
     </Component>
+    <?ifdef ArmCameraDll ?>
+    <Component Directory="INSTALLFOLDER" Condition="PROCESSOR = &quot;ARM64&quot;">
+      <File Id="ArmCamera" Name="PhoneWebcam.VirtualCamera.Arm.dll" Source="$(ArmCameraDll)" />
+      <RegistryKey Root="HKLM" Key="Software\Classes\CLSID\$(Camera)\InprocServer32">
+        <RegistryValue Value="[#ArmCamera]" />
+        <RegistryValue Name="ThreadingModel" Value="Both" />
+      </RegistryKey>
+    </Component>
+    <?endif?>
 
     <!--
       The program itself knows what it has stored for a user. It runs as the user who removes the program, and never when an
