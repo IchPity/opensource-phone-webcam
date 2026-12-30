@@ -1,243 +1,62 @@
 <div align="center">
 
-```text
-+----------------------------+
-|      LOGO PLACEHOLDER      |
-+----------------------------+
-```
+<img src="assets/logo.svg" width="96" alt="">
 
 # OpenSource Phone Webcam
 
-**Use your Android phone as a webcam for your Windows PC.**
+**Your Android phone as the webcam and microphone of your Windows 11 PC.**
 
-![Status](https://img.shields.io/badge/status-planning%20%2F%20pre--development-orange)
-![Android](https://img.shields.io/badge/Android-app-3DDC84?logo=android&logoColor=white)
-![Windows](https://img.shields.io/badge/Windows%2011-app-0078D4)
-![License](https://img.shields.io/badge/license-MIT-blue)
+[![Windows](https://github.com/IchPity/opensource-phone-webcam/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/IchPity/opensource-phone-webcam/actions/workflows/windows.yml)
+[![Android](https://github.com/IchPity/opensource-phone-webcam/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/IchPity/opensource-phone-webcam/actions/workflows/android.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+<img src="assets/positions.svg" width="800" alt="A phone that stands upright, lies on its side, leans at an angle or stands upside down. The picture on the PC is upright every time.">
 
 </div>
 
 > [!IMPORTANT]
-> **This project is under construction.** There is no usable version and no download yet. The features below are being built right now.
+> **There is no download yet.** The first version is being finished. Until then you can [build it yourself](docs/building.md). What works and what has not been tried yet is under [Status](#status).
 
----
+- **Works in every program with a camera setting:** Teams, Zoom, OBS, browsers and others.
+- **Place the phone any way you like.** The picture turns with it and even stays level when the phone leans at an angle.
+- **By cable or over Wi-Fi.** Set up once, and from then on it connects by itself.
+- **Better than most webcams:** all cameras of the phone, zoom, light, focus and up to 1080p with 60 pictures per second, if the phone can do it.
+- **Private.** No account, no cloud, no ads, no watermark. Everything stays between your phone and your PC, encrypted.
 
-## Table of Contents
+## Get started
 
-- [About](#about)
-- [Goals and Motivation](#goals-and-motivation)
-- [Planned Features](#planned-features)
-- [Connection Modes](#connection-modes)
-- [Technology Stack](#technology-stack)
-- [Planned Architecture](#planned-architecture)
-- [Requirements](#requirements)
-- [Planned Installation](#planned-installation)
-- [Project Structure](#project-structure)
-- [Privacy and Security](#privacy-and-security)
-- [Known Technical Limitations](#known-technical-limitations)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
-- [Project Status](#project-status)
+You need a PC with **Windows 11** and a phone with **Android 8 or newer**.
 
-## About
+1. Download the `.msi` file from the [latest release](https://github.com/IchPity/opensource-phone-webcam/releases/latest) and install it on the PC.
+2. Start **OpenSource Phone Webcam**. It shows you how to get the app on the phone and connects the two.
+3. In your video program, choose the camera **OpenSource Phone Webcam**.
 
-OpenSource Phone Webcam is a planned pair of applications: an **Android app** that captures video and a **Windows application** that receives it and offers it to other programs as a normal webcam, for video calls, streaming and recording.
+The [user guide](docs/user-guide.md) ([auf Deutsch](docs/user-guide.de.md)) explains every step and helps if something does not work.
 
-## Goals and Motivation
+## Good to know
 
-- Reuse the good camera you already own.
-- Offer an open, inspectable alternative with no watermarks or accounts.
-- Keep video on your own cable or local network, with no cloud relay.
-- Build a modular design that can grow to new transports and codecs.
+- **Windows warns before the installation**, because the installer has no paid certificate. The [guide](docs/user-guide.md#1-install-the-program-on-the-pc) shows how to continue.
+- **Windows 10 is not supported.** It has no way to add a camera without a driver of its own.
+- **The cable needs a setting on the phone** called USB debugging. The app shows where it is. Wi-Fi works without it.
+- **The microphone needs a driver from another maker**, because Windows accepts microphones only from signed drivers. It is called [VB-CABLE](https://www.vb-cable.com), comes from VB-Audio, and is donationware: free at home, a license is due at work. It is not part of this project. The app helps you to set it up, and without it only the picture works.
+- **Your phone may be able to do this by itself.** Some phones with Android 14 or newer have *Webcam* among their USB settings. That is simpler, but only works by cable.
 
-> [!TIP]
-> Some phones running Android 14 QPR1 or newer offer a **built-in USB webcam mode** (under the USB settings), if the manufacturer enabled it. If yours does, you may not need extra software. This project aims to cover phones without it, add Wi-Fi, and provide more control.
+## Status
 
-## Planned Features
+Every change is tested automatically: the camera in the real camera service of Windows on x64 and ARM64, the installer including updates and removal, and the phone app in emulators with Android 8 and 17.
 
-| Area | Feature | Status |
-|---|---|---|
-| Connection | USB-C cable | 📋 Planned |
-| Connection | Wi-Fi (local network) | 📋 Planned |
-| Connection | Bluetooth | 🔬 Under evaluation |
-| Camera | Front and rear camera, switching between lenses | 📋 Planned |
-| Video | Selectable resolution and frame rate | 📋 Planned |
-| Video | Low latency and stable transmission | 🎯 Design goal |
-| Windows | Appears as a standard webcam (virtual camera) | 📋 Planned |
-| Android app | Connect, choose camera, start/stop, show connection and quality | 📋 Planned |
-| Windows app | Discover phone, connect, receive video, camera settings, manage connections | 📋 Planned |
-| Audio | Phone as microphone | 💤 Not in the initial scope |
+Not tried yet: real phones, and the camera in Teams and Zoom. If you try it, [tell us how it went](https://github.com/IchPity/opensource-phone-webcam/issues).
 
-## Connection Modes
+## More
 
-| Mode | Expected latency | Expected stability | Planned role |
-|---|---|---|---|
-| **USB-C** | Lowest | Highest | Primary mode, built first |
-| **Wi-Fi** | Low, network dependent | Depends on router and interference | Second mode |
-| **Bluetooth** | High | Limited bandwidth | Not recommended for video |
-
-These are expectations to be measured, not test results.
-
-**USB options to evaluate:**
-
-| Option | Advantage | Drawback |
-|---|---|---|
-| ADB port forwarding | Simple and reliable for a prototype | Requires USB debugging, unsuitable for most users |
-| USB tethering | Reuses the network transport | Manual setup; may change the PC's internet route |
-| Android Open Accessory | No debugging mode needed | More complex; needs USB handling on Windows |
-
-**Bluetooth** does not provide enough practical bandwidth for good video. It is at most a candidate for pairing or remote control.
-
-## Technology Stack
-
-These are **proposed** choices to be confirmed by prototypes in the research phase.
-
-| Component | Proposal | Reason |
-|---|---|---|
-| Android language | Kotlin | Recommended for current Android APIs and asynchronous streaming code |
-| Camera | CameraX, with Camera2 where needed | Broad device support with access to advanced controls |
-| Encoding | `MediaCodec` (H.264) | Hardware encoding and wide compatibility |
-| Android build | Android Studio, Gradle | |
-| Windows UI | C# (.NET) | Fast UI development |
-| Virtual camera | C++ with Media Foundation (`MFCreateVirtualCamera`) | Runs in user mode, no kernel driver |
-| Decoding | Media Foundation | Built into Windows, hardware accelerated |
-| Transport | RTP-style over UDP (Wi-Fi), framed stream over TCP (USB) | WebRTC is the alternative to compare |
-| Discovery | mDNS / DNS-SD | Finds the PC or phone on the local network |
-
-## Planned Architecture
-
-```mermaid
-flowchart LR
-    subgraph Phone["Android app"]
-        CAM[Camera] --> ENC[H.264 encoder] --> TX[Transport]
-    end
-    subgraph PC["Windows"]
-        RX[Transport] --> DEC[Decoder] --> SHM[Frame buffer<br/>shared memory]
-        SHM --> VCAM[Virtual camera<br/>media source]
-        UI[Desktop app] --- RX
-    end
-    TX -- "USB or Wi-Fi" --> RX
-    UI -. "control messages" .-> TX
-    VCAM --> APPS[Video call and streaming apps]
-```
-
-Design principles:
-
-- **Separate media and control channels.**
-- **Transport behind an interface**, so USB and Wi-Fi share the same pipeline.
-- **Versioned protocol**, so app and desktop versions can detect incompatibility.
-- **Prefer fresh frames:** drop late frames instead of building up delay.
-
-## Requirements
-
-Planned, subject to change:
-
-| Component | Requirement |
+| | |
 |---|---|
-| Phone | Android 8.0 (API 26) or newer with hardware H.264 encoding |
-| PC | Windows 11 (build 22000 or newer) |
-| Connection | USB data cable, or phone and PC on the same local network |
-| Android development | Current stable Android Studio and Android SDK |
-| Windows development | Visual Studio with .NET and C++ desktop workloads, Windows 11 SDK |
-
-**Windows 10** does not provide the planned virtual camera API. Supporting it would require a separate DirectShow or driver-based solution and is out of the initial scope.
-
-## Planned Installation
-
-> [!NOTE]
-> These steps **do not work yet**. There is nothing to build yet. File names and solution names are placeholders.
-
-```bash
-git clone https://github.com/IchPity/opensource-phone-webcam.git
-cd opensource-phone-webcam
-
-# Android app
-cd android
-./gradlew installDebug
-
-# Windows app (from a Developer PowerShell)
-cd ../windows
-msbuild PhoneWebcam.sln /restore /p:Configuration=Release /p:Platform=x64
-```
-
-For end users, a signed Windows installer and an Android release package are planned.
-
-## Project Structure
-
-Current:
-
-```text
-opensource-phone-webcam/
-├── .gitignore
-├── CONTRIBUTING.md
-├── LICENSE
-├── README.md
-├── SECURITY.md
-└── docs/
-    └── PLAN.md
-```
-
-Planned:
-
-```text
-opensource-phone-webcam/
-├── android/            # Android app
-├── windows/
-│   ├── app/            # C# desktop application
-│   └── virtual-camera/ # C++ media source
-├── protocol/           # Protocol specification shared by both sides
-└── docs/               # Design notes and measurements
-```
-
-## Privacy and Security
-
-A webcam stream is highly sensitive. Planned commitments:
-
-- No cloud servers, accounts or telemetry.
-- Explicit pairing (QR code or PIN) before a PC can receive video.
-- Encrypted transmission over Wi-Fi.
-- A visible indicator and notification while the camera is active.
-- The camera never starts remotely without prior consent on the phone.
-- No open network service when the app is not in use.
-
-See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
-
-## Known Technical Limitations
-
-These are expected challenges, not solved problems.
-
-| Challenge | Why it matters |
-|---|---|
-| Virtual camera | The C++ media source is loaded by a Windows service, which complicates permissions, debugging and data exchange with the app |
-| App compatibility | Some programs may not list or correctly use a virtual camera; each needs testing |
-| Latency | Capture, encoding, transport, decoding and display all add delay |
-| Wi-Fi quality | Congestion, guest networks and client isolation can block or degrade the stream |
-| Heat and battery | Continuous capture and encoding can cause throttling |
-| Android fragmentation | Available lenses, resolutions and frame rates differ per device; not all lenses are exposed to apps |
-| Background limits | Android restricts camera use when the app is not visible; a foreground service is required |
-| Code signing | An unsigned installer triggers Windows SmartScreen warnings |
-
-## Roadmap
-
-The working order and technical decisions are in [docs/PLAN.md](docs/PLAN.md). Where this README still differs, the plan is right.
-
-- [ ] **Phase 0: Preparation** (current): documentation and project layout
-- [ ] **Phase 1: Research:** virtual camera sample, USB options, latency measurements
-- [ ] **Phase 2: USB prototype:** capture, encode, transfer and preview on the PC
-- [ ] **Phase 3: Virtual camera:** make the stream available to Windows applications
-- [ ] **Phase 4: Wi-Fi:** discovery, pairing and encryption
-- [ ] **Phase 5: Controls and UI:** camera selection, resolution, frame rate, quality display
-- [ ] **Phase 6: Release:** installer, signing, compatibility testing
-
-## Contributing
-
-Experience with Android camera APIs, Media Foundation or low-latency video is especially welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md).
+| [User guide](docs/user-guide.md) · [Anleitung](docs/user-guide.de.md) | Setting up, placing the phone, help |
+| [Privacy and security](docs/privacy.md) | What is stored, what is sent, and how the connection is protected |
+| [Building from source](docs/building.md) | All parts, step by step |
+| [Architecture](docs/architecture.md) | How it works and why it is built this way |
+| [Contributing](CONTRIBUTING.md) | Reporting problems and changing the code |
 
 ## License
 
-Released under the [MIT License](LICENSE). Third-party components will keep their own licenses. Video codec patents (for example for H.264) are separate from source code licensing.
-
-## Project Status
-
-**Planning / Pre-Development.** No functional software exists yet.
+[MIT](LICENSE). The licenses of the libraries that are included are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

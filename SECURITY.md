@@ -1,28 +1,18 @@
-# Security Policy
+# Security
 
-## Supported versions
-
-The project is in **Planning / Pre-Development**. There are no releases yet, so there are no supported versions.
+A camera and a microphone are a matter of trust. How this project protects them is described in [Privacy and security](docs/privacy.md).
 
 ## Reporting a vulnerability
 
-**Please do not report security problems in public issues.**
+**Please do not open a public issue.** Use the private way instead: **Security** tab of this repository, then [**Report a vulnerability**](https://github.com/IchPity/opensource-phone-webcam/security/advisories/new).
 
-Use GitHub's private vulnerability reporting: open the **Security** tab and choose **Report a vulnerability**.
+Tell us what an attacker could do, how to reproduce it, and which version or commit you looked at. This project is maintained by volunteers in their free time, so there is no guaranteed response time, but security problems come first.
 
-Please include:
+Fixes go into the newest version only.
 
-- a description of the problem and its impact,
-- steps to reproduce it,
-- affected version or commit, and
-- a suggested fix, if you have one.
+## What matters most
 
-This is a volunteer project. Reports are handled on a best-effort basis, without a guaranteed response time.
-
-## Areas of particular interest
-
-- Unauthorised access to the camera or video stream
-- Weaknesses in pairing or encryption
-- Parsing of network and video data, especially in native C++ code
-- Privilege problems in the installer or virtual camera component
-- Secrets or signing keys committed to the repository
+- Seeing or hearing somebody without their permission, or switching on the camera or the microphone from outside
+- Pairing and encryption
+- Data from the network or from other programs that is read by our code, above all the virtual camera, which runs in a Windows service
+- The installer, which runs with administrator rights

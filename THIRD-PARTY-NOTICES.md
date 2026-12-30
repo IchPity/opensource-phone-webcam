@@ -11,8 +11,16 @@ OpenSource Phone Webcam contains software from other projects. Thank you to ever
 | [AndroidX](https://github.com/androidx/androidx) with Jetpack Compose | Android app | The Android Open Source Project | [Apache 2.0](#apache-license-20) |
 | [Kotlin](https://github.com/JetBrains/kotlin), [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines), [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) | Android app | JetBrains s.r.o. and Kotlin contributors | [Apache 2.0](#apache-license-20) |
 | [ZXing](https://github.com/zxing/zxing) | Android app | ZXing authors | [Apache 2.0](#apache-license-20) |
+| [Material Symbols](https://github.com/google/material-design-icons) | Icons of the Android app | Google LLC | [Apache 2.0](#apache-license-20) |
 
 .NET itself contains further software. Its own list is installed together with the Windows app, in the folder `licenses`.
+
+## Not included
+
+These two are not part of this project and its downloads. The Windows app downloads them from their makers if the user wants that, and the terms of the makers apply:
+
+- **adb** by [Google](https://developer.android.com/studio/releases/platform-tools), for the connection by cable.
+- **VB-CABLE** by [VB-Audio](https://www.vb-cable.com), for the microphone. It is donationware, all participations are welcome. It is free at home, a license is due at work.
 
 ## MIT License
 

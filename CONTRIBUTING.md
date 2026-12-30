@@ -1,41 +1,30 @@
-# Contributing to OpenSource Phone Webcam
+# Contributing
 
-Thank you for your interest. The project is in **Planning / Pre-Development**, so the most useful contributions right now are ideas, research and feedback.
+Thank you for helping. You do not have to be a programmer: a report from a phone that nobody has tried yet is worth a lot.
 
-## Ways to help
+## Reporting a problem
 
-- Review the architecture in the [README](README.md) and point out risks.
-- Share experience with `MFCreateVirtualCamera`, USB transports or low-latency video.
-- Report which cameras, resolutions and frame rates your phone exposes to apps.
+[Open an issue](https://github.com/IchPity/opensource-phone-webcam/issues) and tell us:
 
-## Reporting issues
+- what you did, what you expected and what happened,
+- the model of the phone and its Android version, the version of Windows, and whether you use the cable or Wi-Fi,
+- the log, if the problem is on the PC: **Settings > Open folder with logs**. It contains no names and addresses, but look through it before you send it.
 
-Describe what you expected and what happened. Include phone model, Android version, Windows build and connection type. Remove faces, names and network details from screenshots and logs. For security problems, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
+Please leave out faces, names and addresses in screenshots. Security problems do not belong in an issue: see [SECURITY.md](SECURITY.md).
 
-## Proposing changes
+## Changing the code
 
-1. Open an issue first for anything larger than a small fix.
-2. Fork the repository and create a branch such as `feature/usb-transport` or `fix/readme-typo`.
-3. Keep each pull request focused on one topic.
-4. Describe what changed and how you tested it.
+1. For anything bigger than a small fix, open an issue first, so that nobody works for nothing.
+2. [Build it](docs/building.md) and look at the [architecture](docs/architecture.md).
+3. Make your change in a branch, with a test if it changes what the program does. One pull request, one topic.
+4. Say in the pull request what changed and how you tried it. GitHub then builds and tests everything.
 
-## Code guidelines (once development starts)
+What to look out for:
 
-- Kotlin: official [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html).
-- C#: standard [.NET coding conventions](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions).
-- C++: [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines).
-- Changes to the protocol must update its specification.
-- Code, comments and commit messages are written in English.
-- Never commit signing keys, certificates or captured video.
+- **Between phone and PC, the documents in [`protocol`](protocol) decide.** Change them first, then both sides. The test vectors there keep the two sides equal.
+- **User texts** are in English and German and follow the [words we have agreed on](assets/README.md#words). If you only speak one of the two, say so in the pull request.
+- **Simple code.** Follow the style of the file you are in. Code, comments and commit messages are in English.
+- **New libraries** only if they save real work, are maintained, and are under MIT, Apache 2.0 or BSD. Add them to the [notices](THIRD-PARTY-NOTICES.md).
+- **Never commit** keys, passwords, recordings or personal data.
 
-## Commit messages
-
-Use short, imperative messages, for example `Add protocol version check`.
-
-## Conduct
-
-Be respectful and constructive. Harassment or discrimination is not tolerated.
-
-## License of contributions
-
-By contributing, you agree that your work is licensed under the [MIT License](LICENSE).
+Be kind to each other. By contributing you agree that your work is under the [MIT License](LICENSE).
