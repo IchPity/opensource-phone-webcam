@@ -531,10 +531,10 @@
     <value>Fixed, but the phone lies differently right now. “Automatic” follows it.</value>
   </data>
   <data name="Position_Flat" xml:space="preserve">
-    <value>The phone lies flat, so it cannot feel which way is up. Click the position that fits.</value>
+    <value>Lying flat, the phone cannot feel which way is up. Click the right position.</value>
   </data>
   <data name="Position_NoSensor" xml:space="preserve">
-    <value>This phone cannot feel how it lies. Click the position that fits.</value>
+    <value>This phone cannot feel how it lies. Click the right position.</value>
   </data>
   <data name="Position_Live" xml:space="preserve">
     <value>How the phone lies right now</value>
@@ -894,10 +894,10 @@
     <value>As soon as a paired phone can be reached.</value>
   </data>
   <data name="Settings_OnDemand" xml:space="preserve">
-    <value>Phone camera only when needed</value>
+    <value>Camera and microphone only when needed</value>
   </data>
   <data name="Settings_OnDemand_Hint" xml:space="preserve">
-    <value>It is on while a program uses it or you see the preview. That saves battery.</value>
+    <value>They only run while a program uses them or you see the preview. That saves battery.</value>
   </data>
   <data name="Settings_About" xml:space="preserve">
     <value>About</value>

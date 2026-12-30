@@ -4,7 +4,7 @@
              xmlns:c="clr-namespace:PhoneWebcam.App.Controls"
              xmlns:t="clr-namespace:PhoneWebcam.App.Text">
     <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource OutlineVariant}" BorderThickness="1" CornerRadius="12"
-            Padding="20,16,20,18" Visibility="{Binding Adb.IsNeeded, Converter={c:When}}">
+            Padding="20,16,20,18" Margin="0,0,0,24" Visibility="{Binding Adb.IsNeeded, Converter={c:When}}">
         <StackPanel MaxWidth="620" HorizontalAlignment="Left">
             <TextBlock Text="{Binding Adb.Title}" Style="{StaticResource Heading}" />
             <TextBlock Text="{Binding Adb.Text}" Style="{StaticResource Text}" Margin="0,6,0,12" />

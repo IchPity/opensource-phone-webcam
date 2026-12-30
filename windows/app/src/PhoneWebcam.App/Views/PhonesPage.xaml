@@ -86,9 +86,9 @@
                     </StackPanel>
                 </Button>
 
-                <v:AdbOffer Margin="0,24,0,0" />
+                <v:AdbOffer Margin="0,28,0,0" />
 
-                <TextBlock Text="{t:Text Phones_Address_Title}" Style="{StaticResource Heading}" Margin="0,32,0,4" />
+                <TextBlock Text="{t:Text Phones_Address_Title}" Style="{StaticResource Heading}" Margin="0,8,0,4" />
                 <TextBlock Text="{t:Text Phones_Address_Text}" Style="{StaticResource Text}" Foreground="{DynamicResource OnSurfaceVariant}" />
                 <DockPanel Margin="0,10,0,0" MaxWidth="420" HorizontalAlignment="Left">
                     <Button DockPanel.Dock="Right" Content="{t:Text Connect}" Command="{Binding Phones.ConnectToAddress}" Margin="8,0,0,0" />

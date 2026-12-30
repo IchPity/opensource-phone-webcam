@@ -97,7 +97,7 @@
                 <!-- 3: cable -->
                 <StackPanel Visibility="{Binding IsCable, Converter={c:When}}">
                     <TextBlock Text="{t:Text Guide_Cable_Title}" Style="{StaticResource Heading}" FontSize="20" Margin="0,0,0,20" />
-                    <v:AdbOffer DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0,0,0,24" />
+                    <v:AdbOffer DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                     <ContentControl Style="{StaticResource Step}" Tag="1" Content="{t:Text Guide_Cable_Developer}" v:GuidePage.IsDone="{Binding IsPhoneSeen}" />
                     <ContentControl Style="{StaticResource Step}" Tag="2" Content="{t:Text Guide_Cable_Debugging}" v:GuidePage.IsDone="{Binding IsPhoneSeen}" />
                     <ContentControl Style="{StaticResource Step}" Tag="3" Content="{t:Text Guide_Cable_Plug}" v:GuidePage.IsDone="{Binding IsPhoneAllowed}" />

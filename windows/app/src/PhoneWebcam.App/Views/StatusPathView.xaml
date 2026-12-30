@@ -19,7 +19,7 @@
                                         Background="{DynamicResource SurfaceVariant}" BorderBrush="{DynamicResource ControlBorder}"
                                         BorderThickness="1" TextElement.Foreground="{DynamicResource OnSurfaceVariant}">
                                     <Grid>
-                                        <c:Icon Data="{TemplateBinding Tag}" />
+                                        <c:Icon x:Name="Symbol" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
                                         <Ellipse x:Name="LiveDot" Width="10" Height="10" Fill="{DynamicResource Live}" Visibility="Collapsed"
                                                  HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-3,0"
                                                  Stroke="{DynamicResource Background}" StrokeThickness="1.5" />
@@ -45,7 +45,7 @@
                             <DataTrigger Binding="{Binding State}" Value="Problem">
                                 <Setter TargetName="Badge" Property="Background" Value="{DynamicResource WarningContainer}" />
                                 <Setter TargetName="Badge" Property="TextElement.Foreground" Value="{DynamicResource OnWarningContainer}" />
-                                <Setter Property="Tag" Value="{StaticResource Icon.Warning}" />
+                                <Setter TargetName="Symbol" Property="Data" Value="{StaticResource Icon.Warning}" />
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Body" Property="Background" Value="{DynamicResource SurfaceVariant}" />

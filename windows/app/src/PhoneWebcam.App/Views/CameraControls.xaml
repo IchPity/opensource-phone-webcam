@@ -60,7 +60,16 @@
         <DockPanel>
             <ToggleButton x:Name="QualityButton" DockPanel.Dock="Right" Margin="12,0,0,0"
                           VerticalAlignment="Center" Content="{Binding QualityText}" ToolTip="{t:Text Quality}"
-                          IsEnabled="{Binding CanChangeQuality}" Style="{StaticResource DropDown}">
+                          IsEnabled="{Binding CanChangeQuality}">
+                <ToggleButton.Style>
+                    <Style TargetType="ToggleButton" BasedOn="{StaticResource DropDown}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ToggleButton.Style>
                 <AutomationProperties.Name>
                     <MultiBinding StringFormat="{}{0}: {1}">
                         <Binding Path="[Quality]" Source="{x:Static t:Texts.Current}" />

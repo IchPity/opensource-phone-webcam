@@ -48,9 +48,9 @@ public sealed class Screenshots
             Texts.Current.Choose(scene.Language);
             (window.Width, window.Height) = (scene.Size.Width, scene.Size.Height);
             model.Page = scene.Page;
+            _client.Show(scene.State);
             _client.TurnPhone(90);
             _client.TurnPhone(scene.Angle);
-            _client.Show(scene.State);
             scene.Prepare?.Invoke(window);
             await PictureOf(scene);
             Save(window, Path.Combine(Folder, scene.Name + ".png"));
@@ -63,6 +63,7 @@ public sealed class Screenshots
 
     private static IEnumerable<Scene> Scenes()
     {
+        yield return new Scene("light-de-live", DemoStates.LiveInProgram) { Colors = ColorScheme.Light };
         foreach (var (colors, language) in new[] { (ColorScheme.Dark, "de"), (ColorScheme.Light, "en") })
         {
             var look = $"{colors}-{language}".ToLowerInvariant();

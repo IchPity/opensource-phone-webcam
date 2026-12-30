@@ -48,7 +48,7 @@ public sealed class SliderMarks : FrameworkElement
         foreach (var mark in Marks.Where(mark => mark >= Minimum && mark <= Maximum))
         {
             var center = (mark - Minimum) / (Maximum - Minimum) * ActualWidth;
-            var left = Math.Round((center - width / 2) * pixels) / pixels;
+            var left = Math.Clamp(Math.Round((center - width / 2) * pixels) / pixels, 0, Math.Max(0, ActualWidth - width));
             drawingContext.DrawRectangle(Stroke, null, new Rect(left, 0, width, ActualHeight));
         }
     }

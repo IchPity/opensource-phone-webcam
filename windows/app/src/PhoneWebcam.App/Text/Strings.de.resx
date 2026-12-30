@@ -531,10 +531,10 @@
     <value>Fest eingestellt, aber das Handy liegt gerade anders. „Automatisch“ dreht mit.</value>
   </data>
   <data name="Position_Flat" xml:space="preserve">
-    <value>Das Handy liegt flach und spürt nicht, wo oben ist. Klick die Lage an, die passt.</value>
+    <value>Flach spürt das Handy nicht, wo oben ist. Klick die passende Lage an.</value>
   </data>
   <data name="Position_NoSensor" xml:space="preserve">
-    <value>Dieses Handy spürt nicht, wie es liegt. Klick die Lage an, die passt.</value>
+    <value>Dieses Handy spürt nicht, wie es liegt. Klick die passende Lage an.</value>
   </data>
   <data name="Position_Live" xml:space="preserve">
     <value>So liegt das Handy gerade</value>
@@ -894,10 +894,10 @@
     <value>Sobald ein gekoppeltes Handy erreichbar ist.</value>
   </data>
   <data name="Settings_OnDemand" xml:space="preserve">
-    <value>Handykamera nur bei Bedarf</value>
+    <value>Kamera und Mikrofon nur bei Bedarf</value>
   </data>
   <data name="Settings_OnDemand_Hint" xml:space="preserve">
-    <value>Sie ist an, solange ein Programm sie benutzt oder du die Vorschau siehst. Das spart Akku.</value>
+    <value>Sie laufen nur, solange ein Programm sie benutzt oder du die Vorschau siehst. Das spart Akku.</value>
   </data>
   <data name="Settings_About" xml:space="preserve">
     <value>Info</value>
