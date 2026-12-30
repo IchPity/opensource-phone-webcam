@@ -12,6 +12,7 @@ import io.github.ichpity.phonewebcam.engine.ServerProblem
 import io.github.ichpity.phonewebcam.protocol.MicrophoneState
 import io.github.ichpity.phonewebcam.protocol.Orientation
 import io.github.ichpity.phonewebcam.protocol.Position
+import io.github.ichpity.phonewebcam.protocol.SettingsChange
 import io.github.ichpity.phonewebcam.protocol.StreamProblem
 import io.github.ichpity.phonewebcam.protocol.Thermal
 import io.github.ichpity.phonewebcam.protocol.angle
@@ -55,7 +56,7 @@ fun statusOf(state: EngineState): Status {
     val problem = state.problem
     val pc = state.pc
     return when {
-        problem != null -> statusOf(problem)
+        problem != null -> statusOf(problem, state.lowerQuality != null)
         state.serverProblem == ServerProblem.PORTS_TAKEN -> noServer(R.string.problem_ports_taken)
         state.serverProblem == ServerProblem.FAILED -> noServer(R.string.problem_server_failed)
         state.isLive ->
@@ -76,6 +77,18 @@ fun statusOf(state: EngineState): Status {
         else -> Status(Tone.READY, R.drawable.ic_computer, Words(R.string.ready_title), Words(R.string.ready_text))
     }
 }
+
+/** The best quality of the camera that is clearly less work for the phone, or null if there is none. */
+val EngineState.lowerQuality: SettingsChange?
+    get() {
+        fun work(width: Int, height: Int, fps: Int) = width.toLong() * height * fps
+        val most = work(settings.width, settings.height, settings.fps) * 6 / 10
+        return cameras.find { it.id == settings.camera }?.modes.orEmpty()
+            .flatMap { mode -> mode.fps.map { Triple(mode.width, mode.height, it) } }
+            .filter { (width, height, fps) -> work(width, height, fps) <= most }
+            .maxByOrNull { (width, height, fps) -> work(width, height, fps) }
+            ?.let { (width, height, fps) -> SettingsChange(width = width, height = height, fps = fps) }
+    }
 
 /** A PC gets something from this phone right now, the picture or the sound. */
 val EngineState.isLive: Boolean get() = streaming || microphone == MicrophoneState.ON
@@ -99,7 +112,7 @@ val Link.icon: Int
 private fun noServer(@StringRes text: Int) =
     Status(Tone.ERROR, R.drawable.ic_warning, Words(R.string.problem_server_title), Words(text), Help.RESTART)
 
-private fun statusOf(problem: StreamProblem): Status {
+private fun statusOf(problem: StreamProblem, lessIsPossible: Boolean): Status {
     val noPicture = Words(R.string.problem_title)
     return when (problem) {
         StreamProblem.CAMERA_IN_USE ->
@@ -125,7 +138,7 @@ private fun statusOf(problem: StreamProblem): Status {
             R.drawable.ic_camera_off,
             noPicture,
             Words(R.string.problem_encoder_failed),
-            Help.LOWER_QUALITY,
+            if (lessIsPossible) Help.LOWER_QUALITY else Help.RESTART,
         )
         StreamProblem.TOO_HOT -> Status(
             Tone.WARNING,

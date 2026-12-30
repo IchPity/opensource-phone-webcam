@@ -55,6 +55,28 @@ class StatusTest {
     }
 
     @Test
+    fun theQualityGoesDownStepByStepAsFarAsTheCameraCan() {
+        var state = DemoStates.live.copy(problem = StreamProblem.ENCODER_FAILED)
+        state = state.copy(settings = state.settings.copy(width = 1920, height = 1080, fps = 60))
+        val steps = generateSequence(state) { now ->
+            now.lowerQuality?.let {
+                assertEquals(Help.LOWER_QUALITY, statusOf(now).help)
+                now.copy(settings = now.settings.copy(width = it.width!!, height = it.height!!, fps = it.fps!!))
+            }
+        }.map { it.settings.run { Triple(width, height, fps) } }.toList()
+        assertEquals(listOf(Triple(1920, 1080, 60), Triple(1920, 1080, 30), Triple(1280, 720, 30)), steps)
+    }
+
+    @Test
+    fun aButtonForLessQualityIsOnlyThereIfItDoesSomething() {
+        val lowest = DemoStates.live.run {
+            copy(settings = settings.copy(width = 1280, height = 720, fps = 30), problem = StreamProblem.ENCODER_FAILED)
+        }
+        assertNull(lowest.lowerQuality)
+        assertEquals(Help.RESTART, statusOf(lowest).help)
+    }
+
+    @Test
     fun withoutTheNetworkPermissionTheCableStillWorks() {
         val state = DemoStates.wifi.copy(serverProblem = ServerProblem.NO_LOCAL_NETWORK_PERMISSION)
         assertEquals(Tone.READY, statusOf(state).tone)
