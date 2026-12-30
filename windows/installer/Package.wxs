@@ -74,9 +74,17 @@
     <Launch Condition="Installed OR PROCESSOR &lt;&gt; &quot;ARM64&quot;" Message="!(loc.NotForArm)" />
     <?endif ?>
 
-    <!-- The first installation has nothing to replace, so it does not interrupt other cameras -->
+    <!--
+      The program itself knows what it has stored for a user. It runs as the user who removes the program, and never when an
+      update replaces the old version. This cannot be undone, so it happens as late as possible: just before the program
+      itself is deleted. A failure does not matter.
+    -->
+    <CustomAction Id="RemoveUserData" FileRef="App" ExeCommand="--remove-user-data" Execute="deferred" Impersonate="yes" Return="ignore" />
+
     <InstallExecuteSequence>
+      <!-- The first installation has nothing to replace, so it does not interrupt other cameras -->
       <StopServices Condition="Installed OR WIX_UPGRADE_DETECTED" />
+      <Custom Action="RemoveUserData" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
     </InstallExecuteSequence>
 
     <UIRef Id="InstallerUi" />

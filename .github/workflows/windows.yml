@@ -8,7 +8,7 @@ on:
       - assets/windows/**
       - protocol/test-vectors/**
       - VERSION
-      - .github/scripts/**
+      - .github/scripts/allow-camera.ps1
       - .github/workflows/windows.yml
   pull_request:
     paths: *paths

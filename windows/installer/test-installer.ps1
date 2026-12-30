@@ -113,21 +113,37 @@ function Confirm-CameraWorks {
     Stop-Started
 }
 
-function Start-Everything {
+function Start-App {
     $script:started += Start-Process $app -PassThru
-    Start-Camera
-    Start-Tool 'watch 600' "$Results\$step-watch.txt" | Out-Null
-    Wait-Until { Test-Locked (Get-CameraDll) } 'the camera service uses the DLL'
     Wait-Until { Get-Process PhoneWebcam -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 } 'the program shows its window'
 }
 
+function Start-Everything {
+    Start-App
+    Start-Camera
+    Start-Tool 'watch 600' "$Results\$step-watch.txt" | Out-Null
+    Wait-Until { Test-Locked (Get-CameraDll) } 'the camera service uses the DLL'
+}
+
+# What an update must not touch: the identity by which phones know this PC, the paired phones, files that do not belong
+# to the program, and the start with Windows. Everything else may change, for example the log.
 function Get-UserData {
-    Get-ChildItem $data -Recurse -File | ForEach-Object { "$($_.FullName) $((Get-FileHash $_).Hash)" }
-    (Get-ItemProperty $autostart).OpenSourcePhoneWebcam
+    "Identity: $((Get-FileHash "$data\identity.cer").Hash), key $(Get-ProgramKey)"
+    (Get-Content "$data\settings.json" -Raw | ConvertFrom-Json).phones | ForEach-Object { "Paired phone: $($_.name), $($_.fingerprint)" }
+    "Foreign file: $((Get-FileHash "$data\foreign.txt").Hash)"
+    "Start with Windows: $((Get-ItemProperty $autostart).OpenSourcePhoneWebcam)"
+}
+
+function Get-ProgramKey {
+    certutil -user -csp 'Microsoft Software Key Storage Provider' -key |
+        Select-String 'OpenSourcePhoneWebcam-\w+' | ForEach-Object { $_.Matches.Value }
 }
 
 function Confirm-UserDataKept {
-    Confirm-That ((Get-UserData) -join "`n" -eq $userData) 'the settings of the user are unchanged'
+    $changes = Compare-Object $userData @(Get-UserData)
+    $changes | ForEach-Object { Write-Host "  $($_.SideIndicator -eq '<=' ? 'before' : 'now   ')  $($_.InputObject)" }
+    Confirm-That (-not $changes) 'the identity, the paired phones, foreign files and the start with Windows are unchanged'
+    Confirm-That (-not (Select-String 'Cannot (read|save)' "$data\log.txt")) 'the program can read and save its settings'
 }
 
 Step 'First installation'
@@ -138,11 +154,18 @@ Confirm-Installed 0.0.1
 Confirm-That ((Get-CimInstance Win32_Service -Filter "Name='FrameServer'").ProcessId -eq $service) 'other cameras were not interrupted'
 Confirm-CameraWorks
 
-New-Item $data -ItemType Directory -Force | Out-Null
-Set-Content "$data\test.json" '{ "kept": true }'
+Step 'First start'
+New-Item $data -ItemType Directory | Out-Null
+Set-Content "$data\foreign.txt" 'Not from this program'
+@{ phones = @(@{ fingerprint = '0123456789abcdef' * 4; name = 'Test phone' }) } | ConvertTo-Json -Depth 3 | Set-Content "$data\settings.json"
+Start-App
+Wait-Until { (Test-Path "$data\identity.cer") -and (Get-ProgramKey) } 'the program has created its identity'
+Stop-Started
 if (-not (Test-Path $autostart)) { New-Item $autostart | Out-Null }
 Set-ItemProperty $autostart OpenSourcePhoneWebcam "`"$app`" --background"
-$userData = (Get-UserData) -join "`n"
+$userData = @(Get-UserData)
+$userData | ForEach-Object { Write-Host "  $_" }
+Confirm-That ($userData.Count -eq 4) 'everything to compare is there'
 
 Step 'Failed update'
 $key = "$class\InprocServer32"
@@ -179,11 +202,14 @@ Confirm-CameraWorks
 
 Step 'Removal while everything is in use'
 Start-Everything
+Confirm-UserDataKept # The new version has started by now, so it accepts the identity of the older one
 Invoke-Installer "/x $((Get-Entry).PSChildName)"
 Stop-Started
 Confirm-That (-not (Get-Entry)) 'no version is installed'
 Confirm-That (-not (Test-Path $folder)) 'the folder of the program is gone'
 Confirm-That (-not (Test-Path $class)) 'the camera is no longer registered'
 Confirm-That (-not (Test-Path $shortcut)) 'the start menu entry is gone'
+Confirm-That (-not (Test-Path $data)) 'the settings of the user are gone'
+Confirm-That ('OpenSourcePhoneWebcam' -notin (Get-Item $autostart).Property) 'the program no longer starts with Windows'
 Start-Service FrameServer
 Confirm-That ((Get-Service FrameServer).Status -eq 'Running') 'the camera service still runs'
