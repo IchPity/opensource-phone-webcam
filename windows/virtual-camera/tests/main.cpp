@@ -104,7 +104,12 @@ double Now()
 
 void SleepUntil(double time)
 {
-    std::this_thread::sleep_for(std::chrono::duration<double, std::milli>(time - Now()));
+    // The usual sleep ends up to 16 ms late, which would make two pictures out of 60 per second arrive at once
+    thread_local const wil::unique_handle timer(THROW_LAST_ERROR_IF_NULL(
+        CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS)));
+    const LARGE_INTEGER relativeTime{ .QuadPart = std::min(0LL, static_cast<LONGLONG>((Now() - time) * 10'000)) };
+    THROW_IF_WIN32_BOOL_FALSE(SetWaitableTimer(timer.get(), &relativeTime, 0, nullptr, nullptr, FALSE));
+    WaitForSingleObject(timer.get(), INFINITE);
 }
 
 void WaitFor(const std::function<bool()>& condition, double limit, const char* file, int line)
