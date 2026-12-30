@@ -84,6 +84,20 @@ public sealed class Screenshots
             yield return In("no-sensor", DemoStates.NoOrientationSensor);
             yield return In("simple-camera", DemoStates.SimpleCamera);
 
+            yield return In("microphone-setup", DemoStates.Live);
+            yield return In("microphone-phone-off", DemoStates.With(MicrophoneState.Off));
+            yield return In("microphone-unused", DemoStates.With(MicrophoneState.On));
+            yield return In("microphone-silenced", DemoStates.With(MicrophoneState.Silenced));
+            yield return In("microphone-more", DemoStates.LiveInProgram) with
+            {
+                Prepare = window => More(window).IsChecked = true,
+                CleanUp = window => More(window).IsChecked = false,
+            };
+            yield return In("microphone-page-offer", DemoStates.Live) with { Page = Page.Microphone };
+            yield return In("microphone-page-restart", DemoStates.With(VirtualMicrophoneState.RestartNeeded)) with { Page = Page.Microphone };
+            yield return In("microphone-page-broken", DemoStates.With(VirtualMicrophoneState.Failed)) with { Page = Page.Microphone };
+            yield return In("microphone-page-done", DemoStates.LiveInProgram) with { Page = Page.Microphone };
+
             yield return In("reconnecting", DemoStates.Reconnecting);
             yield return In("camera-in-use", DemoStates.With(StreamProblem.CameraInUse));
             yield return In("not-installed", DemoStates.With(VirtualCameraState.NotInstalled));
@@ -105,6 +119,11 @@ public sealed class Screenshots
             }
         }
     }
+
+    private static ToggleButton More(MainWindow window) => Find<MicrophoneControls>(window).More;
+
+    private static T Find<T>(DependencyObject parent)
+        where T : DependencyObject => Below(parent).OfType<T>().First();
 
     /// <summary>Waits until the preview shows the scene. The first picture may still be from the scene before.</summary>
     private async Task PictureOf(Scene scene)
@@ -152,17 +171,15 @@ public sealed class Screenshots
         return bitmap;
     }
 
-    private static IEnumerable<Popup> OpenPopups(DependencyObject parent)
+    private static IEnumerable<Popup> OpenPopups(DependencyObject parent) => Below(parent).OfType<Popup>().Where(popup => popup.IsOpen);
+
+    private static IEnumerable<DependencyObject> Below(DependencyObject parent)
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {
             var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is Popup { IsOpen: true } popup)
-            {
-                yield return popup;
-            }
-
-            foreach (var other in OpenPopups(child))
+            yield return child;
+            foreach (var other in Below(child))
             {
                 yield return other;
             }
@@ -181,8 +198,8 @@ public sealed class Screenshots
 
         public double? Angle { get; init; } = 90;
 
-        public Action<Window>? Prepare { get; init; }
+        public Action<MainWindow>? Prepare { get; init; }
 
-        public Action<Window>? CleanUp { get; init; }
+        public Action<MainWindow>? CleanUp { get; init; }
     }
 }

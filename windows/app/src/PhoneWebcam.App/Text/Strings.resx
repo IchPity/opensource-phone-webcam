@@ -945,8 +945,168 @@
   <data name="Tray_Exit" xml:space="preserve">
     <value>Quit</value>
   </data>
+  <data name="Tray_Microphone" xml:space="preserve">
+    <value>{0}, microphone on</value>
+  </data>
   <data name="Tray_Tip" xml:space="preserve">
     <value>Phone Webcam: {0}</value>
+  </data>
+
+  <!-- The microphone next to the camera controls -->
+  <data name="Microphone" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="Microphone_Hint" xml:space="preserve">
+    <value>Brings the sound of the phone to this PC</value>
+  </data>
+  <data name="Microphone_More" xml:space="preserve">
+    <value>Microphone settings</value>
+  </data>
+  <data name="Microphone_SetUp" xml:space="preserve">
+    <value>Set up microphone</value>
+  </data>
+  <data name="Microphone_NotInstalled" xml:space="preserve">
+    <value>The phone can be your microphone too.</value>
+  </data>
+  <data name="Microphone_RestartNeeded" xml:space="preserve">
+    <value>Restart Windows once, then it is ready.</value>
+  </data>
+  <data name="Microphone_Failed" xml:space="preserve">
+    <value>The driver for the microphone does not work.</value>
+  </data>
+  <data name="Microphone_Muted" xml:space="preserve">
+    <value>Off. Programs hear nothing from the phone.</value>
+  </data>
+  <data name="Microphone_Waiting" xml:space="preserve">
+    <value>Waiting for the phone</value>
+  </data>
+  <data name="Microphone_PhoneOff" xml:space="preserve">
+    <value>Now switch on the microphone on the phone.</value>
+  </data>
+  <data name="Microphone_Silenced" xml:space="preserve">
+    <value>Silent: the phone needs its microphone itself right now.</value>
+  </data>
+  <data name="Microphone_PhoneFailed" xml:space="preserve">
+    <value>Does not start. Switch it on again on the phone.</value>
+  </data>
+  <data name="Microphone_Unused" xml:space="preserve">
+    <value>Pick “{0}” as the microphone in your program.</value>
+  </data>
+  <data name="Microphone_Listener" xml:space="preserve">
+    <value>A program is listening</value>
+  </data>
+  <data name="Microphone_Listeners" xml:space="preserve">
+    <value>{0} programs are listening</value>
+  </data>
+  <data name="Microphone_Volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Microphone_Volume_Reset" xml:space="preserve">
+    <value>Normal volume</value>
+  </data>
+  <data name="Microphone_InPrograms" xml:space="preserve">
+    <value>In your programs</value>
+  </data>
+  <data name="Microphone_Name" xml:space="preserve">
+    <value>The microphone is called “{0}” there. Pick it once, in Teams for example under Settings, Devices.</value>
+  </data>
+  <data name="Microphone_Help" xml:space="preserve">
+    <value>Help with the microphone</value>
+  </data>
+
+  <!-- Setting up the microphone -->
+  <data name="MicrophoneSetup" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="MicrophoneSetup_Offer_Title" xml:space="preserve">
+    <value>Use the phone as your microphone</value>
+  </data>
+  <data name="MicrophoneSetup_Offer_Text" xml:space="preserve">
+    <value>Programs such as Teams only see microphones that Windows knows, and for that Windows needs a driver signed by Microsoft. Phone Webcam uses VB-CABLE by VB-Audio: a virtual cable that carries the sound of the phone into your programs.</value>
+  </data>
+  <data name="MicrophoneSetup_Steps" xml:space="preserve">
+    <value>This is what happens</value>
+  </data>
+  <data name="MicrophoneSetup_Step1" xml:space="preserve">
+    <value>Phone Webcam downloads the setup from the website of the maker (about 1 MB).</value>
+  </data>
+  <data name="MicrophoneSetup_Step2" xml:space="preserve">
+    <value>Windows asks whether the setup may make changes. Answer “Yes”.</value>
+  </data>
+  <data name="MicrophoneSetup_Step3" xml:space="preserve">
+    <value>The setup of VB-Audio opens, in English. Click “Install Driver” and wait for its message.</value>
+  </data>
+  <data name="MicrophoneSetup_Step4" xml:space="preserve">
+    <value>Maybe the setup asks you to restart Windows afterwards.</value>
+  </data>
+  <data name="MicrophoneSetup_License" xml:space="preserve">
+    <value>VB-CABLE comes from VB-Audio (www.vb-cable.com) and is donationware: all participations are welcome. At home it is free, at work it needs a license.</value>
+  </data>
+  <data name="MicrophoneSetup_Install" xml:space="preserve">
+    <value>Download and start the setup</value>
+  </data>
+  <data name="MicrophoneSetup_Again" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="MicrophoneSetup_Maker" xml:space="preserve">
+    <value>Website of the maker</value>
+  </data>
+  <data name="MicrophoneSetup_Downloading_Title" xml:space="preserve">
+    <value>Downloading VB-CABLE</value>
+  </data>
+  <data name="MicrophoneSetup_Downloading_Text" xml:space="preserve">
+    <value>It comes straight from VB-Audio. Before it starts, Phone Webcam checks that it really is their setup.</value>
+  </data>
+  <data name="MicrophoneSetup_Running_Title" xml:space="preserve">
+    <value>The setup of VB-Audio is open</value>
+  </data>
+  <data name="MicrophoneSetup_Running_Text" xml:space="preserve">
+    <value>Click “Install Driver” there and wait for its message. When you have closed the setup, it goes on here.</value>
+  </data>
+  <data name="MicrophoneSetup_Cancelled_Title" xml:space="preserve">
+    <value>Nothing was installed</value>
+  </data>
+  <data name="MicrophoneSetup_Cancelled_Text" xml:space="preserve">
+    <value>The setup has ended without installing the driver. That is fine: the camera works without it, and you can start the setup again at any time.</value>
+  </data>
+  <data name="MicrophoneSetup_Failed_Title" xml:space="preserve">
+    <value>The setup did not start</value>
+  </data>
+  <data name="MicrophoneSetup_Failed_Text" xml:space="preserve">
+    <value>It could not be downloaded or checked. Is this PC online? If it keeps failing, get VB-CABLE from the website of the maker. Phone Webcam finds it by itself.</value>
+  </data>
+  <data name="MicrophoneSetup_RestartNeeded_Title" xml:space="preserve">
+    <value>Restart Windows once</value>
+  </data>
+  <data name="MicrophoneSetup_RestartNeeded_Text" xml:space="preserve">
+    <value>The driver is installed, but it only works after a restart. Save your work and restart when it suits you. After that, the microphone is ready.</value>
+  </data>
+  <data name="MicrophoneSetup_Broken_Title" xml:space="preserve">
+    <value>The microphone does not work</value>
+  </data>
+  <data name="MicrophoneSetup_Broken_Text" xml:space="preserve">
+    <value>The driver is installed, but Windows cannot use it right now. Restart Windows. If that does not help, run the setup once more.</value>
+  </data>
+  <data name="MicrophoneSetup_Done_Title" xml:space="preserve">
+    <value>This PC is ready for the microphone</value>
+  </data>
+  <data name="MicrophoneSetup_Done_Text" xml:space="preserve">
+    <value>Two things are left, and you only do them once:</value>
+  </data>
+  <data name="MicrophoneSetup_Done_Phone" xml:space="preserve">
+    <value>Switch on the microphone in the app on the phone. Only you can do that there: this PC cannot switch it on.</value>
+  </data>
+  <data name="MicrophoneSetup_Done_Pick" xml:space="preserve">
+    <value>Pick “{0}” as the microphone in your program, in Teams for example under Settings, Devices.</value>
+  </data>
+  <data name="MicrophoneSetup_Sound_Title" xml:space="preserve">
+    <value>Do you hear nothing from the PC any more?</value>
+  </data>
+  <data name="MicrophoneSetup_Sound_Text" xml:space="preserve">
+    <value>Setting up the driver may have changed the speakers of Windows. Pick your speakers again in the sound settings.</value>
+  </data>
+  <data name="MicrophoneSetup_Sound_Open" xml:space="preserve">
+    <value>Open the sound settings</value>
   </data>
 
   <!-- After a crash -->

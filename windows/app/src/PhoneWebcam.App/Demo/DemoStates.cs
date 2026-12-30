@@ -11,6 +11,8 @@ public static class DemoStates
     public const string PhoneId = "a1b2c3d4e5f60718";
     public const string PhoneName = "Pixel 8";
 
+    public static VirtualMicrophoneStatus VirtualMicrophone { get; } = new(VirtualMicrophoneState.Ready, "CABLE Output (VB-Audio Virtual Cable)");
+
     public static IReadOnlyList<CameraInfo> Cameras { get; } =
     [
         Camera("0", Facing.Back, CameraKind.Main, 26, new(0.6, 8), torch: true, fullHdFps: [24, 30, 60]),
@@ -30,6 +32,7 @@ public static class DemoStates
     {
         Adb = AdbState.Ready,
         VirtualCamera = new(VirtualCameraState.Running),
+        VirtualMicrophone = new(VirtualMicrophoneState.NotInstalled),
     };
 
     public static ClientState Waiting { get; } = FirstStart with { Phones = [Phone()] };
@@ -45,7 +48,13 @@ public static class DemoStates
         Statistics = new(1280, 720, 29.9, 6040, 74, 3, 2),
     };
 
-    public static ClientState LiveInProgram { get; } = Live with { VirtualCamera = new(VirtualCameraState.Running, 1) };
+    /// <summary>In a call: a program shows the picture and listens.</summary>
+    public static ClientState LiveInProgram { get; } = Live with
+    {
+        VirtualCamera = new(VirtualCameraState.Running, 1),
+        VirtualMicrophone = VirtualMicrophone with { Listeners = 1 },
+        PhoneStatus = Status with { Microphone = MicrophoneState.On },
+    };
 
     public static ClientState LiveOverWiFi { get; } = LiveInProgram with
     {
@@ -99,6 +108,15 @@ public static class DemoStates
 
     public static ClientState With(VirtualCameraState camera) => Live with { VirtualCamera = new(camera) };
 
+    public static ClientState With(VirtualMicrophoneState microphone) => Live with { VirtualMicrophone = new(microphone) };
+
+    /// <summary>The microphone of the phone, while no program listens yet.</summary>
+    public static ClientState With(MicrophoneState microphone) => Live with
+    {
+        VirtualMicrophone = VirtualMicrophone,
+        PhoneStatus = Status with { Microphone = microphone },
+    };
+
     /// <summary>All states under the names that the user interface gives them.</summary>
     public static IEnumerable<DemoState> All(Texts texts)
     {
@@ -137,6 +155,17 @@ public static class DemoStates
         {
             yield return new(texts[$"Camera_{camera}_Title"], With(camera));
         }
+
+        yield return Sound("Microphone_SetUp", With(VirtualMicrophoneState.NotInstalled));
+        yield return Sound("MicrophoneSetup_RestartNeeded_Title", With(VirtualMicrophoneState.RestartNeeded));
+        yield return Sound("MicrophoneSetup_Broken_Title", With(VirtualMicrophoneState.Failed));
+        yield return Sound("Microphone_PhoneOff", With(MicrophoneState.Off));
+        yield return Sound("Microphone_Unused", With(MicrophoneState.On));
+        yield return Sound("Microphone_Listener", LiveInProgram);
+        yield return Sound("Microphone_Silenced", With(MicrophoneState.Silenced));
+        yield return Sound("Microphone_PhoneFailed", With(MicrophoneState.Failed));
+
+        DemoState Sound(string text, ClientState state) => new($"{texts["Microphone"]}: {texts.Format(text, "CABLE Output")}", state);
     }
 
     public static Phone Phone(params Route[] routes) => new(PhoneId, PhoneName, "Google Pixel 8", true, routes);

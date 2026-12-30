@@ -3,7 +3,7 @@ using System.Windows.Controls;
 
 namespace PhoneWebcam.App.Controls;
 
-/// <summary>Puts its children side by side in equal columns, or below each other if they would become too narrow.</summary>
+/// <summary>Puts its children into two equal columns, or below each other if the columns would become too narrow.</summary>
 public sealed class ColumnsPanel : Panel
 {
     public static readonly DependencyProperty MinColumnWidthProperty = DependencyProperty.Register(
@@ -14,7 +14,7 @@ public sealed class ColumnsPanel : Panel
         nameof(Gap), typeof(double), typeof(ColumnsPanel),
         new FrameworkPropertyMetadata(24.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
-    private int _columns = 1;
+    private double[] _rows = [];
 
     public double MinColumnWidth
     {
@@ -35,42 +35,38 @@ public sealed class ColumnsPanel : Panel
         var children = VisibleChildren;
         if (children.Length == 0)
         {
+            _rows = [];
             return default;
         }
 
-        var allInOneRow = children.Length * MinColumnWidth + (children.Length - 1) * Gap <= availableSize.Width;
-        _columns = allInOneRow ? children.Length : 1;
-        var column = new Size(ColumnWidth(availableSize.Width), double.PositiveInfinity);
+        var (columns, width) = Divide(availableSize.Width, children.Length);
         foreach (var child in children)
         {
-            child.Measure(column);
+            child.Measure(new Size(width, double.PositiveInfinity));
         }
 
-        var height = _columns > 1
-            ? children.Max(child => child.DesiredSize.Height)
-            : children.Sum(child => child.DesiredSize.Height);
-        return new Size(double.IsInfinity(availableSize.Width) ? children.Sum(child => child.DesiredSize.Width) : availableSize.Width, height);
+        _rows = [.. children.Chunk(columns).Select(row => row.Max(child => child.DesiredSize.Height))];
+        return new Size(columns * width + (columns - 1) * Gap, _rows.Sum());
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var width = ColumnWidth(finalSize.Width);
-        double x = 0, y = 0;
-        foreach (var child in VisibleChildren)
+        var children = VisibleChildren;
+        var (columns, width) = Divide(finalSize.Width, children.Length);
+        var y = 0.0;
+        for (var i = 0; i < children.Length; i++)
         {
-            child.Arrange(new Rect(x, y, width, _columns > 1 ? finalSize.Height : child.DesiredSize.Height));
-            if (_columns > 1)
+            var (row, column) = Math.DivRem(i, columns);
+            children[i].Arrange(new Rect(column * (width + Gap), y, width, _rows[row]));
+            if (column == columns - 1)
             {
-                x += width + Gap;
-            }
-            else
-            {
-                y += child.DesiredSize.Height;
+                y += _rows[row];
             }
         }
 
         return finalSize;
     }
 
-    private double ColumnWidth(double width) => Math.Max(0, (width - (_columns - 1) * Gap) / _columns);
+    private (int Columns, double Width) Divide(double width, int children) =>
+        children > 1 && width >= 2 * MinColumnWidth + Gap ? (2, (width - Gap) / 2) : (1, width);
 }

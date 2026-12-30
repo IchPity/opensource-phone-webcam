@@ -12,7 +12,7 @@ public enum TrayState
     /// <summary>A phone is connected, but its camera is off.</summary>
     Ready,
 
-    /// <summary>The camera of the phone is on.</summary>
+    /// <summary>The camera or the microphone of the phone is on.</summary>
     Live,
 }
 
@@ -21,6 +21,7 @@ public sealed class TrayViewModel : Observable
 {
     private readonly Texts _texts;
     private ClientState _client = new();
+    private bool _hasSound;
 
     public TrayViewModel(MainViewModel main, IDesktop desktop, Texts texts)
     {
@@ -33,6 +34,7 @@ public sealed class TrayViewModel : Observable
     public TrayState State => _client.Connection.Phase switch
     {
         ConnectionPhase.Streaming => TrayState.Live,
+        ConnectionPhase.Connected when _hasSound => TrayState.Live,
         ConnectionPhase.Connected => TrayState.Ready,
         _ => TrayState.Off,
     };
@@ -52,11 +54,12 @@ public sealed class TrayViewModel : Observable
 
     private bool IsConnected => _client.Connection.Phase != ConnectionPhase.Disconnected;
 
-    public void Update(ClientState client, StatusPath path)
+    public void Update(ClientState client, StatusPath path, bool hasSound)
     {
-        _client = client;
+        (_client, _hasSound) = (client, hasSound);
         var detail = State == TrayState.Off ? path.Phone.Detail : path.Picture.Title;
-        Tip = _texts.Format("Tray_Tip", $"{path.Phone.Title}, {detail}");
+        var picture = $"{path.Phone.Title}, {detail}";
+        Tip = _texts.Format("Tray_Tip", hasSound ? _texts.Format("Tray_Microphone", picture) : picture);
         NotifyAll();
     }
 }

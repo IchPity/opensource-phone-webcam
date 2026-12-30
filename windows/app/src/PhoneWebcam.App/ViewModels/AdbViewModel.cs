@@ -9,16 +9,16 @@ namespace PhoneWebcam.App.ViewModels;
 public sealed class AdbViewModel : Observable
 {
     private readonly IWebcamClient _client;
+    private readonly UiThread _ui;
     private readonly Texts _texts;
     private CancellationTokenSource? _download;
     private AdbState _state;
     private double _progress;
     private bool _hasFailed;
 
-    public AdbViewModel(IWebcamClient client, Texts texts)
+    public AdbViewModel(IWebcamClient client, UiThread ui, Texts texts)
     {
-        _client = client;
-        _texts = texts;
+        (_client, _ui, _texts) = (client, ui, texts);
         Install = new Command(() => _ = InstallAsync());
         Cancel = new Command(() => _download?.Cancel());
     }
@@ -68,7 +68,7 @@ public sealed class AdbViewModel : Observable
         NotifyAll();
         try
         {
-            await _client.InstallAdbAsync(new Progress<double>(value => Progress = value), download.Token);
+            await _client.InstallAdbAsync(new ProgressOn(_ui, value => Progress = value), download.Token);
         }
         catch (OperationCanceledException) when (download.IsCancellationRequested)
         {

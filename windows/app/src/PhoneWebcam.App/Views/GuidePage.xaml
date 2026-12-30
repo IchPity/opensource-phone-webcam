@@ -6,37 +6,6 @@
              xmlns:v="clr-namespace:PhoneWebcam.App.Views"
              xmlns:vm="clr-namespace:PhoneWebcam.App.ViewModels">
     <UserControl.Resources>
-        <!-- A numbered step. Tag is its number. -->
-        <Style x:Key="Step" TargetType="ContentControl">
-            <Setter Property="Focusable" Value="False" />
-            <Setter Property="Margin" Value="0,0,0,16" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ContentControl">
-                        <DockPanel>
-                            <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="14" VerticalAlignment="Top" Margin="0,-4,14,0"
-                                    Background="{DynamicResource PrimaryContainer}" BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1"
-                                    TextElement.Foreground="{DynamicResource OnPrimaryContainer}">
-                                <Grid>
-                                    <TextBlock x:Name="Number" Text="{TemplateBinding Tag}" FontFamily="{StaticResource HeadingFont}"
-                                               FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    <c:Icon x:Name="Check" Data="{StaticResource Icon.Check}" Width="16" Height="16" Visibility="Collapsed" />
-                                </Grid>
-                            </Border>
-                            <TextBlock Text="{TemplateBinding Content}" Style="{StaticResource Text}" />
-                        </DockPanel>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="v:GuidePage.IsDone" Value="True">
-                                <Setter TargetName="Number" Property="Visibility" Value="Collapsed" />
-                                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
-                                <Setter Property="AutomationProperties.ItemStatus" Value="{t:Text Done}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- A large button for cable or Wi-Fi. Tag is the icon, ToolTip is not used. -->
         <Style x:Key="Way" TargetType="Button" BasedOn="{StaticResource BaseButton}">
             <Setter Property="Background" Value="{DynamicResource Surface}" />
@@ -61,9 +30,9 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="{t:Text Guide_App_Title}" Style="{StaticResource Heading}" FontSize="20" Margin="0,0,0,20" />
-                        <ContentControl Style="{StaticResource Step}" Tag="1" Content="{t:Text Guide_App_1}" />
-                        <ContentControl Style="{StaticResource Step}" Tag="2" Content="{t:Text Guide_App_2}" />
-                        <ContentControl Style="{StaticResource Step}" Tag="3" Content="{t:Text Guide_App_3}" />
+                        <c:Step Number="1" Content="{t:Text Guide_App_1}" />
+                        <c:Step Number="2" Content="{t:Text Guide_App_2}" />
+                        <c:Step Number="3" Content="{t:Text Guide_App_3}" />
                         <Button Style="{StaticResource PrimaryButton}" Command="{Binding Next}" Content="{t:Text Guide_App_Done}"
                                 HorizontalAlignment="Left" Margin="42,8,0,0" />
                     </StackPanel>
@@ -98,10 +67,10 @@
                 <StackPanel Visibility="{Binding IsCable, Converter={c:When}}">
                     <TextBlock Text="{t:Text Guide_Cable_Title}" Style="{StaticResource Heading}" FontSize="20" Margin="0,0,0,20" />
                     <v:AdbOffer DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                    <ContentControl Style="{StaticResource Step}" Tag="1" Content="{t:Text Guide_Cable_Developer}" v:GuidePage.IsDone="{Binding IsPhoneSeen}" />
-                    <ContentControl Style="{StaticResource Step}" Tag="2" Content="{t:Text Guide_Cable_Debugging}" v:GuidePage.IsDone="{Binding IsPhoneSeen}" />
-                    <ContentControl Style="{StaticResource Step}" Tag="3" Content="{t:Text Guide_Cable_Plug}" v:GuidePage.IsDone="{Binding IsPhoneAllowed}" />
-                    <ContentControl Style="{StaticResource Step}" Tag="4" Content="{t:Text Guide_Cable_SwitchOn}" v:GuidePage.IsDone="{Binding IsPhoneReady}" />
+                    <c:Step Number="1" Content="{t:Text Guide_Cable_Developer}" IsDone="{Binding IsPhoneSeen}" />
+                    <c:Step Number="2" Content="{t:Text Guide_Cable_Debugging}" IsDone="{Binding IsPhoneSeen}" />
+                    <c:Step Number="3" Content="{t:Text Guide_Cable_Plug}" IsDone="{Binding IsPhoneAllowed}" />
+                    <c:Step Number="4" Content="{t:Text Guide_Cable_SwitchOn}" IsDone="{Binding IsPhoneReady}" />
                     <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1" CornerRadius="12"
                             Padding="18,12" Margin="0,4,0,12" MinHeight="60">
                         <DockPanel>
@@ -124,9 +93,9 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="{t:Text Guide_WiFi_Title}" Style="{StaticResource Heading}" FontSize="20" Margin="0,0,0,20" />
-                        <ContentControl Style="{StaticResource Step}" Tag="1" Content="{t:Text Guide_WiFi_1}" />
-                        <ContentControl Style="{StaticResource Step}" Tag="2" Content="{t:Text Guide_WiFi_2}" />
-                        <ContentControl Style="{StaticResource Step}" Tag="3" Content="{t:Text Guide_WiFi_3}" />
+                        <c:Step Number="1" Content="{t:Text Guide_WiFi_1}" />
+                        <c:Step Number="2" Content="{t:Text Guide_WiFi_2}" />
+                        <c:Step Number="3" Content="{t:Text Guide_WiFi_3}" />
                         <TextBlock Text="{t:Text Guide_WiFi_Note}" Style="{StaticResource SmallText}" Margin="42,4,0,8" />
                         <Button Style="{StaticResource QuietButton}" Content="{t:Text Guide_WiFi_Address}" HorizontalAlignment="Left" Margin="31,0,0,0"
                                 Command="{Binding DataContext.ShowPhones, RelativeSource={RelativeSource AncestorType=UserControl}}" />

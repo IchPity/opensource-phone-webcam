@@ -25,6 +25,7 @@
             <v:CameraPage x:Name="CameraPage" Visibility="{Binding Page, Converter={c:When Camera}}" />
             <v:PhonesPage Visibility="{Binding Page, Converter={c:When Phones}}" />
             <v:GuidePage Visibility="{Binding Page, Converter={c:When Guide}}" />
+            <v:MicrophonePage Visibility="{Binding Page, Converter={c:When Microphone}}" />
             <v:SettingsPage Visibility="{Binding Page, Converter={c:When Settings}}" />
         </Grid>
         <v:PairingQuestion DataContext="{Binding Pairing}" Visibility="{Binding IsOpen, Converter={c:When}}" />

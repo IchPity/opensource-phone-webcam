@@ -9,6 +9,7 @@ public enum Page
     Camera,
     Phones,
     Guide,
+    Microphone,
     Settings,
 }
 
@@ -44,7 +45,9 @@ public sealed class MainViewModel : Observable
         Phones = new(this, client, texts);
         Guide = new(this, client, ui, texts);
         Settings = new(client, store, desktop, texts);
-        Adb = new(client, texts);
+        Adb = new(client, ui, texts);
+        Microphone = new(client, ui, texts);
+        MicrophoneSetup = new(client, desktop, ui, texts);
         Pairing = new(client, ui, texts);
         Tray = new(this, desktop, texts);
         Closing = new(store, desktop);
@@ -54,6 +57,11 @@ public sealed class MainViewModel : Observable
         ShowPhones = new Command(() => Page = Page.Phones);
         ShowSettings = new Command(() => Page = Page.Settings);
         AddPhone = new Command(() => OpenGuide(GuideStep.App));
+        ShowMicrophone = new Command(() =>
+        {
+            MicrophoneSetup.Open();
+            Page = Page.Microphone;
+        });
         Back = new Command(GoBack);
         TryCamera = new Command(() => desktop.Open("microsoft.windows.camera:"));
         ReadAdbTerms = new Command(() => desktop.Open("https://developer.android.com/studio/releases/platform-tools"));
@@ -74,6 +82,10 @@ public sealed class MainViewModel : Observable
     public SettingsViewModel Settings { get; }
 
     public AdbViewModel Adb { get; }
+
+    public MicrophoneViewModel Microphone { get; }
+
+    public MicrophoneSetupViewModel MicrophoneSetup { get; }
 
     public PairingViewModel Pairing { get; }
 
@@ -128,6 +140,8 @@ public sealed class MainViewModel : Observable
     public Command ShowSettings { get; }
 
     public Command AddPhone { get; }
+
+    public Command ShowMicrophone { get; }
 
     public Command Back { get; }
 
@@ -266,10 +280,12 @@ public sealed class MainViewModel : Observable
         Guide.Update(state);
         Settings.Refresh();
         Adb.Update(state);
+        Microphone.Update(state);
+        MicrophoneSetup.Update(state);
         Path = StatusPath.For(state, HasPicture, _isPreviewVisible, _texts);
         Stage = Notice.ForStage(state, HasPicture, _texts);
         Bar = Notice.ForBar(state, _texts);
-        Tray.Update(state, Path);
+        Tray.Update(state, Path, Microphone.IsLive);
 
         var wasAsking = Pairing.IsOpen;
         Pairing.Update(state);

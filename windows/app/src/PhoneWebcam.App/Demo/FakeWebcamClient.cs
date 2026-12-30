@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net.Http;
 using System.Windows.Threading;
 using PhoneWebcam.Core;
 
@@ -14,6 +15,11 @@ public sealed class FakeWebcamClient : IWebcamClient
     public static readonly TimeSpan AnswerTime = TimeSpan.FromMilliseconds(80);
 
     public static readonly TimeSpan ConnectTime = TimeSpan.FromMilliseconds(700);
+
+    /// <summary>How long the simulated user is busy with the setup of the audio driver.</summary>
+    public static readonly TimeSpan SetupTime = TimeSpan.FromSeconds(3);
+
+    private static readonly TimeSpan DownloadStep = TimeSpan.FromMilliseconds(100);
 
     private readonly Lock _lock = new();
     private readonly TimeProvider _time;
@@ -40,7 +46,20 @@ public sealed class FakeWebcamClient : IWebcamClient
 
     public event PictureHandler? PictureReady;
 
-    public double MicrophoneLevel => 0;
+    /// <summary>Rises and falls as if somebody was talking.</summary>
+    public double MicrophoneLevel
+    {
+        get
+        {
+            if (State is not { Options.Microphone: true, PhoneStatus.Microphone: MicrophoneState.On })
+            {
+                return 0;
+            }
+
+            var seconds = _time.GetTimestamp() / (double)_time.TimestampFrequency;
+            return 0.05 + 0.75 * Math.Max(0, Math.Sin(seconds * 1.3)) * Math.Abs(Math.Sin(seconds * 9));
+        }
+    }
 
     public ClientState State
     {
@@ -55,6 +74,9 @@ public sealed class FakeWebcamClient : IWebcamClient
 
     /// <summary>What the user interface asked for, newest last.</summary>
     public List<SettingsChange> Changes { get; } = [];
+
+    /// <summary>What comes of the next setup of the microphone. Null if it cannot be downloaded.</summary>
+    public VirtualMicrophoneStatus? MicrophoneSetupResult { get; set; } = DemoStates.VirtualMicrophone;
 
     public bool IsPreviewVisible
     {
@@ -154,7 +176,15 @@ public sealed class FakeWebcamClient : IWebcamClient
             : state));
     }
 
-    public void ChangeOptions(ClientOptions options) => Change(state => state with { Options = options });
+    public void ChangeOptions(ClientOptions options) => Change(state => state with
+    {
+        Options = options,
+
+        // Without anybody who wants the sound, the microphone of the phone stops, but stays switched on.
+        PhoneStatus = state.PhoneStatus is { Microphone: MicrophoneState.On or MicrophoneState.Ready } status
+            ? status with { Microphone = options.Microphone ? MicrophoneState.On : MicrophoneState.Ready }
+            : state.PhoneStatus,
+    });
 
     public void SetPreviewVisible(bool visible)
     {
@@ -175,7 +205,9 @@ public sealed class FakeWebcamClient : IWebcamClient
     public async Task InstallVirtualMicrophoneAsync(IProgress<double>? progress, CancellationToken cancellationToken)
     {
         await PretendToDownloadAsync(progress, cancellationToken);
-        Change(state => state with { VirtualMicrophone = new(VirtualMicrophoneState.Ready, "CABLE Output (VB-Audio Virtual Cable)") });
+        var result = MicrophoneSetupResult ?? throw new HttpRequestException("The simulated maker cannot be reached");
+        await Task.Delay(SetupTime, _time, CancellationToken.None);
+        Change(state => state with { VirtualMicrophone = result });
     }
 
     public ValueTask DisposeAsync()
@@ -261,7 +293,7 @@ public sealed class FakeWebcamClient : IWebcamClient
         for (var step = 0; step <= 20; step++)
         {
             progress?.Report(step / 20.0);
-            await Task.Delay(TimeSpan.FromMilliseconds(100), _time, cancellationToken);
+            await Task.Delay(DownloadStep, _time, cancellationToken);
         }
     }
 

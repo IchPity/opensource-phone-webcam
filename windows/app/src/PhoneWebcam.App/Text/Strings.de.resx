@@ -945,8 +945,168 @@
   <data name="Tray_Exit" xml:space="preserve">
     <value>Beenden</value>
   </data>
+  <data name="Tray_Microphone" xml:space="preserve">
+    <value>{0}, Mikrofon an</value>
+  </data>
   <data name="Tray_Tip" xml:space="preserve">
     <value>Phone Webcam: {0}</value>
+  </data>
+
+  <!-- The microphone next to the camera controls -->
+  <data name="Microphone" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="Microphone_Hint" xml:space="preserve">
+    <value>Bringt den Ton vom Handy auf diesen PC</value>
+  </data>
+  <data name="Microphone_More" xml:space="preserve">
+    <value>Mikrofon-Einstellungen</value>
+  </data>
+  <data name="Microphone_SetUp" xml:space="preserve">
+    <value>Mikrofon einrichten</value>
+  </data>
+  <data name="Microphone_NotInstalled" xml:space="preserve">
+    <value>Das Handy kann auch dein Mikrofon sein.</value>
+  </data>
+  <data name="Microphone_RestartNeeded" xml:space="preserve">
+    <value>Starte Windows einmal neu, dann ist es bereit.</value>
+  </data>
+  <data name="Microphone_Failed" xml:space="preserve">
+    <value>Der Treiber für das Mikrofon funktioniert nicht.</value>
+  </data>
+  <data name="Microphone_Muted" xml:space="preserve">
+    <value>Aus. Programme hören nichts vom Handy.</value>
+  </data>
+  <data name="Microphone_Waiting" xml:space="preserve">
+    <value>Wartet auf das Handy</value>
+  </data>
+  <data name="Microphone_PhoneOff" xml:space="preserve">
+    <value>Schalte jetzt am Handy das Mikrofon ein.</value>
+  </data>
+  <data name="Microphone_Silenced" xml:space="preserve">
+    <value>Stumm: Das Handy braucht sein Mikrofon gerade selbst.</value>
+  </data>
+  <data name="Microphone_PhoneFailed" xml:space="preserve">
+    <value>Startet nicht. Schalte es am Handy neu ein.</value>
+  </data>
+  <data name="Microphone_Unused" xml:space="preserve">
+    <value>Wähle in deinem Programm „{0}“ als Mikrofon.</value>
+  </data>
+  <data name="Microphone_Listener" xml:space="preserve">
+    <value>Ein Programm hört zu</value>
+  </data>
+  <data name="Microphone_Listeners" xml:space="preserve">
+    <value>{0} Programme hören zu</value>
+  </data>
+  <data name="Microphone_Volume" xml:space="preserve">
+    <value>Lautstärke</value>
+  </data>
+  <data name="Microphone_Volume_Reset" xml:space="preserve">
+    <value>Normale Lautstärke</value>
+  </data>
+  <data name="Microphone_InPrograms" xml:space="preserve">
+    <value>In deinen Programmen</value>
+  </data>
+  <data name="Microphone_Name" xml:space="preserve">
+    <value>Dort heißt das Mikrofon „{0}“. Wähle es einmal aus, in Teams zum Beispiel unter Einstellungen, Geräte.</value>
+  </data>
+  <data name="Microphone_Help" xml:space="preserve">
+    <value>Hilfe zum Mikrofon</value>
+  </data>
+
+  <!-- Setting up the microphone -->
+  <data name="MicrophoneSetup" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="MicrophoneSetup_Offer_Title" xml:space="preserve">
+    <value>Das Handy als Mikrofon benutzen</value>
+  </data>
+  <data name="MicrophoneSetup_Offer_Text" xml:space="preserve">
+    <value>Programme wie Teams sehen nur Mikrofone, die Windows kennt, und dafür braucht Windows einen von Microsoft signierten Treiber. Phone Webcam benutzt VB-CABLE von VB-Audio: ein virtuelles Kabel, das den Ton vom Handy in deine Programme bringt.</value>
+  </data>
+  <data name="MicrophoneSetup_Steps" xml:space="preserve">
+    <value>Das passiert dabei</value>
+  </data>
+  <data name="MicrophoneSetup_Step1" xml:space="preserve">
+    <value>Phone Webcam lädt das Setup von der Website des Herstellers (etwa 1 MB).</value>
+  </data>
+  <data name="MicrophoneSetup_Step2" xml:space="preserve">
+    <value>Windows fragt, ob das Setup Änderungen vornehmen darf. Antworte mit „Ja“.</value>
+  </data>
+  <data name="MicrophoneSetup_Step3" xml:space="preserve">
+    <value>Das Setup von VB-Audio öffnet sich, auf Englisch. Klicke auf „Install Driver“ und warte auf seine Meldung.</value>
+  </data>
+  <data name="MicrophoneSetup_Step4" xml:space="preserve">
+    <value>Vielleicht bittet das Setup dich danach, Windows neu zu starten.</value>
+  </data>
+  <data name="MicrophoneSetup_License" xml:space="preserve">
+    <value>VB-CABLE kommt von VB-Audio (www.vb-cable.com) und ist Donationware: Jeder Beitrag ist willkommen. Zu Hause ist es gratis, bei der Arbeit braucht es eine Lizenz.</value>
+  </data>
+  <data name="MicrophoneSetup_Install" xml:space="preserve">
+    <value>Herunterladen und Setup starten</value>
+  </data>
+  <data name="MicrophoneSetup_Again" xml:space="preserve">
+    <value>Noch einmal versuchen</value>
+  </data>
+  <data name="MicrophoneSetup_Maker" xml:space="preserve">
+    <value>Website des Herstellers</value>
+  </data>
+  <data name="MicrophoneSetup_Downloading_Title" xml:space="preserve">
+    <value>VB-CABLE wird heruntergeladen</value>
+  </data>
+  <data name="MicrophoneSetup_Downloading_Text" xml:space="preserve">
+    <value>Es kommt direkt von VB-Audio. Bevor es startet, prüft Phone Webcam, ob es wirklich deren Setup ist.</value>
+  </data>
+  <data name="MicrophoneSetup_Running_Title" xml:space="preserve">
+    <value>Das Setup von VB-Audio ist offen</value>
+  </data>
+  <data name="MicrophoneSetup_Running_Text" xml:space="preserve">
+    <value>Klicke dort auf „Install Driver“ und warte auf seine Meldung. Wenn du das Setup geschlossen hast, geht es hier weiter.</value>
+  </data>
+  <data name="MicrophoneSetup_Cancelled_Title" xml:space="preserve">
+    <value>Es wurde nichts installiert</value>
+  </data>
+  <data name="MicrophoneSetup_Cancelled_Text" xml:space="preserve">
+    <value>Das Setup ist zu Ende, ohne den Treiber zu installieren. Das macht nichts: Die Kamera geht auch ohne, und du kannst das Setup jederzeit wieder starten.</value>
+  </data>
+  <data name="MicrophoneSetup_Failed_Title" xml:space="preserve">
+    <value>Das Setup ist nicht gestartet</value>
+  </data>
+  <data name="MicrophoneSetup_Failed_Text" xml:space="preserve">
+    <value>Es konnte nicht geladen oder geprüft werden. Ist dieser PC online? Wenn es weiter nicht klappt, hol dir VB-CABLE von der Website des Herstellers. Phone Webcam findet es von selbst.</value>
+  </data>
+  <data name="MicrophoneSetup_RestartNeeded_Title" xml:space="preserve">
+    <value>Starte Windows einmal neu</value>
+  </data>
+  <data name="MicrophoneSetup_RestartNeeded_Text" xml:space="preserve">
+    <value>Der Treiber ist installiert, funktioniert aber erst nach einem Neustart. Speichere deine Arbeit und starte neu, wann es dir passt. Danach ist das Mikrofon bereit.</value>
+  </data>
+  <data name="MicrophoneSetup_Broken_Title" xml:space="preserve">
+    <value>Das Mikrofon funktioniert nicht</value>
+  </data>
+  <data name="MicrophoneSetup_Broken_Text" xml:space="preserve">
+    <value>Der Treiber ist installiert, aber Windows kann ihn gerade nicht benutzen. Starte Windows neu. Wenn das nicht hilft, starte das Setup noch einmal.</value>
+  </data>
+  <data name="MicrophoneSetup_Done_Title" xml:space="preserve">
+    <value>Dieser PC ist bereit für das Mikrofon</value>
+  </data>
+  <data name="MicrophoneSetup_Done_Text" xml:space="preserve">
+    <value>Zwei Dinge fehlen noch, und die machst du nur einmal:</value>
+  </data>
+  <data name="MicrophoneSetup_Done_Phone" xml:space="preserve">
+    <value>Schalte am Handy in der App das Mikrofon ein. Das kannst nur du dort: Dieser PC kann es nicht einschalten.</value>
+  </data>
+  <data name="MicrophoneSetup_Done_Pick" xml:space="preserve">
+    <value>Wähle in deinem Programm „{0}“ als Mikrofon, in Teams zum Beispiel unter Einstellungen, Geräte.</value>
+  </data>
+  <data name="MicrophoneSetup_Sound_Title" xml:space="preserve">
+    <value>Hörst du vom PC nichts mehr?</value>
+  </data>
+  <data name="MicrophoneSetup_Sound_Text" xml:space="preserve">
+    <value>Beim Einrichten des Treibers kann Windows andere Lautsprecher gewählt haben. Wähle in den Klang-Einstellungen wieder deine eigenen.</value>
+  </data>
+  <data name="MicrophoneSetup_Sound_Open" xml:space="preserve">
+    <value>Klang-Einstellungen öffnen</value>
   </data>
 
   <!-- After a crash -->
