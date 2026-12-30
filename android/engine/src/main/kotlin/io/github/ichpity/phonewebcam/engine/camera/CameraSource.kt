@@ -52,9 +52,9 @@ internal class CameraSource(
     private val thread = HandlerThread("camera", Process.THREAD_PRIORITY_DISPLAY).apply { start() }
     private val handler = Handler(thread.looper)
 
-    /** When the last picture arrived. */
+    /** When the last picture arrived, or before the first one, when the camera got a step further. */
     @Volatile
-    private var lastPictureMs = 0L
+    private var lastProgressMs = 0L
 
     // Everything below belongs to the thread.
     private var wish: CameraWish? = null
@@ -83,8 +83,10 @@ internal class CameraSource(
     }
 
     /** Has to be called for every picture of the camera, from any thread. */
-    fun onPicture() {
-        lastPictureMs = SystemClock.elapsedRealtime()
+    fun onPicture() = madeProgress()
+
+    private fun madeProgress() {
+        lastProgressMs = SystemClock.elapsedRealtime()
     }
 
     private fun update() {
@@ -193,6 +195,7 @@ internal class CameraSource(
 
         override fun onOpened(camera: CameraDevice) {
             device = camera
+            madeProgress()
             when {
                 isClosing || opened !== this -> camera.close()
                 isBlocked() -> fail(StreamProblem.CAMERA_DISABLED)
@@ -226,6 +229,8 @@ internal class CameraSource(
             if (shooting != null && shooting.lens == wish.lens && shooting.size == wish.size) return shooting.adjust(wish.controls)
             try {
                 this.shooting = Shooting(device, wish)
+                // This has blocked the thread, sometimes for seconds.
+                madeProgress()
             } catch (e: CameraAccessException) {
                 fail(problemOf(e))
             } catch (e: RuntimeException) {
@@ -258,13 +263,14 @@ internal class CameraSource(
 
         /** Notices a camera that says nothing any more. */
         fun watch() {
-            lastPictureMs = SystemClock.elapsedRealtime()
+            madeProgress()
             handler.postDelayed(watchdog, WATCH_INTERVAL_MS)
         }
 
         private val watchdog = object : Runnable {
             override fun run() {
-                if (SystemClock.elapsedRealtime() - lastPictureMs > LONGEST_SILENCE_MS) {
+                // After each failure it gets more time, in case it is only slow.
+                if (SystemClock.elapsedRealtime() - lastProgressMs > LONGEST_SILENCE_MS shl failures.coerceAtMost(2)) {
                     Log.w(TAG, "The camera does not deliver any pictures")
                     fail(StreamProblem.CAMERA_FAILED)
                 } else {
@@ -330,6 +336,7 @@ internal class CameraSource(
 
             override fun onConfigured(session: CameraCaptureSession) {
                 if (shooting !== this || isClosing) return
+                madeProgress()
                 this.session = session
                 // The surface of the session before this one is not in use any more.
                 inputs.filter { it !== input }.forEach(stage::closeInput)

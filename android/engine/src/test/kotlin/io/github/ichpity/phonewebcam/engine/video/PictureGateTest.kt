@@ -89,6 +89,32 @@ class PictureGateTest {
     }
 
     @Test
+    fun `a slow encoder does not get more and more pictures`() {
+        for (needed in listOf(100, 400, 1000)) {
+            val backlog = EncoderBacklog()
+            val waiting = ArrayDeque<Long>()
+            var doneAt = 0L
+            val ages = mutableListOf<Long>()
+            for (now in 0L until 30_000) {
+                if (waiting.isNotEmpty() && now >= doneAt) {
+                    val time = waiting.removeFirst()
+                    backlog.remove(time, now)
+                    if (now > 10_000) ages += now - time
+                    doneAt = now + needed
+                }
+                if (now % 33 == 0L && backlog.hasRoom(now)) {
+                    if (waiting.isEmpty()) doneAt = now + needed
+                    backlog.add(now, now)
+                    waiting += now
+                }
+            }
+            assertTrue("up to ${ages.max()} ms old with $needed ms per picture", ages.max() <= 2 * needed + 33)
+            assertTrue("${ages.size} pictures with $needed ms each", ages.size >= 20_000 / needed - 1)
+            assertFalse(backlog.isStuck)
+        }
+    }
+
+    @Test
     fun `an encoder that was slow for a moment does not add delay for good`() {
         val backlog = EncoderBacklog()
         val waiting = ArrayDeque<Long>()
