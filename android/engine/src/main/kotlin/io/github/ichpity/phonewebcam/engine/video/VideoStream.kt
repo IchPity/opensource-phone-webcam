@@ -33,7 +33,7 @@ internal interface VideoLink {
  *
  * All functions can be called from any thread. The work is done on a thread of its own.
  *
- * @param onFailing called with true when there is no working encoder, and with false when there is one again
+ * @param onFailing called with true when a restart of the encoder has not helped, and with false when it works again
  */
 internal class VideoStream(
     private val stage: PictureStage,
@@ -127,8 +127,9 @@ internal class VideoStream(
     private fun fail() {
         stop()
         failures++
+        // A single restart is over before anybody could do something about it.
+        if (isFailing) onFailing(true)
         isFailing = true
-        onFailing(true)
         handler.postDelayed(retry, retryDelay)
         retryDelay = minOf(retryDelay * 2, LONGEST_RETRY_MS)
     }
