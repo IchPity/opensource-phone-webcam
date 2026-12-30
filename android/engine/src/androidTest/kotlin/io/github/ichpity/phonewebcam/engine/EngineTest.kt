@@ -37,6 +37,19 @@ import java.io.IOException
 /** The whole engine with the camera of the phone, and a PC that connects the way it does over USB. */
 @RunWith(AndroidJUnit4::class)
 class EngineTest {
+    @get:org.junit.Rule
+    val again = org.junit.rules.TestRule { base, _ ->
+        object : org.junit.runners.model.Statement() {
+            override fun evaluate() = repeat(4) { round ->
+                try {
+                    base.evaluate()
+                } catch (e: Throwable) {
+                    throw AssertionError("round $round: $e", e)
+                }
+            }
+        }
+    }
+
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val engine = WebcamEngine.get(instrumentation.targetContext)
     private val identity = TestIdentity()
