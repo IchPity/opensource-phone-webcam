@@ -85,7 +85,8 @@ class EngineTest {
         assertFalse(engine.state.value.cameraActive)
 
         pc.send(Message.Start)
-        assertTrue(pc.await<Message.Status>().streaming)
+        // One that was already on its way can come first.
+        pc.await<Message.Status> { it.streaming }
         val first = pc.awaitVideo()
         assertTrue(first.keyFrame)
         assertEquals(0, first.sequence)
