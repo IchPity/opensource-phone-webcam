@@ -56,6 +56,12 @@ namespace
         return std::chrono::duration<double, std::milli>(duration).count();
     }
 
+    // Media Foundation counts in steps of 100 ns
+    double Milliseconds(LONGLONG duration)
+    {
+        return duration / 10'000.0;
+    }
+
     void Create(std::chrono::seconds duration)
     {
         wil::com_ptr<IMFVirtualCamera> camera;
@@ -179,7 +185,9 @@ namespace
         THROW_HR_IF(E_FAIL, !file);
     }
 
-    // Reads frames for the given time. Returns whether they arrived at the promised rate
+    // Reads frames for the given time. Returns whether the camera keeps its promises: the rate of the format, in the right
+    // order and without delay. Leaves out the first second, because the camera service collects frames for a program that
+    // is still starting and does not read yet, and later hands them out all at once.
     bool Measure(IMFSourceReader* reader, IMFMediaType* type, std::chrono::seconds duration)
     {
         const Format format = Describe(type);
@@ -187,10 +195,10 @@ namespace
         THROW_IF_FAILED(reader->SetCurrentMediaType(VideoStream, nullptr, type));
 
         Watchdog watchdog;
-        std::vector<Clock::time_point> arrivals;
-        LONGLONG lastTime = 0;
-        bool ordered = true;
-        while (arrivals.empty() || Clock::now() < arrivals.front() + duration)
+        Clock::time_point firstArrival;
+        std::vector<LONGLONG> times; // When the camera handed out each frame
+        std::vector<LONGLONG> ages;  // How long ago that was when the frame arrived here
+        while (firstArrival == Clock::time_point() || Clock::now() < firstArrival + 1s + duration)
         {
             DWORD flags = 0;
             LONGLONG time = 0;
@@ -199,24 +207,32 @@ namespace
             if (sample)
             {
                 watchdog.Feed();
-                arrivals.push_back(Clock::now());
-                ordered = ordered && time > lastTime;
-                lastTime = time;
+                const auto arrival = Clock::now();
+                firstArrival = firstArrival == Clock::time_point() ? arrival : firstArrival;
+                if (arrival >= firstArrival + 1s)
+                {
+                    times.push_back(time);
+                    ages.push_back(MFGetSystemTime() - time);
+                }
             }
         }
 
-        auto shortest = Clock::duration::max();
-        auto longest = Clock::duration::zero();
-        for (size_t i = 1; i < arrivals.size(); ++i)
+        THROW_HR_IF(E_FAIL, times.size() < 2);
+        LONGLONG shortest = MAXLONGLONG;
+        LONGLONG longest = MINLONGLONG;
+        for (size_t i = 1; i < times.size(); ++i)
         {
-            shortest = std::min(shortest, arrivals[i] - arrivals[i - 1]);
-            longest = std::max(longest, arrivals[i] - arrivals[i - 1]);
+            shortest = std::min(shortest, times[i] - times[i - 1]);
+            longest = std::max(longest, times[i] - times[i - 1]);
         }
-        const double rate = 1000.0 * (arrivals.size() - 1) / Milliseconds(arrivals.back() - arrivals.front());
-        const bool good = ordered && rate > 0.9 * format.Rate() && rate < 1.1 * format.Rate();
-        Print(L"{}: first frame after {:.0f} ms, then {:.1f} fps, {:.0f} to {:.0f} ms apart{}{}", format.Text(),
-            Milliseconds(arrivals.front() - start), rate, Milliseconds(shortest), Milliseconds(longest),
-            ordered ? L"" : L", TIME STAMPS OUT OF ORDER", good ? L"" : L"  <- not as promised");
+        std::ranges::sort(ages);
+        const LONGLONG usualAge = ages[ages.size() / 2];
+        const double rate = 1000.0 * (times.size() - 1) / Milliseconds(times.back() - times.front());
+        const bool good =
+            shortest > 0 && rate > 0.9 * format.Rate() && rate < 1.1 * format.Rate() && Milliseconds(usualAge) < 50;
+        Print(L"{}: first frame after {:.0f} ms, then {:.1f} fps, {:.0f} to {:.0f} ms apart, usually {:.0f} ms old, at most {:.0f} ms{}",
+            format.Text(), Milliseconds(firstArrival - start), rate, Milliseconds(shortest), Milliseconds(longest),
+            Milliseconds(usualAge), Milliseconds(ages.back()), good ? L"" : L"  <- not as promised");
         return good;
     }
 
