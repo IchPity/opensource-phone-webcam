@@ -3,6 +3,7 @@ package io.github.ichpity.phonewebcam.engine.video
 import io.github.ichpity.phonewebcam.protocol.PictureSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.ByteBuffer
@@ -123,6 +124,25 @@ class PictureGateTest {
         assertFalse(hasParameterSets(unit(0x06, 0x41)))
         assertFalse(hasParameterSets(ByteBuffer.allocate(0)))
         assertTrue(hasParameterSets(ByteBuffer.wrap(byteArrayOf(9, 9, 0, 0, 1, 0x67, 1)).apply { position(2) }))
+    }
+
+    @Test
+    fun `the color matrix is read from the sequence parameters`() {
+        fun matrix(hex: String) = colorMatrix(ByteBuffer.wrap(hex.hexToByteArray()))
+        // The encoder of Android 17 at 1280x720.
+        assertEquals(1, matrix("000000016742c0298d6805005ba420202020f08846a0"))
+        // High with BT.709, Baseline with BT.601, and Main with a list of reference pictures and BT.470BG.
+        assertEquals(1, matrix("0000000167640029acca80780227e5ffc00040005a80808081"))
+        assertEquals(6, matrix("0000000167420029e5403c0113f2ffe00020002d4040418080"))
+        assertEquals(5, matrix("00000001674d0029d369201e0089f97ff000100016a02020a040"))
+        // With bytes that prevent a start code.
+        assertEquals(1, matrix("0000000167420029e5403c0113f2ffe0000003000d4040404080"))
+        // Nothing about colors, nothing beyond the size, cut off, and something else.
+        assertNull(matrix("0000000167420029e5403c0113f2ffe00020002010"))
+        assertNull(matrix("0000000167640029acb403c0113f2a"))
+        assertNull(matrix("0000000167420029e540"))
+        assertNull(matrix("00000001674200290000000000000000000000"))
+        assertNull(matrix("0000000165888400"))
     }
 
     @Test

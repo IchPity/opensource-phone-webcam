@@ -98,7 +98,11 @@ class EngineTest {
             SystemClock.elapsedRealtimeNanos() / 1000 - frame.captureTime
         }
         assertTrue("ages in microseconds: $ages", ages.min() >= 0 && ages.sorted()[30] < 500_000)
-        await("measured rate") { it.streaming && it.cameraActive && it.measuredFps > 5 }
+        waitUntil("the measured rate", 20_000) {
+            // Somebody has to take the pictures, otherwise there are soon no new ones.
+            pc.awaitVideo()
+            engine.state.value.run { streaming && cameraActive && measuredFps > 5 }
+        }
         val (times, _) = VideoDecoder(PictureSize(640, 360)).use { it.decode(frames) }
         assertEquals(frames.map { it.captureTime }, times)
 

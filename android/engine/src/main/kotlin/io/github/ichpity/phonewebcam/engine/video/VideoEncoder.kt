@@ -39,7 +39,7 @@ internal class VideoEncoder(
     private val codec: MediaCodec
     val surface: Surface
 
-    /** Whether it converts the colors with BT.601, although BT.709 was asked for. */
+    /** Whether it converts the colors with BT.601 without saying so in the stream. */
     @Volatile
     var usesBt601: Boolean
         private set
@@ -143,6 +143,8 @@ internal class VideoEncoder(
             if (!format.containsKey(MediaFormat.KEY_COLOR_STANDARD)) return
             val standard = format.getInteger(MediaFormat.KEY_COLOR_STANDARD)
             if (standard == MediaFormat.COLOR_STANDARD_BT601_PAL || standard == MediaFormat.COLOR_STANDARD_BT601_NTSC) usesBt601 = true
+            // The PC follows what the stream says.
+            if (format.getByteBuffer("csd-0")?.let(::colorMatrix) != null) usesBt601 = false
         }
 
         override fun onOutputBufferAvailable(codec: MediaCodec, index: Int, info: MediaCodec.BufferInfo) {
