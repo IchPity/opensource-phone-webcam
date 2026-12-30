@@ -44,40 +44,44 @@ internal sealed unsafe class H264Decoder : IDisposable
 
     /// <summary>Decodes one access unit.</summary>
     /// <param name="captureTime">See <see cref="PictureBuffer.CaptureTime"/>.</param>
-    /// <returns>The picture, which the caller has to release. Null if the data is damaged or a key frame is missing.</returns>
-    public PictureBuffer? Decode(ReadOnlySpan<byte> accessUnit, long captureTime)
+    /// <param name="isDamaged">The decoder cannot go on. Only a new one with a key frame helps.</param>
+    /// <returns>
+    /// The picture, which the caller has to release. Null if it is damaged, or if the decoder only returns it
+    /// together with the next one. On a busy PC this happens to the very first picture.
+    /// </returns>
+    public PictureBuffer? Decode(ReadOnlySpan<byte> accessUnit, long captureTime, out bool isDamaged)
     {
         var input = MediaFoundation.CreateSample(accessUnit);
         input->SetSampleTime(captureTime * TimeSpan.TicksPerMicrosecond);
-        var accepted = _transform->ProcessInput(0, input, 0);
+        isDamaged = _transform->ProcessInput(0, input, 0).Failed;
         MediaFoundation.Release(ref input);
-        if (accepted.Failed)
-        {
-            return null;
-        }
 
         PictureBuffer? newest = null;
-        while (true)
+        while (!isDamaged)
         {
             MakeEmpty(_output);
             var output = new MFT_OUTPUT_DATA_BUFFER { pSample = _output };
             var result = _transform->ProcessOutput(0, new ReadOnlySpan<MFT_OUTPUT_DATA_BUFFER>(in output), out _);
             MediaFoundation.Release(ref output.pEvents);
 
+            if (result == HRESULT.MF_E_TRANSFORM_NEED_MORE_INPUT)
+            {
+                break;
+            }
+
             if (result == HRESULT.MF_E_TRANSFORM_STREAM_CHANGE)
             {
-                ChooseOutput();
-            }
-            else if (result.Succeeded)
-            {
-                newest?.Release();
-                newest = Read();
+                isDamaged = !ChooseOutput();
             }
             else
             {
-                return newest;
+                newest?.Release();
+                newest = result.Succeeded ? Read() : null;
+                isDamaged = newest is null;
             }
         }
+
+        return newest;
     }
 
     public void Dispose()
@@ -98,12 +102,12 @@ internal sealed unsafe class H264Decoder : IDisposable
     }
 
     /// <summary>Chooses NV12 and learns the size and the colors, at the start and when the stream changes them.</summary>
-    private void ChooseOutput()
+    /// <returns>False if the decoder does not offer NV12 for this stream.</returns>
+    private bool ChooseOutput()
     {
-        for (uint index = 0; ; index++)
+        IMFMediaType* type = null;
+        for (uint index = 0; _transform->GetOutputAvailableType(0, index, &type).Succeeded; index++)
         {
-            IMFMediaType* type = null;
-            _transform->GetOutputAvailableType(0, index, &type).ThrowOnFailure();
             try
             {
                 type->GetGUID(PInvoke.MF_MT_SUBTYPE, out var subtype);
@@ -111,7 +115,10 @@ internal sealed unsafe class H264Decoder : IDisposable
                 {
                     _transform->SetOutputType(0, type, 0);
                     _layout = Layout.Of(type);
-                    break;
+                    _transform->GetOutputStreamInfo(0, out var info);
+                    MediaFoundation.Release(ref _output);
+                    _output = MediaFoundation.CreateSample((int)info.cbSize);
+                    return true;
                 }
             }
             finally
@@ -120,9 +127,7 @@ internal sealed unsafe class H264Decoder : IDisposable
             }
         }
 
-        _transform->GetOutputStreamInfo(0, out var info);
-        MediaFoundation.Release(ref _output);
-        _output = MediaFoundation.CreateSample((int)info.cbSize);
+        return false;
     }
 
     /// <summary>Copies the visible part of the decoded picture into a buffer of our own.</summary>

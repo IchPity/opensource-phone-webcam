@@ -75,6 +75,9 @@ internal sealed class PhoneSession(
     private readonly CancellationTokenSource _reading = new();
     private readonly PhoneClock _clock = new();
     private MessageSender? _sender;
+    private byte[] _fingerprint = [];
+
+    /// <summary>Set by the hello of the phone.</summary>
     private PhoneInfo? _phone;
     private PairingStep _pairing;
     private long _pairingEnd;
@@ -88,6 +91,7 @@ internal sealed class PhoneSession(
     private bool _isTrusted;
     private bool _isClosing;
     private ConnectionProblem? _closingProblem;
+    private bool _hasComplained;
     private bool _isVideoWanted;
     private Capabilities? _capabilities;
     private StreamSettings? _settings;
@@ -104,18 +108,21 @@ internal sealed class PhoneSession(
         }
     }
 
+    /// <summary>What it means when the connection breaks. Until the phone has said hello, there may be no phone at all.</summary>
+    private ConnectionProblem Breakdown =>
+        _phone is not null ? ConnectionProblem.LinkLost :
+        target.Link == Link.Usb ? ConnectionProblem.AppNotOn : ConnectionProblem.Unreachable;
+
     /// <summary>Talks to the phone until the connection ends.</summary>
     /// <returns>Why it ended. Null if the user wanted it.</returns>
     public async Task<ConnectionProblem?> RunAsync(Stream transport)
     {
-        // Until the phone has said hello, there may be no phone at all at the other end.
-        var breakdown = target.Link == Link.Usb ? ConnectionProblem.AppNotOn : ConnectionProblem.Unreachable;
         try
         {
             _reading.CancelAfter(limits.Greeting);
             await using var tls = await SecureLink.ConnectAsync(transport, identity, _reading.Token).ConfigureAwait(false);
-            var fingerprint = SecureLink.PeerFingerprint(tls);
-            if (target.Fingerprint is { } expected && !expected.AsSpan().SequenceEqual(fingerprint))
+            _fingerprint = SecureLink.PeerFingerprint(tls);
+            if (target.Fingerprint is { } expected && !expected.AsSpan().SequenceEqual(_fingerprint))
             {
                 log.Info("Another phone answered");
                 return ConnectionProblem.Unreachable;
@@ -123,17 +130,14 @@ internal sealed class PhoneSession(
 
             var sender = new MessageSender(tls, CancellationToken.None);
             using var watching = new CancellationTokenSource();
-            var watch = Task.CompletedTask;
+            var watch = WatchAsync(watching.Token);
             try
             {
                 Open(sender);
                 var reader = new MessageReader(tls);
-                await GreetAsync(reader, fingerprint).ConfigureAwait(false);
-                breakdown = ConnectionProblem.LinkLost;
-                watch = WatchAsync(watching.Token);
                 while (true)
                 {
-                    Handle(await reader.ReadAsync(_reading.Token).ConfigureAwait(false));
+                    Receive(await reader.ReadAsync(_reading.Token).ConfigureAwait(false));
                 }
             }
             finally
@@ -148,7 +152,7 @@ internal sealed class PhoneSession(
         {
             lock (_gate)
             {
-                return _isClosing ? _closingProblem : Explain(exception, breakdown);
+                return _isClosing ? _closingProblem : Explain(exception);
             }
         }
     }
@@ -193,29 +197,34 @@ internal sealed class PhoneSession(
     }
 
     /// <summary>Says good-bye and ends the connection within a moment.</summary>
-    /// <param name="reason">Without a complete pairing, the phone always has to forget this PC.</param>
     /// <param name="problem">What <see cref="RunAsync"/> returns.</param>
     public void Close(string reason, ConnectionProblem? problem = null)
     {
         lock (_gate)
         {
-            if (_isClosing)
-            {
-                return;
-            }
-
-            _isClosing = true;
-            _closingProblem = problem;
-            if (_sender is null)
-            {
-                _reading.Cancel();
-                return;
-            }
-
-            // Reading goes on until the phone hangs up. Closing a connection with unread data destroys the last message.
-            _sender.Send(new Bye(_isTrusted ? reason : ByeReason.Unpaired));
-            _reading.CancelAfter(limits.Goodbye);
+            // The phone must not keep a pairing that was never completed here.
+            HangUp(new Bye(_pairing == PairingStep.None ? reason : ByeReason.Unpaired), problem);
         }
+    }
+
+    private void HangUp(object lastMessage, ConnectionProblem? problem)
+    {
+        if (_isClosing)
+        {
+            return;
+        }
+
+        _isClosing = true;
+        _closingProblem = problem;
+        if (_sender is null)
+        {
+            _reading.Cancel();
+            return;
+        }
+
+        // Reading goes on until the phone hangs up. Closing a connection with unread data destroys the last message.
+        _sender.Send(lastMessage);
+        _reading.CancelAfter(limits.Goodbye);
     }
 
     private void Open(MessageSender sender)
@@ -224,6 +233,7 @@ internal sealed class PhoneSession(
         {
             _reading.Token.ThrowIfCancellationRequested();
             _sender = sender;
+            sender.Send(new Hello(VersionRange.Supported, pcName, AppInfo.Version));
         }
     }
 
@@ -231,96 +241,74 @@ internal sealed class PhoneSession(
     {
         lock (_gate)
         {
-            if (_isTrusted)
+            if (_isTrusted && !_isClosing)
             {
                 _sender!.Send(message);
             }
         }
     }
 
-    private ConnectionProblem Explain(Exception exception, ConnectionProblem breakdown)
+    private ConnectionProblem Explain(Exception exception)
     {
-        switch (exception)
+        if (exception is EndException end)
         {
-            case EndException end:
-                return end.Problem;
-            case ProtocolException:
-                log.Warning($"The other side breaks the protocol: {exception.Message}");
-                return breakdown == ConnectionProblem.LinkLost ? ConnectionProblem.Internal : breakdown;
-            default:
-                log.Info($"The connection broke: {Log.Describe(exception)}");
-                return breakdown;
+            return end.Problem;
         }
+
+        log.Info($"The connection broke: {(exception is ProtocolException ? exception.Message : Log.Describe(exception))}");
+        return Breakdown;
     }
 
-    private async Task GreetAsync(MessageReader reader, byte[] fingerprint)
+    private void Receive(RawMessage raw)
     {
-        _sender!.Send(new Hello(VersionRange.Supported, pcName, AppInfo.Version));
-        var raw = await reader.ReadAsync(_reading.Token).ConfigureAwait(false);
-        var message = raw.Kind == MessageKind.Control ? ControlCodec.Parse(raw.Payload) : null;
-        if (message is not Hello hello)
+        try
         {
-            throw message is ErrorReport { Fatal: true } error
-                ? new EndException(ProblemOf(error))
-                : new ProtocolException("No hello");
-        }
-
-        if (!VersionRange.Supported.Overlaps(hello.Protocol))
-        {
-            throw new EndException(hello.Protocol.Max < VersionRange.Supported.Min
-                ? ConnectionProblem.PhoneAppTooOld
-                : ConnectionProblem.ThisAppTooOld);
-        }
-
-        var model = ForeignText.Clean(hello.Model);
-        lock (_gate)
-        {
-            _phone = new PhoneInfo(fingerprint, ForeignText.Clean(hello.Name), model.Length > 0 ? model : null);
-            listener.OnGreeting(_phone);
-            _isOpenOnPhone = hello.Paired == true;
-            _reading.CancelAfter(_isOpenOnPhone ? limits.Silence : Timeout.InfiniteTimeSpan);
-            if (_isOpenOnPhone && listener.IsPaired(fingerprint))
+            if (raw.Kind == MessageKind.Video)
             {
-                Trust();
-            }
-            else if (target.MayPair)
-            {
-                StartPairing();
-            }
-            else
-            {
-                throw new EndException(ConnectionProblem.Unpaired);
-            }
-        }
-    }
-
-    private void Handle(RawMessage raw)
-    {
-        if (raw.Kind == MessageKind.Video)
-        {
-            HandleVideo(raw);
-            return;
-        }
-
-        lock (_gate)
-        {
-            if (_isClosing)
-            {
+                HandleVideo(raw);
                 return;
             }
 
-            if (_isOpenOnPhone)
+            lock (_gate)
             {
-                _reading.CancelAfter(limits.Silence);
-            }
-            else if (raw.Kind != MessageKind.Control)
-            {
-                throw new ProtocolException("Unknown kind of message before the session");
-            }
+                if (_isClosing)
+                {
+                    return;
+                }
 
-            if (raw.Kind == MessageKind.Control && ControlCodec.Parse(raw.Payload) is { } message)
+                if (_isOpenOnPhone)
+                {
+                    _reading.CancelAfter(limits.Silence);
+                }
+
+                Handle(raw);
+            }
+        }
+        catch (ProtocolException exception)
+        {
+            Refuse(exception);
+        }
+    }
+
+    /// <summary>Answers a message that breaks the rules. In a session the next one may be better, before that it is the end.</summary>
+    private void Refuse(ProtocolException exception)
+    {
+        if (!_hasComplained)
+        {
+            _hasComplained = true;
+            log.Warning($"The phone breaks the protocol: {exception.Message}");
+        }
+
+        lock (_gate)
+        {
+            var error = new ErrorReport(ErrorCode.BadMessage, exception.Message, Fatal: !_isTrusted);
+            if (_isTrusted)
             {
-                Handle(message);
+                _sender!.Send(error);
+            }
+            else
+            {
+                HangUp(error, _phone is null ? Breakdown : ConnectionProblem.Internal);
             }
         }
     }
@@ -351,6 +339,67 @@ internal sealed class PhoneSession(
         // Decoding takes a while, and nobody has to wait for it.
         var frame = VideoFrame.Parse(raw);
         listener.OnVideo(frame, frame.CaptureTime - _clock.Offset);
+    }
+
+    private void Handle(RawMessage raw)
+    {
+        if (raw.Kind != MessageKind.Control)
+        {
+            if (!_isOpenOnPhone)
+            {
+                throw new ProtocolException("Unknown kind of message before the session");
+            }
+
+            return;
+        }
+
+        var message = ControlCodec.Parse(raw.Payload);
+        if (_phone is null)
+        {
+            Greet(message);
+        }
+        else if (message is not null)
+        {
+            Handle(message);
+        }
+    }
+
+    private void Greet(object? message)
+    {
+        if (message is ErrorReport { Fatal: true } error)
+        {
+            throw new EndException(ProblemOf(error));
+        }
+
+        if (message is not Hello hello)
+        {
+            throw new ProtocolException("The first message is not hello");
+        }
+
+        if (!VersionRange.Supported.Overlaps(hello.Protocol))
+        {
+            throw new EndException(hello.Protocol.Max < VersionRange.Supported.Min
+                ? ConnectionProblem.PhoneAppTooOld
+                : ConnectionProblem.ThisAppTooOld);
+        }
+
+        var model = ForeignText.Clean(hello.Model);
+        _phone = new PhoneInfo(_fingerprint, ForeignText.Clean(hello.Name), model.Length > 0 ? model : null);
+        listener.OnGreeting(_phone);
+        _isOpenOnPhone = hello.Paired == true;
+        _reading.CancelAfter(_isOpenOnPhone ? limits.Silence : Timeout.InfiniteTimeSpan);
+        if (_isOpenOnPhone && listener.IsPaired(_fingerprint))
+        {
+            Trust();
+        }
+        else if (target.MayPair)
+        {
+            StartPairing();
+        }
+        else
+        {
+            throw new EndException(ConnectionProblem.Unpaired);
+        }
     }
 
     private void Handle(object message)

@@ -167,9 +167,18 @@ internal sealed class PcConnection(Socket socket, SimulatedPhone phone, DeviceId
         {
             message = ControlCodec.Parse(raw.Payload);
         }
-        catch (ProtocolException exception) when (IsSession)
+        catch (ProtocolException exception)
         {
-            Send(new ErrorReport(ErrorCode.BadMessage, exception.Message));
+            var error = new ErrorReport(ErrorCode.BadMessage, exception.Message, Fatal: !IsSession);
+            if (IsSession)
+            {
+                Send(error);
+            }
+            else
+            {
+                End(error);
+            }
+
             return;
         }
 
