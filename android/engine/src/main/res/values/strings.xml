@@ -7,7 +7,13 @@
     <string name="webcam_connected_text">The camera is off.</string>
     <string name="webcam_live">The camera is on</string>
     <string name="webcam_live_text">%1$s is receiving your picture.</string>
+    <string name="webcam_preview_text">Only for the preview. Nobody receives your picture.</string>
+    <string name="webcam_live_with_sound">Camera and microphone are on</string>
+    <string name="webcam_live_with_sound_text">%1$s is receiving picture and sound.</string>
+    <string name="webcam_sound">The microphone is on</string>
+    <string name="webcam_sound_text">%1$s is receiving your sound.</string>
     <string name="webcam_no_picture">No picture</string>
+    <string name="webcam_no_picture_but_sound">No picture, but the microphone is on</string>
     <string name="webcam_camera_in_use">Another app is using the camera.</string>
     <string name="webcam_camera_disabled">The camera is blocked in the settings of the phone.</string>
     <string name="webcam_camera_permission">The app is not allowed to use the camera.</string>

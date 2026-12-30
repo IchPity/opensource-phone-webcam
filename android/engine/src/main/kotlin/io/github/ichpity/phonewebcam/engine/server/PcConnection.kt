@@ -4,6 +4,7 @@ import android.util.Log
 import io.github.ichpity.phonewebcam.engine.ConnectedPc
 import io.github.ichpity.phonewebcam.engine.Link
 import io.github.ichpity.phonewebcam.engine.PairingRequest
+import io.github.ichpity.phonewebcam.engine.microphone.SoundLink
 import io.github.ichpity.phonewebcam.engine.video.VideoLink
 import io.github.ichpity.phonewebcam.protocol.ByeReason
 import io.github.ichpity.phonewebcam.protocol.ErrorCode
@@ -30,7 +31,7 @@ import kotlin.concurrent.thread
  * One thread reads, one writes. All decisions are made under the lock of the server, because the connections compete
  * for the one session.
  */
-internal class PcConnection(private val socket: Socket, val link: Link, private val server: WebcamServer) : VideoLink {
+internal class PcConnection(private val socket: Socket, val link: Link, private val server: WebcamServer) : VideoLink, SoundLink {
     private enum class Phase { GREETING, PAIRING, SESSION, ENDED }
 
     /** Comparing a code: what the PC has committed itself to, and what the phone has answered. */
@@ -65,6 +66,8 @@ internal class PcConnection(private val socket: Socket, val link: Link, private 
     override fun sendVideo(packet: ByteArray) = outbox.sendVideo(packet)
 
     override fun canTakePicture(): Boolean = outbox.canTakePicture()
+
+    override fun openSound() = outbox.openSound()
 
     /** Serves the PC until the connection ends. */
     fun run() {

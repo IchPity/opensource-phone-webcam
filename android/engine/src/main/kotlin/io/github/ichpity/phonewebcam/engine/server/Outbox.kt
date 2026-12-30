@@ -1,5 +1,6 @@
 package io.github.ichpity.phonewebcam.engine.server
 
+import io.github.ichpity.phonewebcam.engine.microphone.SoundChannel
 import io.github.ichpity.phonewebcam.protocol.Message
 import io.github.ichpity.phonewebcam.protocol.Packet
 import java.io.OutputStream
@@ -8,7 +9,7 @@ import kotlin.concurrent.withLock
 
 /**
  * Everything that is on its way to the PC. Any thread can add something and none has to wait: [run] writes it on a
- * thread of its own. Control messages overtake waiting video.
+ * thread of its own. The few small control messages go first, then the sound, then the video.
  *
  * @param microseconds the clock of the protocol
  * @param onOverflow called when the PC does not read its messages
@@ -18,13 +19,33 @@ internal class Outbox(
     private val microseconds: () -> Long,
     private val onOverflow: () -> Unit,
 ) {
-    private class Video(val packet: ByteArray, val queuedAt: Long)
+    private class Waiting(val packet: ByteArray, val queuedAt: Long)
+
+    /** Closing it takes effect at once: what is still waiting is thrown away, and nothing more comes in. */
+    private inner class Sound : SoundChannel {
+        val waiting = ArrayDeque<Waiting>()
+
+        override fun send(packet: ByteArray) = lock.withLock {
+            if (sound !== this || finished) return
+            val now = milliseconds()
+            while (waiting.isNotEmpty() && now - waiting.first().queuedAt >= OLDEST_SOUND_MS) waiting.removeFirst()
+            sendPing(now)
+            if (!link.canTakeSound(now)) return
+            waiting += Waiting(packet, now)
+            changed.signal()
+        }
+
+        override fun close() = lock.withLock {
+            if (sound === this) endSound()
+        }
+    }
 
     private val lock = ReentrantLock()
     private val changed = lock.newCondition()
     private val control = ArrayDeque<ByteArray>()
-    private val video = ArrayDeque<Video>()
-    private var writing: Video? = null
+    private var sound: Sound? = null
+    private val video = ArrayDeque<Waiting>()
+    private var writing: Waiting? = null
     private var videoBytes = 0L
     private var finished = false
     private val link = LinkControl(DEFAULT_BITRATE)
@@ -45,14 +66,29 @@ internal class Outbox(
 
     fun sendVideo(packet: ByteArray) = lock.withLock {
         if (finished) return
-        video += Video(packet, milliseconds())
+        video += Waiting(packet, milliseconds())
         changed.signal()
+    }
+
+    /** Only the sound of the latest channel is sent. */
+    fun openSound(): SoundChannel = lock.withLock {
+        link.hasSound = true
+        Sound().also { sound = it }
+    }
+
+    private fun endSound() {
+        sound = null
+        link.hasSound = false
+    }
+
+    private fun sendPing(now: Long) {
+        link.nextPing(now, videoBytes)?.let { send(Message.Ping(it, microseconds())) }
     }
 
     /** Has to be asked for every picture before it is encoded. */
     fun canTakePicture(): Boolean = lock.withLock {
         val now = milliseconds()
-        link.nextPing(now, videoBytes)?.let { send(Message.Ping(it, microseconds())) }
+        sendPing(now)
         link.canTakePicture(now, (writing ?: video.firstOrNull())?.queuedAt)
     }
 
@@ -62,6 +98,7 @@ internal class Outbox(
     fun finish(last: Message? = null) = lock.withLock {
         last?.let(::send)
         finished = true
+        endSound()
         video.clear()
         changed.signal()
     }
@@ -73,18 +110,19 @@ internal class Outbox(
 
     private fun next(): ByteArray? = lock.withLock {
         writing = null
-        while (control.isEmpty() && video.isEmpty() && !finished) changed.await()
-        control.removeFirstOrNull() ?: video.removeFirstOrNull()?.let {
+        while (control.isEmpty() && sound?.waiting.isNullOrEmpty() && video.isEmpty() && !finished) changed.await()
+        control.removeFirstOrNull() ?: sound?.waiting?.removeFirstOrNull()?.packet ?: video.removeFirstOrNull()?.let {
             writing = it
             videoBytes += it.packet.size
             it.packet
         }
     }
 
-    private fun milliseconds() = System.nanoTime() / 1_000_000
+    private fun milliseconds() = microseconds() / 1000
 
     private companion object {
         const val DEFAULT_BITRATE = 6000
         const val MAX_WAITING_MESSAGES = 200
+        const val OLDEST_SOUND_MS = 500
     }
 }

@@ -21,6 +21,7 @@ class StoreTest {
             assertEquals(StreamSettings(), settings)
             settings = StreamSettings(camera = "3", zoom = 2.5, orientation = Orientation.LEVEL, framing = Framing.BLUR)
             wifiAllowed = true
+            microphoneAllowed = true
             addPc(PairedPc("aa", "OFFICE", null))
             addPc(PairedPc("bb", "LAPTOP", 5))
             addPc(PairedPc("aa", "OFFICE", 7))
@@ -31,6 +32,7 @@ class StoreTest {
         Store(file).run {
             assertEquals(StreamSettings(camera = "3", zoom = 2.5, orientation = Orientation.LEVEL, framing = Framing.BLUR), settings)
             assertEquals(true, wifiAllowed)
+            assertEquals(true, microphoneAllowed)
             assertEquals(listOf(PairedPc("aa", "OFFICE", 7), PairedPc("bb", "LAPTOP", 5)), pairedPcs)
         }
         assertEquals(listOf("engine.json"), folder.root.list()!!.toList())
@@ -38,10 +40,11 @@ class StoreTest {
 
     @Test
     fun `damage in one part does not reach the others`() {
-        file.writeText("""{"settings":{"zoom":"far"},"wifiAllowed":7,"pairedPcs":[{"id":"aa","name":"OFFICE"}],"future":1}""")
+        file.writeText("""{"settings":{"zoom":"far"},"wifiAllowed":7,"microphoneAllowed":"yes","pairedPcs":[{"id":"aa","name":"OFFICE"}],"future":1}""")
         Store(file).run {
             assertEquals(StreamSettings(), settings)
             assertEquals(false, wifiAllowed)
+            assertEquals(false, microphoneAllowed)
             assertEquals(listOf(PairedPc("aa", "OFFICE", null)), pairedPcs)
         }
         file.writeText("""{"settings":{"zoom":2,"orientation":"diagonal","new":[]},"wifiAllowed":true,"pairedPcs":{}}""")

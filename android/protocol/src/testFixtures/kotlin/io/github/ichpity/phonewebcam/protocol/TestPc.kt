@@ -52,7 +52,7 @@ class TestPc(port: Int, val identity: TestIdentity = TestIdentity(), host: Strin
     /** The next packet, or null at the end of the connection. */
     fun read(): Packet? = reader.read { true }
 
-    /** The next control message, or null at the end of the connection. Video in between is skipped. */
+    /** The next control message, or null at the end of the connection. Pictures and sound in between are skipped. */
     fun readMessage(): Message? {
         while (true) {
             val packet = read() ?: return null
@@ -74,7 +74,16 @@ class TestPc(port: Int, val identity: TestIdentity = TestIdentity(), host: Strin
         while (true) {
             val packet = checkNotNull(read()) { "The phone closed the connection instead of sending video" }
             if (packet.type == Packet.VIDEO) return VideoFrame.parse(packet)
-            answerPing(Message.parse(packet.payload))
+            if (packet.type == Packet.CONTROL) answerPing(Message.parse(packet.payload))
+        }
+    }
+
+    /** Waits for the next piece of sound. Pings from the phone are answered. */
+    fun awaitAudio(): AudioFrame {
+        while (true) {
+            val packet = checkNotNull(read()) { "The phone closed the connection instead of sending sound" }
+            if (packet.type == Packet.AUDIO) return AudioFrame.parse(packet)
+            if (packet.type == Packet.CONTROL) answerPing(Message.parse(packet.payload))
         }
     }
 

@@ -22,6 +22,9 @@ import io.github.ichpity.phonewebcam.engine.device.DeviceMonitor
 import io.github.ichpity.phonewebcam.engine.device.GravitySensor
 import io.github.ichpity.phonewebcam.engine.device.Heat
 import io.github.ichpity.phonewebcam.engine.device.StayAwake
+import io.github.ichpity.phonewebcam.engine.microphone.Microphone
+import io.github.ichpity.phonewebcam.engine.microphone.PhoneMicrophone
+import io.github.ichpity.phonewebcam.engine.microphone.SoundSource
 import io.github.ichpity.phonewebcam.engine.picture.Look
 import io.github.ichpity.phonewebcam.engine.picture.PictureStage
 import io.github.ichpity.phonewebcam.engine.server.Announcement
@@ -41,8 +44,10 @@ import io.github.ichpity.phonewebcam.engine.video.VideoStream
 import io.github.ichpity.phonewebcam.engine.video.automaticBitrate
 import io.github.ichpity.phonewebcam.protocol.ByeReason
 import io.github.ichpity.phonewebcam.protocol.ErrorCode
+import io.github.ichpity.phonewebcam.protocol.Facing
 import io.github.ichpity.phonewebcam.protocol.Fingerprint
 import io.github.ichpity.phonewebcam.protocol.Message
+import io.github.ichpity.phonewebcam.protocol.MicrophoneState
 import io.github.ichpity.phonewebcam.protocol.Pairing
 import io.github.ichpity.phonewebcam.protocol.PhoneOrientation
 import io.github.ichpity.phonewebcam.protocol.PictureSize
@@ -66,7 +71,7 @@ import kotlin.math.abs
 
 /**
  * Puts all parts together. Everything that is decided here is decided on one thread, and [update] is the only place
- * that switches camera and encoder on and off.
+ * that switches camera, encoder and microphone on and off.
  */
 internal class Engine(private val context: Context) : WebcamEngine {
     private val thread = HandlerThread("engine").apply { start() }
@@ -74,8 +79,11 @@ internal class Engine(private val context: Context) : WebcamEngine {
     private val currentState = MutableStateFlow(EngineState())
     override val state: StateFlow<EngineState> = currentState.asStateFlow()
 
-    /** The microphone is not built yet and therefore always off. */
-    override val microphoneLevel = 0f
+    /** Lets tests use a sound of their own instead of recording a room. */
+    @Volatile
+    var openMicrophone: () -> SoundSource = ::PhoneMicrophone
+    private val microphone = Microphone({ openMicrophone() }, onChanged = { handler.post(::publish) })
+    override val microphoneLevel by microphone::level
 
     /** What the user wants. Set on the main thread, and without any detour: off is off. */
     @Volatile
@@ -109,6 +117,12 @@ internal class Engine(private val context: Context) : WebcamEngine {
 
     /** The PC has sent `start`. */
     private var isStarted = false
+
+    /** The PC has sent `start_audio`. */
+    private var isSoundWanted = false
+
+    /** Switched on by the user, and Android agrees. */
+    private var mayUseMicrophone = false
     private var stream: VideoStream? = null
     private var isEncoderFailing = false
     private var measuredFps = 0.0
@@ -128,7 +142,7 @@ internal class Engine(private val context: Context) : WebcamEngine {
 
     override fun switchOn() {
         if (isOn) return
-        if (context.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+        if (!isGranted(Manifest.permission.CAMERA)) {
             handler.post {
                 isPermissionMissing = true
                 publish()
@@ -144,6 +158,8 @@ internal class Engine(private val context: Context) : WebcamEngine {
         isOn = true
         handler.post(::start)
     }
+
+    private fun isGranted(permission: String) = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     override fun switchOff() {
         isOn = false
@@ -161,7 +177,16 @@ internal class Engine(private val context: Context) : WebcamEngine {
         }
     }
 
-    override fun setMicrophoneAllowed(allowed: Boolean) = Unit
+    override fun setMicrophoneAllowed(allowed: Boolean) {
+        handler.post {
+            if (allowed != store.microphoneAllowed) {
+                store.microphoneAllowed = allowed
+                save()
+            }
+            // Even without a change: the user may just have given the permission.
+            update()
+        }
+    }
 
     override fun change(change: SettingsChange) {
         handler.post { applyChange(change) }
@@ -289,8 +314,11 @@ internal class Engine(private val context: Context) : WebcamEngine {
     private val heat get() = device.heat
     private val format get() = store.settings.run { VideoFormat(PictureSize(width, height), fps) }
 
-    /** Somebody wants to see something. */
-    private val isWanted get() = isOn && (isStarted || preview != null)
+    /** Somebody wants to see something. Android takes the surface away only seconds after the app was left. */
+    private val isWanted get() = isOn && (isStarted || preview != null && isAppVisible)
+
+    /** The side of the phone where the picture is taken, because this is where somebody speaks. */
+    private val side get() = cameras.find { it.info.id == store.settings.camera }?.info?.facing ?: Facing.BACK
 
     /** Brings everything in line with what is wanted now. */
     private fun update() {
@@ -313,6 +341,8 @@ internal class Engine(private val context: Context) : WebcamEngine {
             isEncoderFailing = false
             measuredFps = 0.0
         }
+        mayUseMicrophone = isOn && store.microphoneAllowed && isGranted(Manifest.permission.RECORD_AUDIO)
+        microphone.want(session.takeIf { mayUseMicrophone && isSoundWanted }, side)
         publish()
         continueTicking()
     }
@@ -416,6 +446,7 @@ internal class Engine(private val context: Context) : WebcamEngine {
         session = null
         sentStatus = null
         isStarted = false
+        isSoundWanted = false
         awake.mayRest()
         update()
     }
@@ -424,6 +455,11 @@ internal class Engine(private val context: Context) : WebcamEngine {
         when (message) {
             Message.Start, Message.Stop -> {
                 isStarted = message == Message.Start
+                sentStatus = null
+                update()
+            }
+            Message.StartAudio, Message.StopAudio -> {
+                isSoundWanted = message == Message.StartAudio
                 sentStatus = null
                 update()
             }
@@ -454,6 +490,8 @@ internal class Engine(private val context: Context) : WebcamEngine {
 
     private val isStreaming get() = isOn && isStarted && problem == null
 
+    private val microphoneState get() = if (mayUseMicrophone) microphone.state else MicrophoneState.OFF
+
     private val thermal
         get() = when (heat) {
             Heat.NORMAL -> Thermal.NORMAL
@@ -478,6 +516,9 @@ internal class Engine(private val context: Context) : WebcamEngine {
             streaming = isStreaming,
             cameraActive = camera.isOpen,
             problem = problem,
+            microphoneAllowed = store.microphoneAllowed,
+            microphone = microphoneState,
+            soundWanted = isSoundWanted,
             measuredFps = measuredFps,
             bitrate = if (isStreaming) session?.bitrate ?: 0 else 0,
             position = reading.position,
@@ -497,6 +538,7 @@ internal class Engine(private val context: Context) : WebcamEngine {
             old == null || age >= STATUS_MS -> true
             new.streaming != old.streaming || new.problem != old.problem || new.position != old.position || new.thermal != old.thermal -> true
             new.width != old.width || new.height != old.height || new.fps != old.fps -> true
+            new.microphone != old.microphone -> true
             age < TURNING_STATUS_MS -> false
             else -> differs(new.angle, old.angle) || differs(new.rotation, old.rotation)
         }
@@ -524,6 +566,7 @@ internal class Engine(private val context: Context) : WebcamEngine {
             charging = device.isCharging,
             thermal = thermal,
             problem = problem,
+            microphone = microphoneState,
         )
     }
 

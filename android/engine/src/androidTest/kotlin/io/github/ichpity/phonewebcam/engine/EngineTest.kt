@@ -3,12 +3,15 @@ package io.github.ichpity.phonewebcam.engine
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.ichpity.phonewebcam.engine.microphone.Tone
 import io.github.ichpity.phonewebcam.engine.picture.PictureCatcher
 import io.github.ichpity.phonewebcam.engine.picture.waitUntil
 import io.github.ichpity.phonewebcam.engine.video.VideoDecoder
 import io.github.ichpity.phonewebcam.protocol.ByeReason
 import io.github.ichpity.phonewebcam.protocol.Facing
 import io.github.ichpity.phonewebcam.protocol.Message
+import io.github.ichpity.phonewebcam.protocol.MicrophoneState
+import io.github.ichpity.phonewebcam.protocol.Packet
 import io.github.ichpity.phonewebcam.protocol.PictureSize
 import io.github.ichpity.phonewebcam.protocol.SettingsChange
 import io.github.ichpity.phonewebcam.protocol.StreamSettings
@@ -43,6 +46,7 @@ class EngineTest {
 
     @Before
     fun switchOn() {
+        (engine as Engine).openMicrophone = ::Tone
         onMain {
             engine.setAppVisible(true)
             engine.switchOn()
@@ -55,6 +59,7 @@ class EngineTest {
     fun switchOff() {
         onMain {
             engine.switchOff()
+            engine.setMicrophoneAllowed(false)
             engine.forgetPc(identity.fingerprint.hex)
             engine.setAppVisible(false)
         }
@@ -129,6 +134,54 @@ class EngineTest {
             repeat(10) { pc.awaitVideo() }
         }
         assertNull(engine.state.value.problem)
+    }
+
+    @Test
+    fun soundOnlyFlowsWhileItIsAllowedAndWanted() {
+        val pc = connect()
+        assertEquals(MicrophoneState.OFF, pc.await<Message.Status>().microphone)
+        pc.send(Message.Start)
+        pc.send(Message.StartAudio)
+        await("the wish of the PC") { it.soundWanted }
+        assertEquals(MicrophoneState.OFF, engine.state.value.microphone)
+
+        repeat(3) {
+            onMain { engine.setMicrophoneAllowed(true) }
+            pc.await<Message.Status> { it.microphone == MicrophoneState.ON }
+            var next = 0L
+            repeat(100) {
+                val sound = pc.awaitAudio()
+                assertTrue("position ${sound.position} after $next", sound.position >= next)
+                assertEquals(Tone.samples(sound.position, sound.samples.size), sound.samples.toList())
+                val age = SystemClock.elapsedRealtimeNanos() / 1000 - sound.captureTime
+                assertTrue("$age microseconds old", age in 20_000..2_000_000)
+                next = sound.position + sound.samples.size
+            }
+            assertTrue(engine.microphoneLevel > 0)
+            assertTrue(engine.state.value.microphoneAllowed)
+
+            onMain { engine.setMicrophoneAllowed(false) }
+            pc.await<Message.Status> { it.microphone == MicrophoneState.OFF }
+            assertSilence(pc)
+            assertEquals(0f, engine.microphoneLevel)
+        }
+
+        onMain { engine.setMicrophoneAllowed(true) }
+        pc.awaitAudio()
+        pc.send(Message.StopAudio)
+        pc.await<Message.Status> { it.microphone == MicrophoneState.READY }
+        assertSilence(pc)
+        assertFalse(engine.state.value.soundWanted)
+    }
+
+    /** The picture goes on, but there is not a single piece of sound any more. */
+    private fun assertSilence(pc: TestPc) {
+        val end = SystemClock.elapsedRealtime() + 500
+        while (SystemClock.elapsedRealtime() < end) {
+            val packet = pc.read()!!
+            assertTrue("sound after switching off", packet.type != Packet.AUDIO)
+            if (packet.type == Packet.CONTROL) pc.answerPing(Message.parse(packet.payload))
+        }
     }
 
     @Test
