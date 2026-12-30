@@ -1,4 +1,3 @@
-using PhoneWebcam.Core;
 using PhoneWebcam.Core.Protocol;
 using PhoneWebcam.Core.Session;
 
@@ -24,9 +23,6 @@ internal sealed record PhoneOptions(string Folder)
     public int? Port { get; init; }
 
     public PairingAnswer Pairing { get; init; } = PairingAnswer.Allow;
-
-    /// <summary>What the camera is set to when the app starts.</summary>
-    public StreamSettings Settings { get; init; } = PhoneCameras.Defaults;
 
     public bool HasSensor { get; init; } = true;
 

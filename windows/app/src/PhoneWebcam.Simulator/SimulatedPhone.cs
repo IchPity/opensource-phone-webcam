@@ -48,7 +48,6 @@ internal sealed class SimulatedPhone : IAsyncDisposable
     {
         Directory.CreateDirectory(options.Folder);
         _options = options;
-        Settings = options.Settings;
         _identity = DeviceIdentity.LoadOrCreate(options.Folder);
         _pairedPcs = new PairedPcs(options.Folder);
         _sensor = new PhoneSensor(options.HasSensor);
@@ -66,7 +65,7 @@ internal sealed class SimulatedPhone : IAsyncDisposable
 
     public byte[] Fingerprint => _identity.Fingerprint;
 
-    public StreamSettings Settings { get; private set; }
+    public StreamSettings Settings { get; private set; } = PhoneCameras.Defaults;
 
     /// <summary>The angle the phone is held at, in clockwise degrees.</summary>
     public double Angle => _sensor.Target;
