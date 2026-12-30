@@ -51,10 +51,10 @@ public sealed class SettingsViewModel : Observable
         set => _client.ChangeOptions(_client.State.Options with { ConnectAutomatically = value });
     }
 
-    public bool UsesCameraOnDemand
+    public bool WorksOnDemand
     {
-        get => _client.State.Options.CameraOnDemand;
-        set => _client.ChangeOptions(_client.State.Options with { CameraOnDemand = value });
+        get => _client.State.Options.OnDemand;
+        set => _client.ChangeOptions(_client.State.Options with { OnDemand = value });
     }
 
     public string Version => _texts.Format("Settings_Version",

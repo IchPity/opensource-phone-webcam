@@ -118,8 +118,8 @@ public sealed class ClientTests : IDisposable
         pc.Client.SetPreviewVisible(false);
         await pc.ReachesAsync(state => !state.PhoneStatus!.Streaming, "a stopped camera");
 
-        pc.Client.ChangeOptions(pc.State.Options with { CameraOnDemand = false });
-        Assert.False(pc.State.Options.CameraOnDemand);
+        pc.Client.ChangeOptions(pc.State.Options with { OnDemand = false });
+        Assert.False(pc.State.Options.OnDemand);
         await pc.ReachesAsync(state => state.PhoneStatus!.Streaming, "a camera that always runs");
     }
 

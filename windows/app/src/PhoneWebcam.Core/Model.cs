@@ -133,6 +133,22 @@ public enum StreamProblem
     [JsonStringEnumMemberName("too_hot")] TooHot,
 }
 
+/// <summary>What the microphone of the phone is doing.</summary>
+[JsonConverter(typeof(WordConverter<MicrophoneState>))]
+public enum MicrophoneState
+{
+    /// <summary>The user has not switched it on. That is only possible on the phone.</summary>
+    [JsonStringEnumMemberName("off")] Off,
+
+    /// <summary>Switched on, but it does not run because nobody asked for sound.</summary>
+    [JsonStringEnumMemberName("ready")] Ready,
+    [JsonStringEnumMemberName("on")] On,
+
+    /// <summary>Android only delivers silence, for example during a phone call.</summary>
+    [JsonStringEnumMemberName("silenced")] Silenced,
+    [JsonStringEnumMemberName("failed")] Failed,
+}
+
 [JsonConverter(typeof(WordConverter<Thermal>))]
 public enum Thermal
 {
@@ -158,4 +174,5 @@ public sealed record PhoneStatus(
     int Battery,
     bool Charging,
     Thermal Thermal,
-    StreamProblem? Problem);
+    StreamProblem? Problem,
+    MicrophoneState Microphone = MicrophoneState.Off);

@@ -10,7 +10,8 @@
 | 4 | Connect all parts | The phone picture appears in a video call (first usable version) | Open |
 | 5 | Wi-Fi | QR code pairing, encryption and discovery work | In progress |
 | 6 | Controls | Camera switching, resolution, frame rate, phone position and reconnecting work | In progress |
-| 7 | Release | Installer and APK are tested with several programs and phones | Open |
+| 7 | Microphone | The voice arrives in a video call, in time with the picture | Open |
+| 8 | Release | Installer and APK are tested with several programs and phones | Open |
 
 ## Contracts
 
@@ -29,6 +30,8 @@ The parts are built at the same time against fixed interfaces:
 | Encryption | TLS with pinned certificates, over USB as well | One code path, and other programs on the PC or phone cannot listen in |
 | Pairing | Compare a code, or scan a QR code | Works without a server and without accounts |
 | Video | H.264, 720p at 30 fps by default, up to 1080p at 60 fps | Hardware encoders everywhere |
+| Sound | Uncompressed, over the same connection as the video | No codec delay, and small next to the video |
+| Microphone in Windows | The driver VB-CABLE, which the user installs from inside the app | Unlike a camera, a microphone needs a kernel driver signed by Microsoft. To get one of our own signed takes a registered business and a yearly certificate. The open source driver we found is not signed by Microsoft, and its microphone does not pass on any sound |
 | Phone position | The phone turns, levels and crops the picture before encoding | Best quality, and the PC always gets a finished 16:9 picture |
 | Android camera | Camera2 with an OpenGL stage | Free rotation needs its own rendering anyway, and Camera2 gives control over frame rate and lens |
 | Desktop app | C# with WPF | |

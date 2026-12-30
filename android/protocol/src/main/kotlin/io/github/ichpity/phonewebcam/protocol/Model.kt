@@ -123,6 +123,21 @@ enum class StreamProblem {
     @SerialName("too_hot") TOO_HOT,
 }
 
+/** What the microphone is doing. */
+@Serializable
+enum class MicrophoneState {
+    /** The user has not switched it on. */
+    @SerialName("off") OFF,
+
+    /** Switched on, but it does not run because the PC has not asked for sound. */
+    @SerialName("ready") READY,
+    @SerialName("on") ON,
+
+    /** Android only delivers silence, for example during a phone call. */
+    @SerialName("silenced") SILENCED,
+    @SerialName("failed") FAILED,
+}
+
 @Serializable
 enum class Thermal {
     @SerialName("normal") NORMAL,

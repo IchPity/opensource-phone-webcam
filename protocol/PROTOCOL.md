@@ -9,6 +9,7 @@ Version 1. This document is the contract between the Android app ("phone") and t
 - One PC at a time.
 - The phone is the source of truth for all settings. The PC asks for changes, the phone answers with what is in effect.
 - The phone turns the picture upright and brings it to the output size before encoding. The PC never has to rotate anything.
+- Sound is optional. The microphone stays off until the user switches it on, and only the phone can do that.
 
 ## Transport
 
@@ -43,12 +44,12 @@ Every message has an 8-byte header, followed by the payload. All numbers are big
 
 | Offset | Type | Field |
 |---|---|---|
-| 0 | u8 | Type: `1` control, `2` video |
+| 0 | u8 | Type: `1` control, `2` video, `3` audio |
 | 1 | u8 | Flags, depends on the type. Unknown bits are ignored |
 | 2 | u16 | Reserved, `0`. Ignored by the receiver |
 | 4 | u32 | Payload length in bytes |
 
-- A control payload has at most 65,536 bytes, any other payload at most 4,194,304 bytes. The receiver closes the connection on a larger length without reading the payload.
+- A control payload has at most 65,536 bytes, an audio payload at most 9,616 bytes, any other payload at most 4,194,304 bytes. The receiver closes the connection on a larger length without reading the payload.
 - Messages of an unknown type are skipped, but only in a session. Before that they close the connection.
 
 ### Control messages
@@ -73,6 +74,19 @@ Flag bit 0 (`0x01`) marks a key frame.
 - A key frame contains SPS, PPS and an IDR picture. The first frame of a stream is a key frame, and so is the first frame after a dropped one.
 - The size may change in the middle of a stream, but only at a key frame.
 
+### Audio messages
+
+| Offset | Type | Field |
+|---|---|---|
+| 0 | u64 | Position of the first sample, counted from `0` every time the microphone starts. A gap means the phone dropped sound |
+| 8 | u64 | Capture time of the first sample in microseconds, same clock as in `ping` and `pong` |
+| 16 | | 1 to 4,800 samples: 48,000 per second, mono, signed 16 bit, **little-endian** |
+
+- A message normally carries 20 ms (960 samples).
+- The sound is not compressed. Its 768 kbit/s hardly matter next to the video, and it saves the delay of a codec.
+- Sound goes first: it never waits behind more than one video message. On a slow link the phone drops pictures, and sound only when more than 500 ms of it are waiting.
+- The PC uses the capture times to keep sound and picture together: the sound is at most 45 ms ahead of the picture and at most 125 ms behind it.
+
 ## Session
 
 ```text
@@ -82,10 +96,10 @@ PC                                    Phone
 |<-------------------------- hello -----|
 |        (pairing, if necessary)        |
 |<--- capabilities, settings, status ---|   the session starts here
-|--- start ---------------------------->|
-|<--------- status, then video ---------|
-|--- set, keyframe, ping, stop -------->|
-|<-- settings, status, pong, video -----|
+|--- start, start_audio --------------->|
+|<----- status, then video and audio ---|
+|--- set, keyframe, ping, stop, ... --->|
+|<-- settings, status, pong, video, ... |
 |--- bye ------------------------------>|
 ```
 
@@ -169,13 +183,24 @@ Numbers out of range are moved to the nearest allowed value. An unknown camera, 
 
 For a PC, the camera only opens when the user has switched the app on, the PC is paired, and the PC has sent `start`. While the camera is open, the phone shows a notification.
 
+### start_audio, stop_audio
+
+```json
+{"type":"start_audio"}
+{"type":"stop_audio"}
+```
+
+The PC sends `start_audio` when a program listens, and `stop_audio` when none does any more. Both are independent of `start` and `stop`, and the phone answers them with `status`.
+
+The microphone only runs when the user has switched on the app **and** the microphone, the PC is paired, and the PC has sent `start_audio`. The PC cannot switch the microphone on, but its request stays in effect until `stop_audio` or the end of the session. So the sound starts as soon as the user switches the microphone on. While it runs, the notification says so.
+
 ### status
 
 ```json
 {"type":"status","streaming":true,"width":1280,"height":720,"fps":30,"bitrate":6000,
  "measuredFps":29.9,"dropped":0,
  "position":"right","angle":88.4,"rotation":180.0,
- "battery":81,"charging":true,"thermal":"normal","problem":null}
+ "battery":81,"charging":true,"thermal":"normal","problem":null,"microphone":"ready"}
 ```
 
 | Field | Meaning |
@@ -187,6 +212,7 @@ For a PC, the camera only opens when the user has switched the app on, the PC is
 | `rotation` | Clockwise rotation currently applied to the raw camera picture, in degrees |
 | `thermal` | `normal`, `warm`, `hot` |
 | `problem` | `null`, or why there is no picture: `camera_in_use`, `camera_disabled`, `camera_permission`, `camera_failed`, `encoder_failed`, `too_hot` |
+| `microphone` | `off`: the user has not switched it on. `ready`: switched on, but the PC has not asked for sound. `on`: the sound is being sent. `silenced`: Android only delivers silence, for example during a phone call. `failed`: it cannot be opened |
 
 ### ping and pong
 

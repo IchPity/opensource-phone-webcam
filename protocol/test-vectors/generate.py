@@ -90,6 +90,9 @@ def framing() -> dict:
     def video(sequence, time, width, height, data):
         return struct.pack(">IQHH", sequence, time, width, height) + data
 
+    def audio(position, time, samples):
+        return struct.pack(">QQ", position, time) + struct.pack(f"<{len(samples)}h", *samples)
+
     return {
         "control": [
             {"hex": message(1, 0, ping).hex(), "json": ping.decode()},
@@ -102,6 +105,20 @@ def framing() -> dict:
             {"hex": message(2, 0, video(4294967295, 2 ** 52 + 1, 1920, 1080, delta)).hex(),
              "keyFrame": False, "sequence": 4294967295, "captureTime": 2 ** 52 + 1,
              "width": 1920, "height": 1080, "data": delta.hex()},
+        ],
+        "audio": [
+            {"hex": message(3, 0, audio(position, time, samples)).hex(),
+             "position": position, "captureTime": time, "samples": samples}
+            for position, time, samples in [
+                (0, 81234567, [0, 1, -1, 258, 32767, -32768]),
+                (2 ** 40 + 1, 2 ** 52 + 1, [-2]),
+            ]
+        ],
+        "invalidAudio": [
+            {"why": "payload over 9616 bytes", "hex": struct.pack(">BBHI", 3, 0, 0, 9617).hex()},
+            {"why": "payload shorter than its header", "hex": message(3, 0, b"\0" * 15).hex()},
+            {"why": "no samples", "hex": message(3, 0, audio(0, 0, [])).hex()},
+            {"why": "half a sample", "hex": message(3, 0, audio(0, 0, [1]) + b"\0").hex()},
         ],
         "ignored": [
             {"why": "unknown flag bits and reserved field on a control message",

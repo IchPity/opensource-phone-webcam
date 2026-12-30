@@ -45,7 +45,7 @@ public sealed class WebcamClient : IWebcamClient
         _directory = new PhoneDirectory(_settings, OnChanged);
         _preview = new PreviewFeed(_pictures, _log);
         _ticking = new Timer(_ => OnTick());
-        var cameraUse = new CameraUse(() => _settings.Current.Options.CameraOnDemand, () => _isPreviewVisible, setup.CameraGrace);
+        var cameraUse = new CameraUse(() => _settings.Current.Options.OnDemand, () => _isPreviewVisible, setup.CameraGrace);
         var context = new LinkContext(setup, _pictures, _directory, _log, OnChanged);
         _state = new StateStore(Build, _log);
         _connections = new ConnectionManager(context, cameraUse, () => _settings.Current.Options, _state.Refresh);
@@ -65,6 +65,8 @@ public sealed class WebcamClient : IWebcamClient
     }
 
     public ClientState State => _state.Current;
+
+    public double MicrophoneLevel => 0;
 
     public async Task StartAsync()
     {
@@ -154,6 +156,9 @@ public sealed class WebcamClient : IWebcamClient
 
     public Task InstallAdbAsync(IProgress<double>? progress, CancellationToken cancellationToken) =>
         throw new NotSupportedException("USB is not available yet");
+
+    public Task InstallVirtualMicrophoneAsync(IProgress<double>? progress, CancellationToken cancellationToken) =>
+        throw new NotSupportedException("Sound is not available yet");
 
     public async ValueTask DisposeAsync()
     {

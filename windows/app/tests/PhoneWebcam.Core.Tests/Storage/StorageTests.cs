@@ -26,11 +26,11 @@ public sealed class StorageTests : IDisposable
         using (var store = Open())
         {
             Assert.True(store.Current.Options.ConnectAutomatically);
-            store.Update(settings => settings with { Options = new ClientOptions { CameraOnDemand = false }, Phones = [Phone] });
+            store.Update(settings => settings with { Options = new ClientOptions { OnDemand = false }, Phones = [Phone] });
         }
 
         using var reopened = Open();
-        Assert.Equal(new ClientOptions { CameraOnDemand = false }, reopened.Current.Options);
+        Assert.Equal(new ClientOptions { OnDemand = false }, reopened.Current.Options);
         Assert.Equal(Phone, Assert.Single(reopened.Current.Phones));
     }
 
@@ -178,7 +178,7 @@ public sealed class StorageTests : IDisposable
         for (var i = 0; i < 2; i++)
         {
             using var store = Open();
-            store.Update(settings => settings with { Phones = [Phone], Options = new ClientOptions { CameraOnDemand = i == 0 } });
+            store.Update(settings => settings with { Phones = [Phone], Options = new ClientOptions { OnDemand = i == 0 } });
         }
     }
 }

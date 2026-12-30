@@ -37,7 +37,7 @@
                 <TextBlock Text="{t:Text Settings_Connection}" Style="{StaticResource Heading}" Margin="0,4,0,8" />
                 <CheckBox IsChecked="{Binding Settings.ConnectsAutomatically}" Content="{t:Text Settings_AutoConnect}" />
                 <TextBlock Text="{t:Text Settings_AutoConnect_Hint}" Style="{StaticResource Hint}" />
-                <CheckBox IsChecked="{Binding Settings.UsesCameraOnDemand}" Content="{t:Text Settings_OnDemand}" />
+                <CheckBox IsChecked="{Binding Settings.WorksOnDemand}" Content="{t:Text Settings_OnDemand}" />
                 <TextBlock Text="{t:Text Settings_OnDemand_Hint}" Style="{StaticResource Hint}" />
 
                 <TextBlock Text="{t:Text Settings_Program}" Style="{StaticResource Heading}" Margin="0,20,0,8" />

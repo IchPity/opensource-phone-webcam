@@ -1,7 +1,7 @@
 namespace PhoneWebcam.Core;
 
 /// <summary>
-/// Everything the user interface needs: phones, connection, picture, settings and the virtual camera.
+/// Everything the user interface needs: phones, connection, picture, sound, settings and the virtual devices.
 /// All members can be called from any thread and none of them blocks. Events arrive on worker threads.
 /// </summary>
 public interface IWebcamClient : IAsyncDisposable
@@ -16,6 +16,11 @@ public interface IWebcamClient : IAsyncDisposable
     /// A slow handler misses pictures, but does not slow down the virtual camera.
     /// </summary>
     event PictureHandler? PictureReady;
+
+    /// <summary>
+    /// How loud the sound from the phone is right now, from 0 to 1. Made for a level meter: cheap enough to be read for every frame.
+    /// </summary>
+    double MicrophoneLevel { get; }
 
     /// <summary>Starts the search for phones, the frame pipe and the virtual camera.</summary>
     Task StartAsync();
@@ -47,11 +52,18 @@ public interface IWebcamClient : IAsyncDisposable
 
     void ChangeOptions(ClientOptions options);
 
-    /// <summary>Tells whether the preview is visible, which counts as a use of the camera.</summary>
+    /// <summary>Tells whether the preview is visible, which counts as a use of the camera and the microphone.</summary>
     void SetPreviewVisible(bool visible);
 
     /// <summary>Downloads adb from Google into the user's profile. Only call this after the user agreed.</summary>
     Task InstallAdbAsync(IProgress<double>? progress, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Downloads the audio driver VB-CABLE from its maker and starts the setup of the maker, which needs administrator rights.
+    /// Only call this after the user agreed. Ends when the user has closed the setup;
+    /// what came of it arrives in <see cref="ClientState.VirtualMicrophone"/>.
+    /// </summary>
+    Task InstallVirtualMicrophoneAsync(IProgress<double>? progress, CancellationToken cancellationToken);
 }
 
 public sealed record ClientState
@@ -81,6 +93,8 @@ public sealed record ClientState
     public Statistics? Statistics { get; init; }
 
     public VirtualCameraStatus VirtualCamera { get; init; } = new(VirtualCameraState.Stopped);
+
+    public VirtualMicrophoneStatus VirtualMicrophone { get; init; } = new(VirtualMicrophoneState.Unknown);
 
     public AdbState Adb { get; init; } = AdbState.Unknown;
 
@@ -188,6 +202,7 @@ public sealed record Invitation(string Text, DateTimeOffset ExpiresAt);
 /// <summary>Numbers for the connected phone, updated about once per second.</summary>
 /// <param name="LatencyMs">From the capture on the phone to the decoded picture on the PC. Null until it is known.</param>
 /// <param name="LostFrames">Frames the phone captured, but dropped since the stream started.</param>
+/// <param name="SoundLatencyMs">From the capture on the phone to the virtual microphone. Null without sound.</param>
 public sealed record Statistics(
     int Width,
     int Height,
@@ -195,7 +210,8 @@ public sealed record Statistics(
     double KilobitsPerSecond,
     double? LatencyMs,
     double? RoundTripMs,
-    long LostFrames);
+    long LostFrames,
+    double? SoundLatencyMs = null);
 
 /// <param name="Viewers">Programs that use the virtual camera right now.</param>
 /// <param name="Detail">Technical detail for a failure, in English.</param>
@@ -217,6 +233,24 @@ public enum VirtualCameraState
     Failed,
 }
 
+/// <param name="Name">What the microphone is called in other programs. Null if there is none.</param>
+/// <param name="Listeners">Programs that use the virtual microphone right now.</param>
+/// <param name="Detail">Technical detail for a failure, in English.</param>
+public sealed record VirtualMicrophoneStatus(VirtualMicrophoneState State, string? Name = null, int Listeners = 0, string? Detail = null);
+
+public enum VirtualMicrophoneState
+{
+    Unknown,
+    Ready,
+
+    /// <summary>There is no audio driver to play the sound into. See <see cref="IWebcamClient.InstallVirtualMicrophoneAsync"/>.</summary>
+    NotInstalled,
+
+    /// <summary>The audio driver is installed, but only works after a restart of Windows.</summary>
+    RestartNeeded,
+    Failed,
+}
+
 public enum AdbState
 {
     Unknown,
@@ -232,6 +266,12 @@ public sealed record ClientOptions
     /// <summary>Connect to a paired phone as soon as it can be reached.</summary>
     public bool ConnectAutomatically { get; init; } = true;
 
-    /// <summary>Switch the phone camera on only while a program uses the virtual camera or the preview is visible.</summary>
-    public bool CameraOnDemand { get; init; } = true;
+    /// <summary>Let camera and microphone of the phone run only while a program uses them or the preview is visible.</summary>
+    public bool OnDemand { get; init; } = true;
+
+    /// <summary>Use the sound of the phone. The microphone also has to be switched on on the phone.</summary>
+    public bool Microphone { get; init; } = true;
+
+    /// <summary>Factor from 0 to 4 for the loudness of the sound. 1 leaves it as it comes from the phone.</summary>
+    public double MicrophoneVolume { get; init; } = 1;
 }

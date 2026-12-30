@@ -40,6 +40,8 @@ public sealed class FakeWebcamClient : IWebcamClient
 
     public event PictureHandler? PictureReady;
 
+    public double MicrophoneLevel => 0;
+
     public ClientState State
     {
         get
@@ -166,13 +168,14 @@ public sealed class FakeWebcamClient : IWebcamClient
 
     public async Task InstallAdbAsync(IProgress<double>? progress, CancellationToken cancellationToken)
     {
-        for (var step = 0; step <= 20; step++)
-        {
-            progress?.Report(step / 20.0);
-            await Task.Delay(TimeSpan.FromMilliseconds(100), _time, cancellationToken);
-        }
-
+        await PretendToDownloadAsync(progress, cancellationToken);
         Change(state => state with { Adb = AdbState.Ready });
+    }
+
+    public async Task InstallVirtualMicrophoneAsync(IProgress<double>? progress, CancellationToken cancellationToken)
+    {
+        await PretendToDownloadAsync(progress, cancellationToken);
+        Change(state => state with { VirtualMicrophone = new(VirtualMicrophoneState.Ready, "CABLE Output (VB-Audio Virtual Cable)") });
     }
 
     public ValueTask DisposeAsync()
@@ -252,6 +255,15 @@ public sealed class FakeWebcamClient : IWebcamClient
 
     private static CameraInfo CameraInUse(ClientState state) =>
         state.Cameras.FirstOrDefault(camera => camera.Id == state.Settings?.Camera) ?? state.Cameras[0];
+
+    private async Task PretendToDownloadAsync(IProgress<double>? progress, CancellationToken cancellationToken)
+    {
+        for (var step = 0; step <= 20; step++)
+        {
+            progress?.Report(step / 20.0);
+            await Task.Delay(TimeSpan.FromMilliseconds(100), _time, cancellationToken);
+        }
+    }
 
     private void After(TimeSpan delay, Func<ClientState, ClientState> change) =>
         Task.Delay(delay, _time, _disposed.Token).ContinueWith(

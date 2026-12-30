@@ -2,6 +2,7 @@ package io.github.ichpity.phonewebcam.engine
 
 import android.view.Surface
 import io.github.ichpity.phonewebcam.protocol.CameraInfo
+import io.github.ichpity.phonewebcam.protocol.MicrophoneState
 import io.github.ichpity.phonewebcam.protocol.Position
 import io.github.ichpity.phonewebcam.protocol.SettingsChange
 import io.github.ichpity.phonewebcam.protocol.StreamProblem
@@ -13,9 +14,13 @@ import kotlinx.coroutines.flow.StateFlow
  * Everything the user interface needs. Call it from the main thread; no call blocks.
  *
  * The camera runs while the engine is on and either a PC streams or a preview is attached.
+ * The microphone only runs while the engine is on, the user has allowed it and a PC asks for sound.
  */
 interface WebcamEngine {
     val state: StateFlow<EngineState>
+
+    /** How loud the microphone is right now, from 0 to 1. Made for a level display: cheap enough to be read for every frame. */
+    val microphoneLevel: Float
 
     /** Starts the foreground service and the server. Needs the camera permission and a visible app. */
     fun switchOn()
@@ -24,6 +29,9 @@ interface WebcamEngine {
 
     /** Also listen on the local network, not only on USB. Needs ACCESS_LOCAL_NETWORK from Android 17 on. */
     fun setWifiAllowed(allowed: Boolean)
+
+    /** Lets the PC use the microphone. To allow it, the app needs RECORD_AUDIO and has to be visible. */
+    fun setMicrophoneAllowed(allowed: Boolean)
 
     fun change(change: SettingsChange)
 
@@ -71,6 +79,11 @@ data class EngineState(
     /** The camera is open, for a PC or for the preview. */
     val cameraActive: Boolean = false,
     val problem: StreamProblem? = null,
+    /** The user has switched the microphone on. Stays as it is when the engine is switched off. */
+    val microphoneAllowed: Boolean = false,
+    val microphone: MicrophoneState = MicrophoneState.OFF,
+    /** The PC asks for sound, even if the user has not allowed the microphone. */
+    val soundWanted: Boolean = false,
     val measuredFps: Double = 0.0,
     /** kbit/s the encoder is currently aiming for. */
     val bitrate: Int = 0,
