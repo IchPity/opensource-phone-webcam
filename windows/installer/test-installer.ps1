@@ -81,23 +81,38 @@ function Test-Locked([string]$File) {
     catch [IO.IOException], [UnauthorizedAccessException] { $true }
 }
 
+# The window of Windows Installer that is open right now, with our pages or its own questions
 function Get-Page {
-    $type = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ClassNameProperty, 'MsiDialogCloseClass')
-    [Windows.Automation.AutomationElement]::RootElement.FindFirst('Children', $type)
+    $installers = (Get-Process msiexec -ErrorAction SilentlyContinue).Id
+    [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition) |
+        Where-Object { $_.Current.ProcessId -in $installers } | Select-Object -First 1
+}
+
+function Save-Screen([string]$File) {
+    $size = [Windows.Forms.SystemInformation]::VirtualScreen.Size
+    $picture = [Drawing.Bitmap]::new($size.Width, $size.Height)
+    [Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $size)
+    $picture.Save("$Results\$File.png")
 }
 
 # Waits for a page of the installer with this text, saves a picture of it, and clicks a button there
-function Use-Page([string]$Text, [string]$Button) {
-    Wait-Until {
-        $script:page = Get-Page
-        if ($page) { $script:parts = @($page.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) }
-        $page -and ($parts.Current.Name -like "*$Text*") -and ($parts | Where-Object { $_.Current.Name -eq $Button -and $_.Current.IsEnabled })
-    } "there is a page with `"$Text`""
-    $place = $page.Current.BoundingRectangle
-    $picture = [Drawing.Bitmap]::new([int]$place.Width, [int]$place.Height)
-    [Drawing.Graphics]::FromImage($picture).CopyFromScreen([int]$place.X, [int]$place.Y, 0, 0, $picture.Size)
-    $script:pages++
-    $picture.Save("$Results\page-$pages.png")
+function Use-Page([string]$Content, [string]$Button) {
+    $script:parts = @()
+    try {
+        Wait-Until {
+            $page = Get-Page
+            if ($page) { $script:parts = @($page.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) }
+            ($parts.Current.Name -like "*$Content*") -and ($parts | Where-Object { $_.Current.Name -eq $Button -and $_.Current.IsEnabled })
+        } "there is a page with `"$Content`""
+    }
+    catch {
+        Write-Host "The page says: $($parts.Current.Name -join ' | ')"
+        throw
+    }
+    finally {
+        $script:pages++
+        Save-Screen "page-$pages"
+    }
     $control = $parts | Where-Object { $_.Current.Name -eq $Button } | Select-Object -First 1
     $control.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
@@ -237,7 +252,7 @@ Start-Service FrameServer
 Confirm-That ((Get-Service FrameServer).Status -eq 'Running') 'the camera service still runs'
 
 # From here on like a person in Austria, who clicks
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
 Set-Culture de-AT
 $pages = 0
 
@@ -261,7 +276,8 @@ Wait-Until { Get-Process PhoneWebcam -ErrorAction SilentlyContinue | Where-Objec
 
 Step 'Removal as in the Windows settings while the program runs'
 $setup = Start-Process msiexec "/x $((Get-Entry).PSChildName)" -PassThru
-Use-Page 'Diese Programme müssen geschlossen werden' 'OK'
-Use-Page 'Alles hat geklappt' 'Schließen'
+# Here Windows asks with its own windows, first in the language of the system
+Use-Page 'Are you sure you want to uninstall this product?' 'Yes'
+Use-Page 'Die folgenden Anwendungen sollten geschlossen werden' 'OK'
 Confirm-That ($setup.WaitForExit(30000) -and $setup.ExitCode -eq 0) 'the installer has ended'
 Confirm-That (-not (Get-Entry) -and -not (Test-Path $folder) -and -not (Test-Path $data)) 'the program and the settings of the user are gone'
