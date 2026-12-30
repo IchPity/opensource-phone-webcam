@@ -1,4 +1,8 @@
+using System.Globalization;
 using PhoneWebcam.Simulator;
+
+// Other programs read the output.
+CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 
 CommandLine commandLine;
 try
@@ -34,7 +38,34 @@ if (commandLine.Invitation is { } invitation && !phone.Scan(invitation))
 }
 
 Write($"{commandLine.Phone.Name} waits on 127.0.0.1:{phone.Port}");
-await new Controls(phone, Write).RunAsync(time.Token);
-return 0;
+var controls = new Controls(phone, Write);
+if (!commandLine.HasPc)
+{
+    await controls.RunAsync(time.Token);
+    return 0;
+}
+
+using var pcFolder = new TemporaryFolder();
+await using var pc = new PcSide(pcFolder.Path, Write);
+try
+{
+    if (await pc.StartAsync(phone.Port, time.Token))
+    {
+        Write("Ready");
+        await controls.RunAsync(time.Token);
+        if (await pc.ShowsPicturesAsync(CancellationToken.None))
+        {
+            Write("Pictures arrived until the end");
+            return 0;
+        }
+    }
+}
+catch (OperationCanceledException)
+{
+    // The time was over before the first picture.
+}
+
+Write("No pictures arrive on the PC");
+return 1;
 
 static void Write(string text) => Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} {text}");

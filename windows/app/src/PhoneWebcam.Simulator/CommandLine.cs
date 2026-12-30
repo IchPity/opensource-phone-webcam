@@ -1,4 +1,5 @@
 using System.Globalization;
+using PhoneWebcam.Core;
 using PhoneWebcam.Core.Protocol;
 
 namespace PhoneWebcam.Simulator;
@@ -19,12 +20,17 @@ internal sealed record CommandLine
           --port <number>       TCP port, 0 for any free one (default: the first free one of 47653 to 47657)
           --pairing <answer>    What the user of the phone says when a PC wants to pair:
                                 allow (default), deny, or ask to decide with the keys y and n
+          --mode <mode>         Resolution and frame rate at the start, for example 1920x1080@60 (default: 1280x720@30)
           --scan <text>         Act as if the phone had scanned the QR code with this content
           --data <folder>       Where the phone keeps its identity and its PCs. Several phones at the same
                                 time need different folders (default: %LOCALAPPDATA%\{DefaultFolderName})
           --temporary           Be a new phone that forgets everything at the end
           --no-sensor           The phone cannot tell how it is held
           --version-range <n-m> Protocol versions of the phone, for example 2-3 (default: 1-1)
+          --with-pc             Play the PC as well, without a window: a new phone and a new PC pair by themselves,
+                                and the virtual camera appears if its DLL is registered. Writes Ready as soon as
+                                pictures arrive. From then on the phone only films while a program uses the camera.
+                                The exit code is 0 only if pictures still arrive at the end
           --duration <seconds>  Quit after this time
           --help                Show this text
 
@@ -36,6 +42,8 @@ internal sealed record CommandLine
     public bool IsHelpWanted { get; private init; }
 
     public bool IsTemporary { get; private init; }
+
+    public bool HasPc { get; private init; }
 
     public string? Invitation { get; private init; }
 
@@ -63,6 +71,8 @@ internal sealed record CommandLine
                 "--scan" => result with { Invitation = Value() },
                 "--data" => result with { Phone = result.Phone with { Folder = Path.GetFullPath(Value()) } },
                 "--temporary" => result with { IsTemporary = true },
+                "--with-pc" => result with { IsTemporary = true, HasPc = true },
+                "--mode" => result with { Phone = result.Phone with { Settings = Mode(Value()) } },
                 "--no-sensor" => result with { Phone = result.Phone with { HasSensor = false } },
                 "--version-range" => result with { Phone = result.Phone with { Versions = Versions(Value()) } },
                 "--duration" => result with { Duration = TimeSpan.FromSeconds(Number(name, Value(), 1, 1_000_000)) },
@@ -86,6 +96,14 @@ internal sealed record CommandLine
         "ask" => PairingAnswer.Ask,
         _ => throw new FormatException("--pairing needs allow, deny or ask"),
     };
+
+    private static StreamSettings Mode(string text)
+    {
+        var modes = PhoneCameras.Find(PhoneCameras.Defaults.Camera).Modes
+            .SelectMany(mode => mode.Fps.Select(fps => PhoneCameras.Defaults with { Width = mode.Width, Height = mode.Height, Fps = fps }))
+            .ToDictionary(settings => $"{settings.Width}x{settings.Height}@{settings.Fps}");
+        return modes.GetValueOrDefault(text) ?? throw new FormatException($"--mode needs one of {string.Join(", ", modes.Keys)}");
+    }
 
     private static VersionRange Versions(string text)
     {
