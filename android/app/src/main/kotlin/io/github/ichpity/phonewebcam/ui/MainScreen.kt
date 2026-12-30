@@ -34,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -391,6 +392,7 @@ private fun PageNames(selected: Page, onSelect: (Page) -> Unit) {
             .background(background)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         containerColor = background,
+        divider = {},
     ) {
         for (page in Page.entries) {
             Tab(
@@ -410,4 +412,6 @@ private fun PageNames(selected: Page, onSelect: (Page) -> Unit) {
             }
         }
     }
+    // The own line of the tab row would stop at the camera cutout.
+    HorizontalDivider()
 }
