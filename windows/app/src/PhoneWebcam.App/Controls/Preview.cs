@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -8,17 +7,17 @@ using PhoneWebcam.Core;
 namespace PhoneWebcam.App.Controls;
 
 /// <summary>Shows the pictures of a client. While it is not active, it ignores them and costs nothing.</summary>
-public sealed unsafe class Preview : FrameworkElement
+public sealed class Preview : FrameworkElement
 {
     private const double CornerRadius = 12;
 
     private readonly Action _show;
     private volatile bool _isActive;
     private int _isDrawing;
-    private byte* _pixels;
-    private int _capacity;
+    private int[] _pixels = [];
     private int _width;
     private int _height;
+    private volatile int _shownWidth;
     private WriteableBitmap? _bitmap;
 
     public Preview()
@@ -45,17 +44,22 @@ public sealed unsafe class Preview : FrameworkElement
             return;
         }
 
-        var size = picture.Width * picture.Height * 4;
-        if (_capacity < size)
+        // Nobody can see the difference, but the screen gets only a quarter of the data.
+        var half = picture.Width / 2 >= _shownWidth;
+        (_width, _height) = half ? (picture.Width / 2, picture.Height / 2) : (picture.Width, picture.Height);
+        if (_pixels.Length < _width * _height)
         {
-            NativeMemory.Free(_pixels);
-            _pixels = (byte*)NativeMemory.Alloc((nuint)size);
-            _capacity = size;
+            _pixels = GC.AllocateUninitializedArray<int>(_width * _height);
         }
 
-        (_width, _height) = (picture.Width, picture.Height);
-        Convert(picture, _pixels);
+        PictureConverter.Convert(picture, _pixels, half);
         Dispatcher.BeginInvoke(DispatcherPriority.Render, _show);
+    }
+
+    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    {
+        base.OnRenderSizeChanged(sizeInfo);
+        _shownWidth = (int)(sizeInfo.NewSize.Width * VisualTreeHelper.GetDpi(this).DpiScaleX);
     }
 
     protected override void OnRender(DrawingContext drawingContext)
@@ -74,26 +78,8 @@ public sealed unsafe class Preview : FrameworkElement
             InvalidateVisual();
         }
 
-        _bitmap.WritePixels(new Int32Rect(0, 0, _width, _height), (nint)_pixels, _capacity, _width * 4);
+        _bitmap.WritePixels(new Int32Rect(0, 0, _width, _height), _pixels, _width * 4, 0);
         Volatile.Write(ref _isDrawing, 0);
         PictureShown?.Invoke();
-    }
-
-    private static void Convert(in Picture picture, byte* target)
-    {
-        var chroma = picture.Data[(picture.Stride * picture.Height)..];
-        for (var y = 0; y < picture.Height; y++)
-        {
-            for (var x = 0; x < picture.Width; x++)
-            {
-                var luma = 298 * (picture.Data[y * picture.Stride + x] - 16) + 128;
-                var u = chroma[y / 2 * picture.Stride + (x & ~1)] - 128;
-                var v = chroma[y / 2 * picture.Stride + (x | 1)] - 128;
-                target[0] = (byte)Math.Clamp((luma + 541 * u) >> 8, 0, 255);
-                target[1] = (byte)Math.Clamp((luma - 55 * u - 136 * v) >> 8, 0, 255);
-                target[2] = (byte)Math.Clamp((luma + 459 * v) >> 8, 0, 255);
-                target += 4;
-            }
-        }
     }
 }
