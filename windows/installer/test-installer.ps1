@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-Tests the installer: a first installation, a failed and a successful update, a repair, and the removal. On ARM it tests
-that the installer refuses.
+Tests the installer: a first installation, a failed and a successful update, a repair and the removal, first without
+pages and then by clicking through them. On ARM it tests that the installer refuses.
 
 .DESCRIPTION
 Only for machines that exist for tests, because in the end the program is removed with all its data.
@@ -16,7 +16,7 @@ The same installer, built with the version 0.0.1.
 PhoneWebcam.VirtualCamera.Tool.exe, which creates the camera and reads its pictures.
 
 .PARAMETER Results
-Folder for the logs of Windows Installer and the pictures from the camera.
+Folder for the logs of Windows Installer, the pictures from the camera and those of the pages.
 #>
 #Requires -Version 7 -RunAsAdministrator
 param(
@@ -79,6 +79,27 @@ function Test-Locked([string]$File) {
         $false
     }
     catch [IO.IOException], [UnauthorizedAccessException] { $true }
+}
+
+function Get-Page {
+    $type = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ClassNameProperty, 'MsiDialogCloseClass')
+    [Windows.Automation.AutomationElement]::RootElement.FindFirst('Children', $type)
+}
+
+# Waits for a page of the installer with this text, saves a picture of it, and clicks a button there
+function Use-Page([string]$Text, [string]$Button) {
+    Wait-Until {
+        $script:page = Get-Page
+        if ($page) { $script:parts = @($page.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) }
+        $page -and ($parts.Current.Name -like "*$Text*") -and ($parts | Where-Object { $_.Current.Name -eq $Button -and $_.Current.IsEnabled })
+    } "there is a page with `"$Text`""
+    $place = $page.Current.BoundingRectangle
+    $picture = [Drawing.Bitmap]::new([int]$place.Width, [int]$place.Height)
+    [Drawing.Graphics]::FromImage($picture).CopyFromScreen([int]$place.X, [int]$place.Y, 0, 0, $picture.Size)
+    $script:pages++
+    $picture.Save("$Results\page-$pages.png")
+    $control = $parts | Where-Object { $_.Current.Name -eq $Button } | Select-Object -First 1
+    $control.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 
 function Confirm-Installed([version]$Expected) {
@@ -225,3 +246,33 @@ Confirm-That (-not (Test-Path $data)) 'the settings of the user are gone'
 Confirm-That ('OpenSourcePhoneWebcam' -notin (Get-Item $autostart).Property) 'the program no longer starts with Windows'
 Start-Service FrameServer
 Confirm-That ((Get-Service FrameServer).Status -eq 'Running') 'the camera service still runs'
+
+# From here on like a person in Austria, who clicks
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
+Set-Culture de-AT
+$pages = 0
+
+Step 'Installation page by page'
+$setup = Start-Process msiexec "/i `"$OlderInstaller`"" -PassThru
+Use-Page 'Dein Handy wird zur Webcam' 'Installieren'
+Use-Page 'Jetzt brauchst du noch die App auf deinem Handy' 'Schließen'
+Confirm-That ($setup.WaitForExit(30000) -and $setup.ExitCode -eq 0) 'the installer has ended'
+Confirm-Installed 0.0.1
+Wait-Until { Get-Process PhoneWebcam -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 } 'the program has started from the last page'
+
+Step 'Update page by page while the program runs'
+$setup = Start-Process msiexec "/i `"$Installer`"" -PassThru
+Use-Page 'Deine Einstellungen und gekoppelten Handys bleiben erhalten' 'Aktualisieren'
+Use-Page 'Diese Programme müssen geschlossen werden' 'OK'
+Use-Page 'Alles hat geklappt' 'Schließen'
+Confirm-That (-not ($parts.Current.Name -like '*App auf deinem Handy*')) 'it does not ask for the app on the phone again'
+Confirm-That ($setup.WaitForExit(30000) -and $setup.ExitCode -eq 0) 'the installer has ended'
+Confirm-Installed $version
+Wait-Until { Get-Process PhoneWebcam -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 } 'the new version has started from the last page'
+
+Step 'Removal as in the Windows settings while the program runs'
+$setup = Start-Process msiexec "/x $((Get-Entry).PSChildName)" -PassThru
+Use-Page 'Diese Programme müssen geschlossen werden' 'OK'
+Use-Page 'Alles hat geklappt' 'Schließen'
+Confirm-That ($setup.WaitForExit(30000) -and $setup.ExitCode -eq 0) 'the installer has ended'
+Confirm-That (-not (Get-Entry) -and -not (Test-Path $folder) -and -not (Test-Path $data)) 'the program and the settings of the user are gone'
