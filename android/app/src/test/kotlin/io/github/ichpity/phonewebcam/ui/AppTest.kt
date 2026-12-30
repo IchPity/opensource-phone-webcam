@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.content.Context
 import android.provider.Settings
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -340,6 +341,19 @@ class AppTest {
         show(DemoStates.live)
         compose.mainClock.advanceTimeBy(2 * DIM_AFTER_MILLIS)
         text(R.string.switch_off).assertIsDisplayed()
+    }
+
+    @Test
+    fun theScreenStaysOnNextToAnotherApp() {
+        shadowOf(compose.activity).setInMultiWindowMode(true)
+        show(DemoStates.live)
+        compose.mainClock.advanceTimeBy(2 * DIM_AFTER_MILLIS)
+        text(R.string.switch_off).assertIsDisplayed()
+
+        option(R.string.dim_screen).performClick()
+        text(R.string.dimmed_hint).assertIsDisplayed()
+        val brightness = compose.activity.window.attributes.screenBrightness
+        assertEquals(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE, brightness)
     }
 
     /** A hint appears only when there has been a reason for a moment. */

@@ -23,6 +23,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -111,12 +113,16 @@ private val PLACES = listOf(
 
 /**
  * The lowest brightness and no status bar, as long as this is on the screen. The navigation bar stays: without it,
- * Android covers the screen with an explanation, and leaving the app takes two swipes.
+ * Android covers the screen with an explanation, and leaving the app takes two swipes. On a split screen both belong to
+ * the other app as well, so nothing changes there.
  */
 @Composable
 private fun DarkWindow() {
-    val window = checkNotNull(LocalActivity.current).window
-    DisposableEffect(window) {
+    val activity = checkNotNull(LocalActivity.current)
+    val window = activity.window
+    val isAlone = key(LocalConfiguration.current) { !activity.isInMultiWindowMode }
+    DisposableEffect(window, isAlone) {
+        if (!isAlone) return@DisposableEffect onDispose {}
         val bars = WindowCompat.getInsetsController(window, window.decorView)
         bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         bars.hide(WindowInsetsCompat.Type.statusBars())
