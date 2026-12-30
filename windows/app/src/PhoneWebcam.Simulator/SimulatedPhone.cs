@@ -225,7 +225,7 @@ internal sealed class SimulatedPhone : IAsyncDisposable
         }
     }
 
-    /// <summary>All connections break without a word, as when the cable is pulled.</summary>
+    /// <summary>All connections break without a word, but new ones are welcome.</summary>
     public void DropConnections()
     {
         lock (_gate)
@@ -234,6 +234,17 @@ internal sealed class SimulatedPhone : IAsyncDisposable
             {
                 connection.Drop();
             }
+        }
+    }
+
+    /// <summary>Nobody can reach the phone any more, as if somebody had pulled out the cable. <see cref="SwitchOn"/> repairs it.</summary>
+    public void Vanish()
+    {
+        lock (_gate)
+        {
+            _listener?.Stop();
+            _listener = null;
+            DropConnections();
         }
     }
 

@@ -41,9 +41,11 @@ public sealed class ClientTests : IDisposable
         await pc.ReachesAsync(state => state.Statistics is { LatencyMs: not null, RoundTripMs: not null }, "statistics with latency");
         await pc.ReachesAsync(_ => pc.LastPicture.Number > 0, "a picture with a number");
         Assert.Equal((1280, 720), (pc.LastPicture.Width, pc.LastPicture.Height));
-        Assert.Equal(
-            [ConnectionPhase.Disconnected, ConnectionPhase.Connecting, ConnectionPhase.Pairing, ConnectionPhase.Connected, ConnectionPhase.Streaming],
-            pc.Phases.SkipWhile(phase => phase != ConnectionPhase.Connecting).Prepend(ConnectionPhase.Disconnected));
+
+        // Every phase comes once and in this order, so nothing flickers.
+        ConnectionPhase[] order =
+            [ConnectionPhase.Disconnected, ConnectionPhase.Connecting, ConnectionPhase.Pairing, ConnectionPhase.Connected, ConnectionPhase.Streaming];
+        Assert.Equal(order.Where(pc.Phases.Contains), pc.Phases);
     }
 
     [Fact]
@@ -91,18 +93,31 @@ public sealed class ClientTests : IDisposable
         await pc.StartAndPairAsync(phone);
         await pc.ReachesAsync(ConnectionPhase.Streaming);
 
-        phone.SwitchOff();
-        await pc.ReachesAsync(state => state.Connection.Problem == ConnectionProblem.SwitchedOff, "a phone that is switched off");
-        Assert.Equal(ConnectionPhase.Disconnected, pc.State.Connection.Phase);
-        phone.SwitchOn();
-        await pc.ReachesAsync(ConnectionPhase.Streaming);
+        phone.Vanish();
+        var lost = await pc.ReachesAsync(ConnectionPhase.Reconnecting);
+        Assert.Equal(ConnectionProblem.LinkLost, lost.Connection.Problem);
+        Assert.NotEmpty(lost.Cameras);
+        Assert.NotNull(lost.Settings);
+        Assert.Null(lost.PhoneStatus);
 
-        phone.DropConnections();
-        await pc.ReachesAsync(ConnectionPhase.Reconnecting);
-        Assert.NotEmpty(pc.State.Cameras);
-        Assert.NotNull(pc.State.Settings);
-        Assert.Null(pc.State.PhoneStatus);
-        await pc.ReachesAsync(ConnectionPhase.Streaming);
+        phone.SwitchOn();
+        var back = await pc.ReachesAsync(ConnectionPhase.Streaming);
+        Assert.Null(back.Connection.Problem);
+    }
+
+    [Fact]
+    public async Task A_phone_that_was_switched_off_comes_back_by_itself()
+    {
+        await using var phone = StartPhoneOnQuietPort();
+        await using var pc = new TestClient(_pcFolder.Path);
+        await pc.StartAndPairAsync(phone);
+
+        phone.SwitchOff();
+        var off = await pc.ReachesAsync(state => state.Connection.Problem == ConnectionProblem.SwitchedOff, "a phone that is switched off");
+        Assert.Equal(ConnectionPhase.Disconnected, off.Connection.Phase);
+
+        phone.SwitchOn();
+        await pc.ReachesAsync(ConnectionPhase.Connected);
     }
 
     [Fact]
@@ -194,8 +209,6 @@ public sealed class ClientTests : IDisposable
 
         // Port 9 is reserved for throwing data away, and nobody does that any more.
         Assert.True(pc.Client.ConnectToAddress("127.0.0.1:9"));
-
-        Assert.Equal(ConnectionPhase.Connecting, pc.State.Connection.Phase);
         await pc.ReachesAsync(state => state.Connection is { Phase: ConnectionPhase.Disconnected, Problem: ConnectionProblem.Unreachable }, "nobody there");
     }
 

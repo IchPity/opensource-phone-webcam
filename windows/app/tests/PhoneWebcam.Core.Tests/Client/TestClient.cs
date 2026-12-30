@@ -34,7 +34,7 @@ internal sealed class TestClient : IAsyncDisposable
     /// <summary>The number that is painted into the last picture, and its size.</summary>
     public (ushort? Number, int Width, int Height) LastPicture { get; private set; }
 
-    /// <summary>Every phase the user interface has seen, without repetitions.</summary>
+    /// <summary>The phases the user interface has seen, without repetitions. Very short ones may be missing.</summary>
     public IReadOnlyList<ConnectionPhase> Phases =>
         [.. _history.Select(state => state.Connection.Phase).Aggregate(new List<ConnectionPhase>(), (phases, phase) =>
         {
@@ -46,14 +46,23 @@ internal sealed class TestClient : IAsyncDisposable
             return phases;
         })];
 
-    public Task ReachesAsync(ConnectionPhase phase) => ReachesAsync(state => state.Connection.Phase == phase, phase.ToString());
+    /// <returns>The state in which this was the case. By now there may already be a newer one.</returns>
+    public Task<ClientState> ReachesAsync(ConnectionPhase phase) => ReachesAsync(state => state.Connection.Phase == phase, phase.ToString());
 
-    public async Task ReachesAsync(Func<ClientState, bool> condition, string what)
+    /// <inheritdoc cref="ReachesAsync(ConnectionPhase)"/>
+    /// <param name="condition">Has to stay true until somebody changes something, because this only looks now and then.</param>
+    public async Task<ClientState> ReachesAsync(Func<ClientState, bool> condition, string what)
     {
         using var patience = new CancellationTokenSource(Patience);
-        while (!condition(State))
+        while (true)
         {
-            Assert.False(patience.IsCancellationRequested, $"Never reached: {what}. Now: {State.Connection}");
+            var state = State;
+            if (condition(state))
+            {
+                return state;
+            }
+
+            Assert.False(patience.IsCancellationRequested, $"Never reached: {what}. Now: {state.Connection}");
             await Task.Delay(10);
         }
     }
