@@ -154,6 +154,7 @@ object ErrorCode {
     const val PAIRING_FAILED = "pairing_failed"
     const val BUSY = "busy"
     const val UNSUPPORTED_SETTING = "unsupported_setting"
+    const val INTERNAL = "internal"
 }
 
 object ByeReason {

@@ -67,6 +67,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 import java.security.GeneralSecurityException
 import java.security.ProviderException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
 
 /**
@@ -114,6 +115,7 @@ internal class Engine(private val context: Context) : WebcamEngine {
     private var invitation: QrCode.Invitation? = null
 
     private var session: PcConnection? = null
+    private val waitingRequests = AtomicInteger()
 
     /** The PC has sent `start`. */
     private var isStarted = false
@@ -418,7 +420,13 @@ internal class Engine(private val context: Context) : WebcamEngine {
         }
 
         override fun onRequest(session: PcConnection, message: Message) {
-            handler.post { if (session === this@Engine.session) answer(session, message) }
+            if (waitingRequests.incrementAndGet() > MOST_WAITING_REQUESTS) {
+                session.end(Message.Error(ErrorCode.INTERNAL, "Too many requests at once", fatal = true))
+            }
+            handler.post {
+                waitingRequests.decrementAndGet()
+                if (session === this@Engine.session) answer(session, message)
+            }
         }
 
         override fun onSessionEnded(session: PcConnection) {
@@ -625,6 +633,9 @@ internal class Engine(private val context: Context) : WebcamEngine {
         const val TURNING_STATUS_MS = 100
         const val TICK_MS = 66L
         const val RETRY_MS = 3000L
+
+        /** Far more than somebody with a mouse can cause while the engine is busy for a moment. */
+        const val MOST_WAITING_REQUESTS = 300
 
         /** While a slider moves there are many changes in a row. */
         const val SAVE_DELAY_MS = 300L

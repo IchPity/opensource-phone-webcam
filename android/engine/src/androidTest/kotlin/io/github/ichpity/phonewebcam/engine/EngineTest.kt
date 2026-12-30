@@ -22,6 +22,7 @@ import io.github.ichpity.phonewebcam.protocol.TestIdentity
 import io.github.ichpity.phonewebcam.protocol.TestPc
 import io.github.ichpity.phonewebcam.protocol.Thermal
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -246,6 +247,21 @@ class EngineTest {
         }
         assertEquals(30, pc.await<Message.Status> { it.problem == null && it.thermal == Thermal.NORMAL }.fps)
         pc.awaitVideo()
+    }
+
+    @Test
+    fun aFloodOfRequestsOnlyEndsTheSession() {
+        val flooding = connect()
+        val request = Packet.control(Message.ChangeSettings(JsonObject(mapOf("zoom" to JsonPrimitive("x".repeat(20_000))))))
+        try {
+            repeat(5000) { flooding.send(request) }
+            throw AssertionError("Nobody stops the flood")
+        } catch (_: IOException) {
+            // The phone has closed the connection.
+        }
+        await("the session has ended") { it.pc == null }
+        connect().await<Message.Capabilities>()
+        assertTrue(engine.state.value.on)
     }
 
     @Test
