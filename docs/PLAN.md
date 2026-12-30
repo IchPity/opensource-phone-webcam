@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 1 | Virtual camera (C++) | Windows programs show the picture it gets, or a placeholder | In progress |
 | 2 | Desktop program feeds the virtual camera | A picture sent by a normal program appears in the camera | In progress |
-| 3 | Android app streams over USB (`adb forward`) | The phone picture runs in the preview on the PC and latency is measured | In progress |
+| 3 | Android app streams over USB (through adb) | The phone picture runs in the preview on the PC and latency is measured | In progress |
 | 4 | Connect all parts | The phone picture appears in a video call (first usable version) | Open |
 | 5 | Wi-Fi | QR code pairing, encryption and discovery work | In progress |
 | 6 | Controls | Camera switching, resolution, frame rate, phone position and reconnecting work | In progress |
@@ -25,7 +25,7 @@ The parts are built at the same time against fixed interfaces:
 
 | Topic | Decision | Reason |
 |---|---|---|
-| USB | ADB port forwarding first | Quick to build; needs USB debugging. Android Open Accessory may follow |
+| USB | Through the adb server first | Quick to build; needs USB debugging. Android Open Accessory may follow |
 | Protocol | Length-prefixed packets over TCP | One protocol for both transports. RTP over UDP only if measurements show TCP is not enough |
 | Encryption | TLS with pinned certificates, over USB as well | One code path, and other programs on the PC or phone cannot listen in |
 | Pairing | Compare a code, or scan a QR code | Works without a server and without accounts |

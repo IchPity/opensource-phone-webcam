@@ -74,9 +74,13 @@ internal sealed class PcConnection(Socket socket, SimulatedPhone phone, DeviceId
         catch (Exception exception) when (exception is IOException or SocketException or AuthenticationException
                                               or OperationCanceledException or ProtocolException or ObjectDisposedException)
         {
-            phone.Report(exception is ProtocolException
-                ? $"Connection closed: {exception.Message}"
-                : $"Connection closed: {Log.Describe(exception)}");
+            // Over USB, the PC looks now and then which phone is there, and leaves without a word.
+            if (PcName.Length > 0 || exception is not IOException)
+            {
+                phone.Report(exception is ProtocolException
+                    ? $"Connection closed: {exception.Message}"
+                    : $"Connection closed: {Log.Describe(exception)}");
+            }
         }
         finally
         {

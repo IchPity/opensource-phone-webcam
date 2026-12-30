@@ -1,6 +1,7 @@
 using PhoneWebcam.Core.Protocol;
 using PhoneWebcam.Core.Session;
 using PhoneWebcam.Core.Storage;
+using PhoneWebcam.Core.Usb;
 
 namespace PhoneWebcam.Core.Client;
 
@@ -112,6 +113,7 @@ internal sealed class PhoneDirectory(SettingsStore settings, Action changed)
                 Name = phone.Name,
                 Model = phone.Model,
                 Address = (route as NetworkRoute)?.Lasting.Address ?? other.Address,
+                UsbSerial = (route as UsbRoute)?.Serial ?? other.UsbSerial,
                 LastUsed = DateTimeOffset.UtcNow,
             }),
         ]);

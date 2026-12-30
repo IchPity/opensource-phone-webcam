@@ -20,6 +20,10 @@ internal sealed class TestClient : IAsyncDisposable
             DataFolder = folder,
             PipeName = $"PhoneWebcam.Tests.{Guid.NewGuid():N}",
 
+            // The tests must not find the real phones of this PC.
+            AdbPort = 0,
+            AdbFolders = [],
+
             // There is no such DLL, so the tests never show a camera to other programs.
             CameraClassId = Guid.NewGuid().ToString("B"),
             CameraGrace = TimeSpan.FromMilliseconds(500),

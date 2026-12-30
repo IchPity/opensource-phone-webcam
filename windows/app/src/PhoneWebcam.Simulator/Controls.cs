@@ -26,7 +26,10 @@ internal sealed class Controls(SimulatedPhone phone, Action<string> write)
         new("bye", ConsoleKey.B, "Disconnect the PC on the phone", (phone, _) => phone.Disconnect()),
         new("unpair", ConsoleKey.U, "Forget all PCs", (phone, _) => phone.ForgetPcs()),
         new("drop", ConsoleKey.X, "Break the connection without a word", (phone, _) => phone.DropConnections()),
-        new("vanish", ConsoleKey.V, "Pull the cable: the phone is gone until it is switched on again", (phone, _) => phone.Vanish()),
+        new("vanish", ConsoleKey.V, "Leave the network: the phone is gone until it is switched on again", (phone, _) => phone.Vanish()),
+        new("plug", ConsoleKey.P, "Plug in the cable, see --usb", (phone, _) => SetCable(phone, UsbCable.Allowed)),
+        new("unplug", ConsoleKey.L, "Pull it out", (phone, _) => SetCable(phone, null)),
+        new("forbid", null, "Plug it in, but do not allow USB debugging", (phone, _) => SetCable(phone, UsbCable.NotAllowed)),
         new("off", ConsoleKey.D0, "Switch the app off", (phone, _) => phone.SwitchOff()),
         new("on", ConsoleKey.D1, "Switch it on again", (phone, _) => phone.SwitchOn()),
         new("problem", ConsoleKey.E, "Next problem with the camera, or none", (phone, _) => phone.Problem = NextProblem(phone.Problem)),
@@ -141,6 +144,9 @@ internal sealed class Controls(SimulatedPhone phone, Action<string> write)
         double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number)
             ? number
             : throw new FormatException("This needs a number of degrees");
+
+    private static void SetCable(SimulatedPhone phone, string? state) =>
+        (phone.Cable ?? throw new FormatException("There is only a cable with --usb")).State = state;
 
     private static void Scan(SimulatedPhone phone, string text)
     {

@@ -194,12 +194,10 @@ internal sealed class PhoneLink : ISessionListener
         {
             return null;
         }
-        catch (SocketException exception)
+        catch (RouteException exception)
         {
-            _context.Log.Info($"Cannot connect over {Route.Link}: {Log.Describe(exception)}");
-            return exception.SocketErrorCode == SocketError.AccessDenied
-                ? ConnectionProblem.LocalNetworkBlocked
-                : ConnectionProblem.Unreachable;
+            _context.Log.Info($"Cannot connect over {Route.Link}: {exception.Problem}, {Log.Describe(exception.InnerException ?? exception)}");
+            return exception.Problem;
         }
         catch (Exception exception)
         {

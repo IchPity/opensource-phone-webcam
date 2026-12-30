@@ -4,6 +4,7 @@ using PhoneWebcam.Core.Client;
 using PhoneWebcam.Core.Protocol;
 using PhoneWebcam.Core.Session;
 using PhoneWebcam.Core.Storage;
+using PhoneWebcam.Core.Usb;
 using PhoneWebcam.Core.Video;
 
 namespace PhoneWebcam.Core;
@@ -27,6 +28,7 @@ public sealed class WebcamClient : IWebcamClient
     private readonly PreviewFeed _preview;
     private readonly FramePipeServer _frames;
     private readonly VirtualCamera _camera;
+    private readonly UsbSearch _usb;
     private readonly StateStore _state;
     private readonly CancellationTokenSource _stopping = new();
     private readonly Timer _ticking;
@@ -56,6 +58,8 @@ public sealed class WebcamClient : IWebcamClient
         _state = new StateStore(Build, _log);
         _connections = new ConnectionManager(
             context, cameraUse, () => _settings.Current.Options, () => _invitation?.Secret, _state.Refresh);
+        var adb = new AdbProgram([Path.Combine(setup.DataFolder, AdbProgram.FolderName), .. setup.AdbFolders], _log);
+        _usb = new UsbSearch(new AdbServer(setup.AdbPort), adb, _directory, () => _connections.Current?.Route, setup.SearchPause, _log, OnChanged);
         _state.Refresh();
     }
 
@@ -87,6 +91,7 @@ public sealed class WebcamClient : IWebcamClient
         _connections.Start(identity);
         _frames.Start();
         _camera.Start();
+        _usb.Start(identity);
         _previewing = Task.Run(() => _preview.RunAsync(_stopping.Token));
         _ticking.Change(Tick, Tick);
 
@@ -173,7 +178,7 @@ public sealed class WebcamClient : IWebcamClient
     {
         await _stopping.CancelAsync().ConfigureAwait(false);
         await _ticking.DisposeAsync().ConfigureAwait(false);
-        await Task.WhenAll(_connections.StopAsync(), _frames.StopAsync(), _camera.StopAsync()).ConfigureAwait(false);
+        await Task.WhenAll(_connections.StopAsync(), _frames.StopAsync(), _camera.StopAsync(), _usb.StopAsync()).ConfigureAwait(false);
         await _previewing.ConfigureAwait(false);
         _settings.Dispose();
         if (_identity is { IsCompletedSuccessfully: true } identity)
@@ -256,6 +261,7 @@ public sealed class WebcamClient : IWebcamClient
             PhoneStatus = link.Status,
             Statistics = link.Statistics,
             VirtualCamera = DescribeCamera(),
+            Adb = _usb.State,
             Options = _settings.Current.Options,
         };
     }

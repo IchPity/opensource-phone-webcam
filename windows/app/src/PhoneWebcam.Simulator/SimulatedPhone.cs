@@ -74,6 +74,21 @@ internal sealed class SimulatedPhone : IAsyncDisposable
     /// <summary>The code on the screen of the phone while it waits for its user.</summary>
     public string? PairingCode { get; private set; }
 
+    /// <summary>Whether the app is switched on.</summary>
+    public bool IsOn
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _listener is not null;
+            }
+        }
+    }
+
+    /// <summary>The cable to the PC, if there is one, see <see cref="FakeAdbServer"/>.</summary>
+    public UsbCable? Cable { get; set; }
+
     /// <summary>The PC in the session. Null if there is none.</summary>
     public string? ConnectedPc
     {

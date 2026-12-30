@@ -16,14 +16,17 @@ internal sealed class PcSide : IAsyncDisposable
 
     private readonly WebcamClient _client;
     private readonly Action<string> _write;
+    private readonly bool _hasCable;
     private string? _connection;
     private string? _camera;
     private long _lastSummary;
 
-    public PcSide(string folder, Action<string> write)
+    /// <param name="adbPort">Where the simulator plays the adb server. Without a cable, this must not touch real phones of this PC.</param>
+    public PcSide(string folder, int? adbPort, Action<string> write)
     {
         _write = write;
-        _client = new WebcamClient(new ClientSetup { DataFolder = folder });
+        _hasCable = adbPort is not null;
+        _client = new WebcamClient(new ClientSetup { DataFolder = folder, AdbPort = adbPort ?? 0, AdbFolders = [] });
         _client.StateChanged += OnStateChanged;
     }
 
@@ -32,7 +35,20 @@ internal sealed class PcSide : IAsyncDisposable
     public async Task<bool> StartAsync(int phonePort, CancellationToken cancellationToken)
     {
         await _client.StartAsync();
-        _client.ConnectToAddress($"127.0.0.1:{phonePort}");
+        if (_hasCable)
+        {
+            while (!_client.State.Phones.Any(phone => phone.Routes is [{ State: RouteState.Ready }, ..]))
+            {
+                await Task.Delay(50, cancellationToken);
+            }
+
+            _client.Connect(_client.State.Phones[0].Id);
+        }
+        else
+        {
+            _client.ConnectToAddress($"127.0.0.1:{phonePort}");
+        }
+
         if (!await ShowsPicturesAsync(cancellationToken))
         {
             return false;

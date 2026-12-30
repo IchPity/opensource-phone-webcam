@@ -38,6 +38,13 @@ if (commandLine.Invitation is { } invitation && !phone.Scan(invitation))
 }
 
 Write($"{commandLine.Phone.Name} waits on 127.0.0.1:{phone.Port}");
+await using var adb = commandLine.AdbPort is { } port ? new FakeAdbServer(port) : null;
+if (adb is not null)
+{
+    adb.Plug(phone);
+    Write($"It is on a cable. The adb server listens on port {adb.Port}");
+}
+
 var controls = new Controls(phone, Write);
 if (!commandLine.HasPc)
 {
@@ -46,7 +53,7 @@ if (!commandLine.HasPc)
 }
 
 using var pcFolder = new TemporaryFolder();
-await using var pc = new PcSide(pcFolder.Path, Write);
+await using var pc = new PcSide(pcFolder.Path, adb?.Port, Write);
 try
 {
     if (await pc.StartAsync(phone.Port, time.Token))

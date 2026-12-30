@@ -3,6 +3,12 @@ using System.Net.Sockets;
 
 namespace PhoneWebcam.Core.Client;
 
+/// <summary>The phone cannot be reached this way.</summary>
+internal sealed class RouteException(ConnectionProblem problem, Exception? cause = null) : Exception(problem.ToString(), cause)
+{
+    public ConnectionProblem Problem => problem;
+}
+
 /// <summary>A way to reach a phone.</summary>
 /// <param name="Address">For the user interface.</param>
 internal abstract record PhoneRoute(Link Link, string Address)
@@ -11,7 +17,7 @@ internal abstract record PhoneRoute(Link Link, string Address)
     public const int FirstPort = 47653;
     public const int LastPort = 47657;
 
-    /// <exception cref="SocketException">The phone cannot be reached.</exception>
+    /// <exception cref="RouteException"/>
     /// <exception cref="OperationCanceledException">The caller has lost interest.</exception>
     public abstract Task<Stream> OpenAsync(CancellationToken cancellationToken);
 }
@@ -71,7 +77,8 @@ internal sealed record NetworkRoute(IPAddress Host, int? Port)
             }
         }
 
-        throw problem!;
+        throw new RouteException(
+            problem!.SocketErrorCode == SocketError.AccessDenied ? ConnectionProblem.LocalNetworkBlocked : ConnectionProblem.Unreachable, problem);
     }
 
     private static void DisposeLater(IEnumerable<Task<Socket>> attempts)

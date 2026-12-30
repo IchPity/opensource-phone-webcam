@@ -4,7 +4,7 @@ Version 1. This document is the contract between the Android app ("phone") and t
 
 ## Overview
 
-- The phone listens, the PC connects. `adb forward` works in this direction, and the PC needs no inbound firewall rule.
+- The phone listens, the PC connects. This is the direction in which adb can reach a phone on a cable, and the PC needs no inbound firewall rule.
 - One TCP connection carries everything, always inside TLS, over USB as well as Wi-Fi.
 - One PC at a time.
 - The phone is the source of truth for all settings. The PC asks for changes, the phone answers with what is in effect.
@@ -15,12 +15,16 @@ Version 1. This document is the contract between the Android app ("phone") and t
 
 | | USB | Wi-Fi |
 |---|---|---|
-| Address | `127.0.0.1`, port from `adb forward tcp:0 tcp:<phone port>` | Address and port from DNS-SD, or typed in by the user |
+| Address | The phone port, through a tunnel of the adb server | Address and port from DNS-SD, or typed in by the user |
 | Phone listens on | loopback | all interfaces, only if the user allowed Wi-Fi |
 
 The phone uses TCP port **47653**. If it is taken, the phone tries 47654 to 47657, and the PC tries the same range over USB.
 
-`adb forward` accepts connections even when nothing listens on the phone. A connection that closes before the TLS handshake finishes means "app not switched on", not an error.
+Over USB the PC asks the adb server on `127.0.0.1:5037` for a tunnel: `host:transport:<serial number>`, then `tcp:<phone port>` on the same connection, each with its length in front as four hexadecimal digits. After the second `OKAY` the connection leads to the phone. `FAIL` means that nothing listens at this port. If that is so for the whole range, the app is not switched on, which is not an error. Nothing has to be set up or removed on the PC for this.
+
+To see which phone is on the cable and whether its app is switched on, the PC connects from time to time, finishes the TLS handshake, and leaves without sending `hello`. The phone ignores such visits: it shows nothing and keeps nothing about them.
+
+For tests by hand, `adb forward tcp:47653 tcp:47653` makes the phone reachable at `127.0.0.1:47653`. adb accepts connections there even when nothing listens on the phone, and closes them again before the TLS handshake finishes.
 
 Both sides set `TCP_NODELAY`. The phone limits its send buffer to 256 KiB, so that a slow link becomes visible as a growing queue instead of hidden delay.
 

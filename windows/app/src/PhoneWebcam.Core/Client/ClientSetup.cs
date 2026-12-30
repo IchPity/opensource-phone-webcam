@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using PhoneWebcam.Core.Camera;
 using PhoneWebcam.Core.Session;
+using PhoneWebcam.Core.Usb;
 
 namespace PhoneWebcam.Core.Client;
 
@@ -18,12 +19,19 @@ internal sealed record ClientSetup
 
     public SessionLimits Limits { get; init; } = new();
 
+    /// <summary>Where the adb server listens.</summary>
+    public int AdbPort { get; init; } =
+        int.TryParse(Environment.GetEnvironmentVariable(AdbProgram.PortVariable), out var port) ? port : 5037;
+
+    /// <summary>Where to look for adb if no server is running, apart from the data folder.</summary>
+    public IReadOnlyList<string> AdbFolders { get; init; } = AdbProgram.UsualFolders;
+
     /// <summary>How long the camera of the phone stays on after its last use, so that switching between programs is quick.</summary>
     public TimeSpan CameraGrace { get; init; } = TimeSpan.FromSeconds(5);
 
     /// <summary>After this time, a lost connection counts as ended. The search for the phone goes on quietly.</summary>
     public TimeSpan ReconnectPatience { get; init; } = TimeSpan.FromMinutes(1);
 
-    /// <summary>Between two attempts on the same route that nobody has asked for.</summary>
+    /// <summary>Between two attempts on the same route that nobody has asked for, and between two looks at the phones on a cable.</summary>
     public TimeSpan SearchPause { get; init; } = TimeSpan.FromSeconds(10);
 }

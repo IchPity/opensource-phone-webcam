@@ -27,6 +27,8 @@ internal sealed record CommandLine
           --temporary           Be a new phone that forgets everything at the end
           --no-sensor           The phone cannot tell how it is held
           --version-range <n-m> Protocol versions of the phone, for example 2-3 (default: 1-1)
+          --usb <port>          Put the phone on a cable: play the adb server on this port, 0 for any free one.
+                                The Windows program uses it if ANDROID_ADB_SERVER_PORT is set to the same number
           --with-pc             Play the PC as well, without a window: a new phone and a new PC pair by themselves,
                                 and the virtual camera appears if its DLL is registered. Writes Ready as soon as
                                 pictures arrive. From then on the phone only films while a program uses the camera.
@@ -44,6 +46,9 @@ internal sealed record CommandLine
     public bool IsTemporary { get; private init; }
 
     public bool HasPc { get; private init; }
+
+    /// <summary>Where to play the adb server. Null if there is no cable.</summary>
+    public int? AdbPort { get; private init; }
 
     public string? Invitation { get; private init; }
 
@@ -71,6 +76,7 @@ internal sealed record CommandLine
                 "--scan" => result with { Invitation = Value() },
                 "--data" => result with { Phone = result.Phone with { Folder = Path.GetFullPath(Value()) } },
                 "--temporary" => result with { IsTemporary = true },
+                "--usb" => result with { AdbPort = Number(name, Value(), 0, 65535) },
                 "--with-pc" => result with { IsTemporary = true, HasPc = true },
                 "--mode" => result with { Phone = result.Phone with { Settings = Mode(Value()) } },
                 "--no-sensor" => result with { Phone = result.Phone with { HasSensor = false } },
