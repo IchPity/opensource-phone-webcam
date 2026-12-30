@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.sp
 
 /** The colors of the project, see assets/README.md. The Windows app uses the same ones. */
@@ -22,7 +23,7 @@ fun PhoneWebcamTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable
     CompositionLocalProvider(LocalStateColors provides if (dark) DarkStateColors else LightStateColors) {
         MaterialTheme(
             colorScheme = if (dark) DarkColors else LightColors,
-            typography = AppTypography,
+            typography = if (veryLargeFont()) LargeTypography else UsualTypography,
             content = content,
         )
     }
@@ -129,19 +130,30 @@ private val DarkStateColors = StateColors(
 
 private val LocalStateColors = staticCompositionLocalOf { LightStateColors }
 
-/** The font of the system, which people may have chosen themselves, with a few clear steps. */
-private val AppTypography = Typography(
-    displayLarge = TextStyle(
-        fontSize = 64.sp,
-        lineHeight = 72.sp,
-        fontWeight = FontWeight.Medium,
-        fontFeatureSettings = "tnum",
-    ),
-    headlineMedium = TextStyle(fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold),
-    titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),
-    titleMedium = TextStyle(fontSize = 17.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 23.sp),
-    bodyMedium = TextStyle(fontSize = 15.sp, lineHeight = 21.sp),
-    labelLarge = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
-    labelMedium = TextStyle(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium),
-)
+/**
+ * The font of the system, which people may have chosen themselves, with a few clear steps.
+ *
+ * @param hyphens whether long words may be divided
+ */
+private fun typography(hyphens: Hyphens): Typography {
+    val body = TextStyle(hyphens = hyphens)
+    val title = body.copy(fontWeight = FontWeight.SemiBold)
+    return Typography(
+        displayLarge = TextStyle(
+            fontSize = 64.sp,
+            lineHeight = 72.sp,
+            fontWeight = FontWeight.Medium,
+            fontFeatureSettings = "tnum",
+        ),
+        headlineMedium = title.copy(fontSize = 28.sp, lineHeight = 34.sp),
+        titleLarge = title.copy(fontSize = 22.sp, lineHeight = 28.sp),
+        titleMedium = title.copy(fontSize = 17.sp, lineHeight = 23.sp),
+        bodyLarge = body.copy(fontSize = 16.sp, lineHeight = 23.sp),
+        bodyMedium = body.copy(fontSize = 15.sp, lineHeight = 21.sp),
+        labelLarge = title.copy(fontSize = 15.sp, lineHeight = 20.sp),
+        labelMedium = body.copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium),
+    )
+}
+
+private val UsualTypography = typography(Hyphens.None)
+private val LargeTypography = typography(Hyphens.Auto)

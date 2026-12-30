@@ -119,9 +119,9 @@ private fun Question(request: PairingRequest, modifier: Modifier) {
 
 @Composable
 private fun Answers(ready: Boolean, onAnswer: (allow: Boolean) -> Unit) {
-    Row(Modifier.padding(top = 24.dp), Arrangement.spacedBy(12.dp)) {
+    EqualGrid(minElementWidth = 90.dp, Modifier.padding(top = 24.dp)) {
         for ((allow, label) in listOf(false to R.string.deny, true to R.string.allow)) {
-            OutlinedButton({ onAnswer(allow) }, Modifier.weight(1f).heightIn(min = 56.dp), enabled = ready) {
+            OutlinedButton({ onAnswer(allow) }, Modifier.heightIn(min = 56.dp), enabled = ready) {
                 Text(stringResource(label), textAlign = TextAlign.Center)
             }
         }

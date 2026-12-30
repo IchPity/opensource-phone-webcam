@@ -139,7 +139,8 @@ private fun Poster(
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = words)
                 }
             }
-            Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) { corner() }
+            // Always above the drawing, never above the words.
+            Box(Modifier.align(if (sideBySide) Alignment.TopStart else Alignment.TopEnd).padding(8.dp)) { corner() }
         }
     }
 }

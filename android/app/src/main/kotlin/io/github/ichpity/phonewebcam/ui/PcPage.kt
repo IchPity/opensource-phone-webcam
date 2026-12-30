@@ -61,11 +61,11 @@ private fun Connected(pc: ConnectedPc, onDisconnect: () -> Unit) {
     Section(pc.name) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             PlainIcon(pc.link.icon)
-            Text(
-                stringResource(if (pc.link == Link.USB) R.string.connected_usb else R.string.connected_wifi),
+            WordsWithButton(
+                { Text(stringResource(if (pc.link == Link.USB) R.string.connected_usb else R.string.connected_wifi)) },
+                { OutlinedButton(onDisconnect) { Text(stringResource(R.string.disconnect)) } },
                 Modifier.weight(1f),
             )
-            OutlinedButton(onDisconnect) { Text(stringResource(R.string.disconnect)) }
         }
     }
 }
@@ -129,15 +129,19 @@ private fun PairedPcs(pcs: List<PairedPc>, onForget: (PairedPc) -> Unit) {
         pcs.forEachIndexed { index, pc ->
             if (index > 0) HorizontalDivider()
             val remove = stringResource(R.string.paired_remove_named, pc.name)
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(pc.name, style = MaterialTheme.typography.titleMedium)
-                    Explanation(pc.lastConnectedText())
-                }
-                TextButton({ removing = pc.id }, Modifier.semantics { contentDescription = remove }) {
-                    Text(stringResource(R.string.paired_remove))
-                }
-            }
+            WordsWithButton(
+                {
+                    Column {
+                        Text(pc.name, style = MaterialTheme.typography.titleMedium)
+                        Explanation(pc.lastConnectedText())
+                    }
+                },
+                {
+                    TextButton({ removing = pc.id }, Modifier.semantics { contentDescription = remove }) {
+                        Text(stringResource(R.string.paired_remove))
+                    }
+                },
+            )
         }
     }
     val pc = pcs.find { it.id == removing } ?: return

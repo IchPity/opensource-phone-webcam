@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- &#173; marks where a long word may be broken if the font is very large. Nobody sees it otherwise. -->
+
     <!-- First start -->
     <string name="welcome_title">Dein Handy wird zur Webcam für deinen PC</string>
     <string name="welcome_privacy">Bild und Ton bekommen nur PCs, die du erlaubst. Kein Konto, keine Cloud.</string>
     <string name="welcome_camera">Kamera</string>
     <string name="welcome_camera_reason">Damit der PC ein Bild bekommt.</string>
-    <string name="welcome_notifications">Benachrichtigungen</string>
+    <string name="welcome_notifications">Benach&#173;richtigungen</string>
     <string name="welcome_notifications_reason">Damit du siehst, dass die Webcam an ist, während du eine andere App benutzt.</string>
     <string name="welcome_permissions">Android fragt dich gleich, ob die App das darf:</string>
     <string name="welcome_continue">Weiter</string>
@@ -37,14 +39,14 @@
     <string name="microphone_wanted">%1$s möchte auch Ton. Schalte dafür das Mikrofon ein.</string>
     <string name="microphone_ready">Startet, sobald am PC ein Programm zuhört.</string>
     <string name="microphone_on">%1$s hört dich.</string>
-    <string name="microphone_silenced">Stumm: Es läuft ein Anruf, eine andere App benutzt es, oder der „Mikrofonzugriff“ ist für das ganze Handy aus.</string>
+    <string name="microphone_silenced">Stumm: Es läuft ein Anruf, eine andere App benutzt es, oder der „Mikrofon&#173;zugriff“ ist für das ganze Handy aus.</string>
     <string name="microphone_failed">Das Mikrofon reagiert nicht. Schalte es aus und wieder ein.</string>
     <string name="microphone_is_on">Das Mikrofon ist an</string>
 
     <!-- Problems -->
     <string name="problem_title">Kein Bild</string>
     <string name="problem_camera_in_use">Eine andere App benutzt die Kamera. Schließ sie, dann kommt das Bild zurück.</string>
-    <string name="problem_camera_disabled">Die Kamera ist für das ganze Handy gesperrt. Schalte in den Datenschutzeinstellungen den „Kamerazugriff“ ein.</string>
+    <string name="problem_camera_disabled">Die Kamera ist für das ganze Handy gesperrt. Schalte in den Einstellungen den „Kamera&#173;zugriff“ ein.</string>
     <string name="problem_camera_permission">Die App darf die Kamera nicht benutzen.</string>
     <string name="problem_camera_failed">Die Kamera reagiert nicht. Wenn ein neuer Versuch nicht hilft, starte das Handy neu.</string>
     <string name="problem_encoder_failed">Das Handy schafft diese Bildqualität nicht.</string>
@@ -68,7 +70,7 @@
     <string name="hint_other_position">Das Bild ist für eine andere Lage des Handys gedreht.</string>
     <string name="hint_crooked">Das Handy lehnt schräg, deshalb ist das Bild schief.</string>
     <string name="hint_no_network">Die App darf das lokale Netzwerk nicht benutzen, deshalb geht nur das Kabel.</string>
-    <string name="hint_no_notifications">Ohne Benachrichtigungen siehst du nicht, dass die Webcam an ist, während du eine andere App benutzt.</string>
+    <string name="hint_no_notifications">Ohne Benach&#173;richtigungen siehst du nicht, dass die Webcam an ist, während du eine andere App benutzt.</string>
     <string name="hint_warm">Das Handy ist warm. Bis es abkühlt, sendet es höchstens 30 Bilder pro Sekunde.</string>
     <string name="hint_hot">Das Handy ist heiß und sendet weniger Bilder, bis es abgekühlt ist.</string>
     <string name="allow">Erlauben</string>
@@ -78,7 +80,7 @@
     <string name="blocked_title">Erlaube es in den Einstellungen</string>
     <string name="blocked_camera">Wenn Android nicht mehr fragt, kannst du es dort erlauben: Tippe auf „Berechtigungen“, dann auf „Kamera“.</string>
     <string name="blocked_microphone">Wenn Android nicht mehr fragt, kannst du es dort erlauben: Tippe auf „Berechtigungen“, dann auf „Mikrofon“.</string>
-    <string name="blocked_notifications">Wenn Android nicht mehr fragt, kannst du die Benachrichtigungen dort einschalten.</string>
+    <string name="blocked_notifications">Wenn Android nicht mehr fragt, kannst du die Benach&#173;richtigungen dort einschalten.</string>
     <string name="blocked_network">Wenn Android nicht mehr fragt, kannst du es dort erlauben: Tippe auf „Berechtigungen“, dann auf „Geräte in der Nähe“.</string>
 
     <!-- Pages below the picture -->
@@ -166,7 +168,7 @@
     <string name="wifi_scan">Scanne den QR-Code, den Phone Webcam am PC zeigt.</string>
     <string name="wifi_type">Oder tippe am PC diese Adresse ein:</string>
     <string name="wifi_missing">Das Handy ist mit keinem WLAN verbunden.</string>
-    <string name="wifi_settings">WLAN-Einstellungen</string>
+    <string name="wifi_settings">WLAN auswählen</string>
     <string name="wifi_reason_title">Phone Webcam möchte mit deinem PC sprechen</string>
     <string name="wifi_reason">Android fragt gleich nach dem Zugriff auf Geräte in deinem Netz. Die App nutzt ihn nur, damit dein PC das Handy findet und sich verbinden kann.</string>
     <string name="wifi_reason_continue">Weiter</string>
@@ -189,12 +191,12 @@
     <!-- USB step by step -->
     <string name="usb_title">Mit dem USB-Kabel verbinden</string>
     <string name="usb_intro">Das musst du nur einmal machen. Die ersten zwei Schritte sind in den Einstellungen des Handys.</string>
-    <string name="usb_step_developer">Entwickleroptionen einschalten</string>
-    <string name="usb_step_developer_text">Suche unter „Über das Telefon“ den Punkt „Build-Nummer“ und tippe siebenmal darauf. Bei Samsung steht er unter „Softwareinformationen“.</string>
+    <string name="usb_step_developer">Entwickler&#173;optionen einschalten</string>
+    <string name="usb_step_developer_text">Suche unter „Über das Telefon“ den Punkt „Build-Nummer“ und tippe siebenmal darauf. Bei Samsung steht er unter „Software&#173;informationen“.</string>
     <string name="usb_step_developer_open">„Über das Telefon“ öffnen</string>
     <string name="usb_step_debugging">USB-Debugging einschalten</string>
-    <string name="usb_step_debugging_text">„USB-Debugging“ findest du weiter unten in den Entwickleroptionen.</string>
-    <string name="usb_step_debugging_open">Entwickleroptionen öffnen</string>
+    <string name="usb_step_debugging_text">„USB-Debugging“ findest du weiter unten in den Entwickler&#173;optionen.</string>
+    <string name="usb_step_debugging_open">Entwickler&#173;optionen öffnen</string>
     <string name="usb_step_cable">Kabel anstecken</string>
     <string name="usb_step_cable_text">Das Handy fragt „USB-Debugging zulassen?“. Hake „Von diesem Computer immer zulassen“ an und tippe auf „Zulassen“.</string>
     <string name="usb_step_pc">Phone Webcam am PC starten</string>

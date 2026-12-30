@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -95,7 +97,7 @@ fun MainScreen(
             contents = listOf(
                 {
                     StatusBand(status, onHelp, compact = sideBySide) { colors ->
-                        if (sideBySide) Buttons(onDim, onSwitchOff, colors.button, colors.content)
+                        if (sideBySide) Buttons(onDim, onSwitchOff, colors.button, colors.content, veryLargeFont())
                     }
                 },
                 picture,
@@ -112,7 +114,8 @@ private val Stacked = MultiContentMeasurePolicy { (band, picture, controls, bar)
     val width = constraints.maxWidth
     val height = constraints.maxHeight
     val asNeeded = Constraints(minWidth = width, maxWidth = width, maxHeight = height)
-    val bandPart = band.first().measure(asNeeded)
+    // Long words in the band scroll, so that there is always room for the rest.
+    val bandPart = band.first().measure(asNeeded.copy(maxHeight = height / 2))
     val barPart = bar.first().measure(asNeeded)
     val free = (height - bandPart.height - barPart.height).coerceAtLeast(0)
     // On a small screen or with a large font, the picture leaves some room for the controls.
@@ -130,7 +133,7 @@ private val Stacked = MultiContentMeasurePolicy { (band, picture, controls, bar)
 private val SideBySide = MultiContentMeasurePolicy { (band, picture, controls, _), constraints ->
     val width = constraints.maxWidth
     val height = constraints.maxHeight
-    val bandPart = band.first().measure(Constraints(minWidth = width, maxWidth = width, maxHeight = height))
+    val bandPart = band.first().measure(Constraints(minWidth = width, maxWidth = width, maxHeight = height * 3 / 5))
     val free = (height - bandPart.height).coerceAtLeast(0)
     val controlsWidth = (width * 2 / 5).coerceIn(300.dp.roundToPx(), 440.dp.roundToPx())
     val picturePart = picture.first().measure(Constraints.fixed(width - controlsWidth, free))
@@ -168,17 +171,26 @@ private fun StatusBand(
             Arrangement.spacedBy(14.dp),
             Alignment.CenterVertically,
         ) {
-            PlainIcon(status.icon, Modifier.size(28.dp))
-            val words = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+            val nextToTitle = if (compact) Modifier else Modifier.align(Alignment.Top).padding(top = 3.dp)
+            PlainIcon(status.icon, nextToTitle.size(28.dp))
+            // The button stays in sight, only the words scroll if there is too little room.
+            val words = Modifier
+                .verticalScroll(rememberScrollState())
+                .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
             if (compact) {
-                FlowRow(Modifier.weight(1f).then(words), Arrangement.spacedBy(14.dp)) {
-                    BandTitle(status, Modifier.alignByBaseline(), compact = true)
-                    Text(status.text.get(), Modifier.alignByBaseline())
-                }
-                status.help?.let { BandButton(it, colors, onHelp) }
+                WordsWithButton(
+                    words = {
+                        FlowRow(words, Arrangement.spacedBy(14.dp)) {
+                            BandTitle(status, Modifier.alignByBaseline(), compact = true)
+                            Text(status.text.get(), Modifier.alignByBaseline())
+                        }
+                    },
+                    button = { Box { status.help?.let { BandButton(it, colors, onHelp) } } },
+                    Modifier.weight(1f),
+                )
             } else {
                 Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-                    Column(words) {
+                    Column(Modifier.weight(1f, fill = false).then(words)) {
                         BandTitle(status, compact = false)
                         Text(status.text.get())
                     }
@@ -223,7 +235,13 @@ private fun BottomBar(onDim: () -> Unit, onSwitchOff: () -> Unit) {
             Alignment.CenterVertically,
         ) {
             val colors = MaterialTheme.colorScheme
-            Buttons(onDim, onSwitchOff, colors.surfaceVariant, colors.onSurface, Modifier.weight(1f, fill = false))
+            Buttons(
+                onDim,
+                onSwitchOff,
+                colors.surfaceVariant,
+                colors.onSurface,
+                modifier = Modifier.weight(1f, fill = false),
+            )
         }
     }
 }
@@ -231,6 +249,7 @@ private fun BottomBar(onDim: () -> Unit, onSwitchOff: () -> Unit) {
 /**
  * Darken the screen, and switch off.
  *
+ * @param onlyIcons no words, because there is no room for them
  * @param modifier for the second one, which gives way if the font is large
  */
 @Composable
@@ -239,14 +258,18 @@ private fun RowScope.Buttons(
     onSwitchOff: () -> Unit,
     background: Color,
     content: Color,
+    onlyIcons: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
-    FilledTonalIconButton(
-        onDim,
-        Modifier.size(56.dp),
-        colors = IconButtonDefaults.filledTonalIconButtonColors(background, content),
-    ) {
+    val iconColors = IconButtonDefaults.filledTonalIconButtonColors(background, content)
+    FilledTonalIconButton(onDim, Modifier.size(56.dp), colors = iconColors) {
         Icon(painterResource(R.drawable.ic_dark), stringResource(R.string.dim_screen))
+    }
+    if (onlyIcons) {
+        FilledTonalIconButton(onSwitchOff, Modifier.size(56.dp), colors = iconColors) {
+            Icon(painterResource(R.drawable.ic_power), stringResource(R.string.switch_off))
+        }
+        return
     }
     FilledTonalButton(
         onSwitchOff,
@@ -321,20 +344,26 @@ private fun HintBar(hint: Hint, onHelp: (Help) -> Unit, onDismiss: () -> Unit) {
             Alignment.CenterVertically,
         ) {
             PlainIcon(hint.icon)
-            Text(
-                stringResource(hint.text),
-                Modifier.weight(1f).padding(vertical = 8.dp),
-                style = MaterialTheme.typography.bodyMedium,
+            WordsWithButton(
+                words = {
+                    Text(
+                        stringResource(hint.text),
+                        Modifier.padding(vertical = 8.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                },
+                button = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        hint.help?.let { BandButton(it, colors, onHelp) }
+                        if (hint.canBeDismissed) {
+                            IconButton(onDismiss) {
+                                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close))
+                            }
+                        }
+                    }
+                },
+                Modifier.weight(1f),
             )
-            hint.help?.let {
-                FilledTonalButton(
-                    { onHelp(it) },
-                    colors = ButtonDefaults.filledTonalButtonColors(colors.content, colors.background),
-                ) { Text(stringResource(it.label)) }
-            }
-            if (hint.canBeDismissed) {
-                IconButton(onDismiss) { Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close)) }
-            }
         }
     }
 }

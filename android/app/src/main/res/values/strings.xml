@@ -46,7 +46,7 @@
     <!-- Problems -->
     <string name="problem_title">No picture</string>
     <string name="problem_camera_in_use">Another app is using the camera. Close it, then the picture comes back.</string>
-    <string name="problem_camera_disabled">The camera is blocked for the whole phone. Switch on “Camera access” in the privacy settings.</string>
+    <string name="problem_camera_disabled">The camera is blocked for the whole phone. Switch on “Camera access” in the settings.</string>
     <string name="problem_camera_permission">The app is not allowed to use the camera.</string>
     <string name="problem_camera_failed">The camera does not respond. If trying again does not help, restart the phone.</string>
     <string name="problem_encoder_failed">The phone cannot handle this picture quality.</string>
@@ -168,7 +168,7 @@
     <string name="wifi_scan">Scan the QR code that Phone Webcam shows on the PC.</string>
     <string name="wifi_type">Or type in this address on the PC:</string>
     <string name="wifi_missing">The phone is not connected to a Wi-Fi network.</string>
-    <string name="wifi_settings">Wi-Fi settings</string>
+    <string name="wifi_settings">Choose Wi-Fi</string>
     <string name="wifi_reason_title">Phone Webcam wants to talk to your PC</string>
     <string name="wifi_reason">Android asks for access to devices nearby in your network. The app only uses it so that your PC can find the phone and connect to it.</string>
     <string name="wifi_reason_continue">Continue</string>

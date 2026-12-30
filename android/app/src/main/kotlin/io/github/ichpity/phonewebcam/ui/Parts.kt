@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -28,17 +29,20 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,7 +58,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import io.github.ichpity.phonewebcam.R
 
 /** An icon next to words that already say the same, so it stays silent in TalkBack. */
@@ -76,6 +82,38 @@ fun ButtonLabel(@DrawableRes icon: Int, text: String) {
 @Composable
 @ReadOnlyComposable
 fun veryLargeFont(): Boolean = LocalDensity.current.fontScale >= 1.5f
+
+/**
+ * Words with a button beside them. If that leaves too little room for the words, because of a small screen or a large
+ * font, the button moves below them.
+ */
+@Composable
+fun WordsWithButton(words: @Composable () -> Unit, button: @Composable () -> Unit, modifier: Modifier = Modifier) {
+    val comfortable = 130.dp * LocalDensity.current.fontScale
+    Layout(listOf(words, button), modifier) { (words, button), constraints ->
+        val gap = 12.dp.roundToPx()
+        val below = 4.dp.roundToPx()
+        val width = constraints.maxWidth
+        val buttonPart = button.first().measure(Constraints(maxWidth = width))
+        val beside = width - gap - buttonPart.width
+        val needed = maxOf(words.first().minIntrinsicWidth(Constraints.Infinity), comfortable.roundToPx())
+        if (beside >= minOf(needed, words.first().maxIntrinsicWidth(Constraints.Infinity))) {
+            val wordsPart = words.first().measure(Constraints(maxWidth = beside, maxHeight = constraints.maxHeight))
+            val height = maxOf(wordsPart.height, buttonPart.height)
+            layout(width, height) {
+                wordsPart.placeRelative(0, (height - wordsPart.height) / 2)
+                buttonPart.placeRelative(width - buttonPart.width, (height - buttonPart.height) / 2)
+            }
+        } else {
+            val forWords = Constraints(maxWidth = width, maxHeight = constraints.maxHeight)
+            val wordsPart = words.first().measure(forWords.offset(vertical = -(buttonPart.height + below)))
+            layout(width, wordsPart.height + below + buttonPart.height) {
+                wordsPart.placeRelative(0, 0)
+                buttonPart.placeRelative(0, wordsPart.height + below)
+            }
+        }
+    }
+}
 
 /** A group of controls with a title. */
 @Composable
@@ -167,19 +205,25 @@ fun <T> Choices(
     }
 }
 
+/** An [EqualGrid] of which one option is selected. */
+@Composable
+fun OptionGrid(minOptionWidth: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    EqualGrid(minOptionWidth, modifier.selectableGroup(), content)
+}
+
 /**
- * Options of the same size, side by side. If they become too narrow, because of a small screen or a large font,
+ * Elements of the same size, side by side. If they become too narrow, because of a small screen or a large font,
  * they move to two columns or below each other.
  */
 @Composable
-fun OptionGrid(minOptionWidth: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val minWidth = minOptionWidth * LocalDensity.current.fontScale.coerceAtLeast(1f)
-    Layout(content, modifier.fillMaxWidth().selectableGroup()) { measurables, constraints ->
+fun EqualGrid(minElementWidth: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val minWidth = minElementWidth * LocalDensity.current.fontScale.coerceAtLeast(1f)
+    Layout(content, modifier.fillMaxWidth()) { measurables, constraints ->
         val gap = 8.dp.roundToPx()
         val fitting = ((constraints.maxWidth + gap) / (minWidth.roundToPx() + gap)).coerceAtLeast(1)
         val count = measurables.size
         if (count == 0) return@Layout layout(constraints.maxWidth, 0) {}
-        // Only full rows, a single option in the last row would look lost.
+        // Only full rows, a single element in the last row would look lost.
         val columns = (minOf(count, fitting) downTo 1).first { count % it == 0 }
         val width = (constraints.maxWidth - gap * (columns - 1)) / columns
         val rows = measurables.chunked(columns).map { row ->
@@ -189,7 +233,7 @@ fun OptionGrid(minOptionWidth: Dp, modifier: Modifier = Modifier, content: @Comp
         layout(constraints.maxWidth, rows.sumOf { it.first().height } + gap * (rows.size - 1)) {
             var y = 0
             for (row in rows) {
-                row.forEachIndexed { column, option -> option.placeRelative(column * (width + gap), y) }
+                row.forEachIndexed { column, element -> element.placeRelative(column * (width + gap), y) }
                 y += row.first().height + gap
             }
         }
@@ -223,6 +267,7 @@ fun SwitchRow(
 }
 
 /** A slider with its name, its value in words, and a way back to the normal value. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ValueSlider(
     title: String,
@@ -236,17 +281,19 @@ fun ValueSlider(
 ) {
     Column(modifier.fillMaxWidth()) {
         ValueHeader(title, valueText, onReset)
+        val touches = remember { MutableInteractionSource() }
         Slider(
             value,
             onChange,
-            Modifier
-                .semantics {
-                    contentDescription = title
-                    stateDescription = valueText
-                }
-                .heightIn(min = 48.dp),
-            valueRange = range,
+            Modifier.semantics {
+                contentDescription = title
+                stateDescription = valueText
+            },
+            interactionSource = touches,
             steps = steps,
+            // The usual one is 44 dp high, which is a little too small for a finger.
+            thumb = { SliderDefaults.Thumb(touches, thumbSize = DpSize(4.dp, 48.dp)) },
+            valueRange = range,
         )
     }
 }
