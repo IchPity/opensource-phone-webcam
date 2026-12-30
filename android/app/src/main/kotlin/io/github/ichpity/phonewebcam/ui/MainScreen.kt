@@ -41,7 +41,6 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -85,6 +84,7 @@ fun MainScreen(
     onDim: () -> Unit,
     onSwitchOff: () -> Unit,
     picture: @Composable () -> Unit,
+    microphone: @Composable () -> Unit,
     pageContent: @Composable () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -99,7 +99,7 @@ fun MainScreen(
                     }
                 },
                 picture,
-                { Controls(hint, roomForHint, page, onPage, onHelp, onDismissHint, sideBySide, pageContent) },
+                { Controls(microphone, hint, roomForHint, page, onPage, onHelp, onDismissHint, sideBySide, pageContent) },
                 { if (!sideBySide) BottomBar(onDim, onSwitchOff) },
             ),
             modifier = Modifier.fillMaxSize(),
@@ -259,13 +259,15 @@ private fun RowScope.Buttons(
 }
 
 /**
- * A hint if there is one, the names of the pages, and the page itself. Everything scrolls, the names stay on top.
+ * The microphone, a hint if there is one, the names of the pages, and the page itself. Everything scrolls, the names
+ * stay on top.
  *
  * @param roomForHint the hint stays on top as well. Otherwise it would leave too little of a small screen
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Controls(
+    microphone: @Composable () -> Unit,
     hint: Hint?,
     roomForHint: Boolean,
     page: Page,
@@ -279,16 +281,13 @@ private fun Controls(
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val hintScrolls = hint != null && !roomForHint
-    LaunchedEffect(hintScrolls) {
-        // The list keeps showing what it showed before, so a new first line would stay out of sight.
-        if (hintScrolls && list.firstVisibleItemScrollOffset == 0) list.animateScrollToItem(0)
-    }
     LazyColumn(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(sides)),
         list,
         contentPadding = PaddingValues(bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        item("microphone") { microphone() }
         if (hint != null && hintScrolls) item("hint") { HintBar(hint, onHelp, onDismissHint) }
         stickyHeader("pages") {
             Column(Modifier.animateContentSize()) {
@@ -296,7 +295,8 @@ private fun Controls(
                 PageNames(page) {
                     onPage(it)
                     // Every page starts at its top, also if the last one was scrolled.
-                    scope.launch { list.scrollToItem(0) }
+                    val top = if (hintScrolls) 2 else 1
+                    if (list.firstVisibleItemIndex >= top) scope.launch { list.scrollToItem(top) }
                 }
             }
         }

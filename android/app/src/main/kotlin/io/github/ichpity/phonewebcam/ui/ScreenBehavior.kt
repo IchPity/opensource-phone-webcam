@@ -98,7 +98,7 @@ fun Modifier.watchUse(rest: Rest, state: EngineState): Modifier {
             }
         }
     }
-    val awake = state.on && (state.streaming || !rest.unused)
+    val awake = state.on && (state.isLive || !rest.unused)
     return if (awake) watched.keepScreenOn() else watched
 }
 

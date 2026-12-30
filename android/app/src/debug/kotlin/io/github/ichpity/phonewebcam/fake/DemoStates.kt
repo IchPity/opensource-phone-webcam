@@ -10,6 +10,7 @@ import io.github.ichpity.phonewebcam.protocol.CameraInfo
 import io.github.ichpity.phonewebcam.protocol.CameraKind
 import io.github.ichpity.phonewebcam.protocol.ExposureRange
 import io.github.ichpity.phonewebcam.protocol.Facing
+import io.github.ichpity.phonewebcam.protocol.MicrophoneState
 import io.github.ichpity.phonewebcam.protocol.Position
 import io.github.ichpity.phonewebcam.protocol.StreamProblem
 import io.github.ichpity.phonewebcam.protocol.Thermal
@@ -63,6 +64,7 @@ object DemoStates {
     val wifi = ready.copy(wifiAllowed = true, addresses = listOf(ADDRESS))
     val connected = ready.copy(pc = ConnectedPc("office", PC, Link.USB))
     val live = connected.copy(streaming = true, measuredFps = 30.0, bitrate = 4000)
+    val sound = live.copy(microphoneAllowed = true, microphone = MicrophoneState.ON, soundWanted = true)
     val pairing = wifi.copy(pairedPcs = emptyList(), pairing = PairingRequest(PC, "048213", Link.WIFI))
 
     /** By name, to open them from the command line, see [io.github.ichpity.phonewebcam.DemoActivity]. */
@@ -74,6 +76,12 @@ object DemoStates {
         "expected" to wifi.copy(expectedPc = PC),
         "connected" to connected,
         "live" to live,
+        "sound" to sound,
+        "sound_only" to sound.copy(streaming = false),
+        "sound_wanted" to live.copy(soundWanted = true),
+        "microphone_ready" to live.copy(microphoneAllowed = true, microphone = MicrophoneState.READY),
+        "microphone_silenced" to sound.copy(microphone = MicrophoneState.SILENCED),
+        "microphone_failed" to sound.copy(microphone = MicrophoneState.FAILED),
         "pairing" to pairing,
         "in_use" to live.copy(streaming = false, problem = StreamProblem.CAMERA_IN_USE),
         "disabled" to live.copy(streaming = false, problem = StreamProblem.CAMERA_DISABLED),

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -43,7 +45,7 @@ import kotlinx.coroutines.delay
  * it moves now and then, so that nothing burns in. One tap anywhere brings everything back.
  */
 @Composable
-fun DimScreen(status: Status, onWakeUp: () -> Unit) {
+fun DimScreen(status: Status, microphoneOn: Boolean, onWakeUp: () -> Unit) {
     DarkWindow()
     BackHandler(onBack = onWakeUp)
     var place by remember { mutableIntStateOf(0) }
@@ -74,7 +76,16 @@ fun DimScreen(status: Status, onWakeUp: () -> Unit) {
                 Modifier.widthIn(max = 360.dp).semantics(mergeDescendants = true) {},
                 Arrangement.spacedBy(14.dp),
             ) {
-                PlainIcon(status.icon, Modifier.padding(top = 4.dp).size(28.dp))
+                Column(Modifier.padding(top = 4.dp), Arrangement.spacedBy(8.dp)) {
+                    PlainIcon(status.icon, Modifier.size(28.dp))
+                    if (microphoneOn) {
+                        Icon(
+                            painterResource(R.drawable.ic_microphone),
+                            stringResource(R.string.microphone_is_on),
+                            Modifier.size(28.dp),
+                        )
+                    }
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(status.title.get(), style = MaterialTheme.typography.headlineMedium)
                     Text(status.text.get())

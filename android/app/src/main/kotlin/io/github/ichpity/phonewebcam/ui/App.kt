@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ichpity.phonewebcam.engine.EngineState
 import io.github.ichpity.phonewebcam.engine.WebcamEngine
+import io.github.ichpity.phonewebcam.protocol.MicrophoneState
 import io.github.ichpity.phonewebcam.protocol.Orientation
 import io.github.ichpity.phonewebcam.protocol.SettingsChange
 import io.github.ichpity.phonewebcam.protocol.StreamSettings
@@ -55,6 +56,11 @@ fun PhoneWebcamApp(engine: WebcamEngine, memory: Memory) {
     fun allowWifi(allowed: Boolean) {
         if (allowed && Permission.LOCAL_NETWORK !in permissions) askingForNetwork = true
         else engine.setWifiAllowed(allowed)
+    }
+
+    fun allowMicrophone(allowed: Boolean) {
+        if (allowed) permissions.ask(Permission.MICROPHONE) { if (it) engine.setMicrophoneAllowed(true) }
+        else engine.setMicrophoneAllowed(false)
     }
 
     fun help(help: Help) {
@@ -98,7 +104,8 @@ fun PhoneWebcamApp(engine: WebcamEngine, memory: Memory) {
                         permissions.ask(Permission.NOTIFICATIONS, explain = false) { memory.welcomed = true }
                     }
                 }
-                rest.dimmed -> DimScreen(statusOf(state), rest::wakeUp)
+                rest.dimmed ->
+                    DimScreen(statusOf(state), state.microphone == MicrophoneState.ON, rest::wakeUp)
                 screen == Screen.SCAN ->
                     ScanScreen(!state.cameraActive, engine::acceptQrCode) { screen = Screen.MAIN }
                 screen == Screen.USB_STEPS -> UsbSteps { screen = Screen.MAIN }
@@ -120,6 +127,11 @@ fun PhoneWebcamApp(engine: WebcamEngine, memory: Memory) {
                         lasting(
                             hintOf(state, Permission.NOTIFICATIONS in permissions || memory.withoutNotifications, crooked),
                         ),
+                        microphone = {
+                            // The user may have taken the permission away in the settings.
+                            val allowed = state.microphoneAllowed && Permission.MICROPHONE in permissions
+                            MicrophoneRow(state, allowed, engine::microphoneLevel, ::allowMicrophone)
+                        },
                         ::help,
                         onDismissHint = { memory.withoutNotifications = true },
                         rest::dim,
@@ -172,6 +184,7 @@ private fun OnScreen(
     state: EngineState,
     angle: () -> Double?,
     hint: Hint?,
+    microphone: @Composable () -> Unit,
     onHelp: (Help) -> Unit,
     onDismissHint: () -> Unit,
     onDim: () -> Unit,
@@ -202,6 +215,7 @@ private fun OnScreen(
                 }.takeIf { page == Page.POSITION },
             )
         },
+        microphone,
     ) {
         when (page) {
             Page.POSITION -> PositionPage(state, angle, engine::change)

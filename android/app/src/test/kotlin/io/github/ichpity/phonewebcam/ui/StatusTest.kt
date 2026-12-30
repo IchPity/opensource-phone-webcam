@@ -1,7 +1,9 @@
 package io.github.ichpity.phonewebcam.ui
 
+import io.github.ichpity.phonewebcam.R
 import io.github.ichpity.phonewebcam.engine.ServerProblem
 import io.github.ichpity.phonewebcam.fake.DemoStates
+import io.github.ichpity.phonewebcam.protocol.MicrophoneState
 import io.github.ichpity.phonewebcam.protocol.Orientation
 import io.github.ichpity.phonewebcam.protocol.Position
 import io.github.ichpity.phonewebcam.protocol.StreamProblem
@@ -13,10 +15,29 @@ import org.junit.Test
 
 class StatusTest {
     @Test
-    fun onlyAStreamCountsAsLive() {
-        for ((name, state) in DemoStates.all) {
-            assertEquals(name, state.streaming, statusOf(state).tone == Tone.LIVE)
-        }
+    fun pictureAndSoundCountAsLive() {
+        val live = DemoStates.all.filterValues { statusOf(it).tone == Tone.LIVE }.keys
+        val expected = DemoStates.all.filterValues { it.streaming || it.microphone == MicrophoneState.ON }.keys
+        assertEquals(expected, live)
+        assertEquals(R.string.live_text, statusOf(DemoStates.live).text.id)
+        assertEquals(R.string.live_text_with_sound, statusOf(DemoStates.sound).text.id)
+        assertEquals(R.string.live_text_only_sound, statusOf(DemoStates.sound.copy(streaming = false)).text.id)
+    }
+
+    @Test
+    fun theMicrophoneSaysWhatItDoes() {
+        fun says(state: MicrophoneState, allowed: Boolean = true, wanted: Boolean = false) =
+            microphoneStatusOf(DemoStates.live.copy(microphone = state, soundWanted = wanted), allowed)
+
+        assertEquals(MicrophoneStatus(Words(R.string.microphone_off)), says(MicrophoneState.OFF, allowed = false))
+        assertEquals(
+            MicrophoneStatus(Words(R.string.microphone_wanted, DemoStates.PC), isNotice = true),
+            says(MicrophoneState.OFF, allowed = false, wanted = true),
+        )
+        assertEquals(MicrophoneStatus(Words(R.string.microphone_ready)), says(MicrophoneState.READY))
+        assertEquals(MicrophoneStatus(Words(R.string.microphone_on, DemoStates.PC)), says(MicrophoneState.ON))
+        assertEquals(MicrophoneStatus(Words(R.string.microphone_silenced), true), says(MicrophoneState.SILENCED))
+        assertEquals(MicrophoneStatus(Words(R.string.microphone_failed), true), says(MicrophoneState.FAILED))
     }
 
     @Test

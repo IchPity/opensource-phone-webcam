@@ -16,6 +16,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -23,6 +25,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -41,8 +44,10 @@ import io.github.ichpity.phonewebcam.engine.PairingRequest
 import io.github.ichpity.phonewebcam.fake.DemoStates
 import io.github.ichpity.phonewebcam.fake.FakeWebcamEngine
 import io.github.ichpity.phonewebcam.protocol.Framing
+import io.github.ichpity.phonewebcam.protocol.MicrophoneState
 import io.github.ichpity.phonewebcam.protocol.Orientation
 import io.github.ichpity.phonewebcam.protocol.Position
+import io.github.ichpity.phonewebcam.protocol.StreamProblem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -109,7 +114,7 @@ class AppTest {
     fun switchesOffWhileLive() {
         show(DemoStates.live)
         text(R.string.live_title).assertIsDisplayed()
-        compose.onNodeWithText(app.getString(R.string.live_text, DemoStates.PC)).assertIsDisplayed()
+        textWithPc(R.string.live_text).assertIsDisplayed()
         tap(R.string.switch_off)
         assertFalse(state.on)
         text(R.string.off_title).assertIsDisplayed()
@@ -236,6 +241,51 @@ class AppTest {
     }
 
     @Test
+    fun theMicrophoneIsOffUntilTheUserSwitchesItOn() {
+        show(DemoStates.live.copy(soundWanted = true))
+        assertEquals(emptyList<String>(), permissions.asked)
+        microphone().assertIsOff()
+        textWithPc(R.string.microphone_wanted).assertIsDisplayed()
+
+        microphone().performClick().assertIsOn()
+        assertEquals(listOf(Manifest.permission.RECORD_AUDIO), permissions.asked)
+        assertTrue(state.microphoneAllowed)
+        textWithPc(R.string.microphone_on).assertIsDisplayed()
+        textWithPc(R.string.live_text_with_sound).assertIsDisplayed()
+
+        microphone().performClick().assertIsOff()
+        assertFalse(state.microphoneAllowed)
+        textWithPc(R.string.live_text).assertIsDisplayed()
+        microphone().performClick().assertIsOn()
+        assertEquals("once is enough", 1, permissions.asked.size)
+    }
+
+    @Test
+    fun whoDeniesTheMicrophoneIsShownTheWay() {
+        permissions.allow = false
+        show(DemoStates.live)
+        microphone().performClick().assertIsOff()
+        assertFalse(state.microphoneAllowed)
+        text(R.string.blocked_microphone).assertIsDisplayed()
+        tap(R.string.open_settings)
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, shadowOf(app).nextStartedActivity.action)
+    }
+
+    @Test
+    fun withoutItsPermissionTheMicrophoneCountsAsOff() {
+        show(DemoStates.live.copy(microphoneAllowed = true, microphone = MicrophoneState.READY))
+        microphone().assertIsOff().performClick().assertIsOn()
+        assertEquals(listOf(Manifest.permission.RECORD_AUDIO), permissions.asked)
+    }
+
+    @Test
+    fun theDarkScreenShowsThatTheMicrophoneIsOn() {
+        show(DemoStates.sound.copy(streaming = false, problem = StreamProblem.CAMERA_IN_USE))
+        option(R.string.dim_screen).performClick()
+        option(R.string.microphone_is_on).assertIsDisplayed()
+    }
+
+    @Test
     fun onlyThePcOnTheScreenIsAllowed() {
         show(DemoStates.pairing)
         val stranger = PairingRequest(DemoStates.PC, "917350", Link.WIFI)
@@ -299,6 +349,10 @@ class AppTest {
     }
 
     private fun text(@StringRes id: Int) = compose.onNodeWithText(app.getString(id))
+
+    private fun textWithPc(@StringRes id: Int) = compose.onNodeWithText(app.getString(id, DemoStates.PC), substring = true)
+
+    private fun microphone() = compose.onNode(hasText(app.getString(R.string.microphone)) and isToggleable())
 
     private fun inDialog(@StringRes text: Int) =
         compose.onNode(hasText(app.getString(text)) and hasAnyAncestor(isDialog()))

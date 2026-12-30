@@ -29,6 +29,7 @@ import io.github.ichpity.phonewebcam.R
 @SuppressLint("InlinedApi")
 enum class Permission(val id: String, private val since: Int, @StringRes val howToAllow: Int) {
     CAMERA(Manifest.permission.CAMERA, 0, R.string.blocked_camera),
+    MICROPHONE(Manifest.permission.RECORD_AUDIO, 0, R.string.blocked_microphone),
     NOTIFICATIONS(
         Manifest.permission.POST_NOTIFICATIONS,
         Build.VERSION_CODES.TIRAMISU,

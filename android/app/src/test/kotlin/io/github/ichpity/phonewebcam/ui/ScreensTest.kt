@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.hardware.display.DisplayManager
+import android.view.Display
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
@@ -13,10 +15,12 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.core.graphics.createBitmap
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -25,6 +29,7 @@ import io.github.ichpity.phonewebcam.engine.EngineState
 import io.github.ichpity.phonewebcam.fake.DemoStates
 import io.github.ichpity.phonewebcam.fake.FakeWebcamEngine
 import io.github.ichpity.phonewebcam.protocol.Position
+import io.github.ichpity.phonewebcam.protocol.angle
 import io.github.ichpity.phonewebcam.showApp
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -47,6 +52,7 @@ class ScreensTest(private val device: String, private val qualifiers: String, pr
     val compose = createEmptyComposeRule()
 
     private val app: Application = ApplicationProvider.getApplicationContext()
+    private val display = app.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
     private val pictures = File("build/reports/screens/$device")
     private val findings = sortedSetOf<String>()
     private lateinit var window: View
@@ -57,6 +63,7 @@ class ScreensTest(private val device: String, private val qualifiers: String, pr
         RuntimeEnvironment.setFontScale(fontScale)
         shadowOf(app).grantPermissions(
             Manifest.permission.CAMERA,
+            Manifest.permission.RECORD_AUDIO,
             Manifest.permission.POST_NOTIFICATIONS,
             Manifest.permission.HIDE_OVERLAY_WINDOWS,
         )
@@ -82,13 +89,17 @@ class ScreensTest(private val device: String, private val qualifiers: String, pr
         }
         screen("pairing", DemoStates.pairing)
         screen("dimmed", DemoStates.live) { tap(R.string.dim_screen) }
+        // Upside down, or on its other side.
+        shadowOf(display).setRotation((display.rotation + 2) % 4)
+        screen("turned_around", DemoStates.live)
+        screen("turned_around_leaning", DemoStates.live.copy(angle = 345.0)) { waitForHint() }
         assertEquals("", findings.joinToString("\n"))
     }
 
     private fun screen(name: String, state: EngineState, firstStart: Boolean = false, action: () -> Unit = {}) {
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
-                activity.showApp(FakeWebcamEngine(state), Memory(activity).apply { welcomed = !firstStart })
+                activity.showApp(FakeWebcamEngine(state.heldLikeTheScreen()), Memory(activity).apply { welcomed = !firstStart })
                 window = activity.window.decorView
             }
             compose.waitForIdle()
@@ -98,6 +109,14 @@ class ScreensTest(private val device: String, private val qualifiers: String, pr
             checkEverything(name)
         }
         ShadowDialog.reset()
+    }
+
+    /** The phone lies in the way in which its screen can be read. The [DemoStates] are all upright. */
+    private fun EngineState.heldLikeTheScreen(): EngineState {
+        val measured = angle ?: return this
+        val upright = (4 - display.rotation) % 4 * 90.0
+        val held = Position.entries.first { it.angle == upright }
+        return copy(position = held, angle = (measured + upright) % 360)
     }
 
     /** Checks what is on the screen, scrolls on, and checks again until the end. */
@@ -128,7 +147,12 @@ class ScreensTest(private val device: String, private val qualifiers: String, pr
     private fun tap(@StringRes text: Int) = tap(app.getString(text))
 
     private fun tap(text: String) {
-        val node = compose.onNode((hasText(text) or hasContentDescription(text)) and hasClickAction())
+        val element = (hasText(text) or hasContentDescription(text)) and hasClickAction()
+        val node = compose.onNode(element)
+        if (compose.onAllNodes(element).fetchSemanticsNodes().isEmpty()) {
+            // On a small screen with a large font it may be further down.
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(element)
+        }
         runCatching { node.performScrollTo() }
         node.performClick()
         compose.waitForIdle()

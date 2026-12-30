@@ -4,7 +4,7 @@
 
     <!-- First start -->
     <string name="welcome_title">Your phone becomes the webcam of your PC</string>
-    <string name="welcome_privacy">The picture only goes to PCs that you allow. No account, no cloud.</string>
+    <string name="welcome_privacy">Picture and sound only go to PCs that you allow. No account, no cloud.</string>
     <string name="welcome_camera">Camera</string>
     <string name="welcome_camera_reason">So that the PC gets a picture.</string>
     <string name="welcome_notifications">Notifications</string>
@@ -14,7 +14,7 @@
 
     <!-- Switched off -->
     <string name="off_title">The webcam is off</string>
-    <string name="off_text">Nobody can see you.</string>
+    <string name="off_text">Nobody can see or hear you.</string>
     <string name="switch_on">Switch on</string>
     <string name="switch_off">Switch off</string>
 
@@ -27,10 +27,21 @@
     <string name="connected_text">The picture starts as soon as a program on the PC uses the camera.</string>
     <string name="live_title">Live</string>
     <string name="live_text">%1$s is receiving your picture.</string>
-    <string name="live_text_nobody">The PC is receiving your picture.</string>
+    <string name="live_text_with_sound">%1$s is receiving picture and sound.</string>
+    <string name="live_text_only_sound">%1$s is receiving your sound.</string>
     <string name="picture">Live picture, as the PC gets it</string>
     <string name="dim_screen">Dim screen</string>
     <string name="dimmed_hint">Tap to wake up</string>
+
+    <!-- Microphone -->
+    <string name="microphone">Microphone</string>
+    <string name="microphone_off">The PC only gets the picture.</string>
+    <string name="microphone_wanted">%1$s would like sound as well. Switch the microphone on for that.</string>
+    <string name="microphone_ready">Starts as soon as a program on the PC listens.</string>
+    <string name="microphone_on">%1$s can hear you.</string>
+    <string name="microphone_silenced">Silent: there is a phone call, another app is using it, or “Microphone access” is switched off for the whole phone.</string>
+    <string name="microphone_failed">The microphone does not respond. Switch it off and on again.</string>
+    <string name="microphone_is_on">The microphone is on</string>
 
     <!-- Problems -->
     <string name="problem_title">No picture</string>
@@ -68,6 +79,7 @@
     <!-- Permission that Android no longer asks for -->
     <string name="blocked_title">Allow it in the settings</string>
     <string name="blocked_camera">If Android no longer asks, you can allow it there: tap “Permissions”, then “Camera”.</string>
+    <string name="blocked_microphone">If Android no longer asks, you can allow it there: tap “Permissions”, then “Microphone”.</string>
     <string name="blocked_notifications">If Android no longer asks, you can switch the notifications on there.</string>
     <string name="blocked_network">If Android no longer asks, you can allow it there: tap “Permissions”, then “Nearby devices”.</string>
 
@@ -195,7 +207,7 @@
     <!-- Pairing -->
     <string name="pairing_title">%1$s wants to connect</string>
     <string name="pairing_question">Does the PC show the same number?</string>
-    <string name="pairing_text">Only allow it if both numbers are the same. From then on this PC gets your picture whenever the webcam is on.</string>
+    <string name="pairing_text">Only allow it if both numbers are the same. From then on this PC gets your picture whenever the webcam is on, and your sound if the microphone is on as well.</string>
 
     <!-- QR code -->
     <string name="scan_text">Point the camera at the QR code on the PC.</string>

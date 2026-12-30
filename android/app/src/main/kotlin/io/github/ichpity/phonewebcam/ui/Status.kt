@@ -9,6 +9,7 @@ import io.github.ichpity.phonewebcam.R
 import io.github.ichpity.phonewebcam.engine.EngineState
 import io.github.ichpity.phonewebcam.engine.Link
 import io.github.ichpity.phonewebcam.engine.ServerProblem
+import io.github.ichpity.phonewebcam.protocol.MicrophoneState
 import io.github.ichpity.phonewebcam.protocol.Orientation
 import io.github.ichpity.phonewebcam.protocol.Position
 import io.github.ichpity.phonewebcam.protocol.StreamProblem
@@ -57,12 +58,8 @@ fun statusOf(state: EngineState): Status {
         problem != null -> statusOf(problem)
         state.serverProblem == ServerProblem.PORTS_TAKEN -> noServer(R.string.problem_ports_taken)
         state.serverProblem == ServerProblem.FAILED -> noServer(R.string.problem_server_failed)
-        state.streaming -> Status(
-            Tone.LIVE,
-            R.drawable.ic_live,
-            Words(R.string.live_title),
-            if (pc != null) Words(R.string.live_text, pc.name) else Words(R.string.live_text_nobody),
-        )
+        state.isLive ->
+            Status(Tone.LIVE, R.drawable.ic_live, Words(R.string.live_title), Words(state.liveText, state.pcName))
         pc != null -> Status(
             Tone.READY,
             pc.link.icon,
@@ -79,6 +76,19 @@ fun statusOf(state: EngineState): Status {
         else -> Status(Tone.READY, R.drawable.ic_computer, Words(R.string.ready_title), Words(R.string.ready_text))
     }
 }
+
+/** A PC gets something from this phone right now, the picture or the sound. */
+val EngineState.isLive: Boolean get() = streaming || microphone == MicrophoneState.ON
+
+private val EngineState.liveText: Int
+    @StringRes get() = when {
+        microphone != MicrophoneState.ON -> R.string.live_text
+        streaming -> R.string.live_text_with_sound
+        else -> R.string.live_text_only_sound
+    }
+
+/** Its name, or simply "PC" in the moment in which it disconnects. */
+private val EngineState.pcName: String get() = pc?.name ?: "PC"
 
 val Link.icon: Int
     @DrawableRes get() = when (this) {
@@ -124,6 +134,25 @@ private fun statusOf(problem: StreamProblem): Status {
             Words(R.string.problem_too_hot),
         )
     }
+}
+
+/**
+ * What the row of the microphone says.
+ *
+ * @param isNotice something is wrong or missing
+ */
+data class MicrophoneStatus(val text: Words, val isNotice: Boolean = false)
+
+/** @param allowed the user has switched the microphone on, and Android allows it */
+fun microphoneStatusOf(state: EngineState, allowed: Boolean): MicrophoneStatus = when {
+    !allowed && state.soundWanted ->
+        MicrophoneStatus(Words(R.string.microphone_wanted, state.pcName), isNotice = true)
+    !allowed -> MicrophoneStatus(Words(R.string.microphone_off))
+    state.microphone == MicrophoneState.ON -> MicrophoneStatus(Words(R.string.microphone_on, state.pcName))
+    state.microphone == MicrophoneState.SILENCED ->
+        MicrophoneStatus(Words(R.string.microphone_silenced), isNotice = true)
+    state.microphone == MicrophoneState.FAILED -> MicrophoneStatus(Words(R.string.microphone_failed), isNotice = true)
+    else -> MicrophoneStatus(Words(R.string.microphone_ready))
 }
 
 /** A hint below the picture: the webcam works, but something could be better. */

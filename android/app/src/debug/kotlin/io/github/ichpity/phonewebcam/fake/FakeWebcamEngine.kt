@@ -38,7 +38,7 @@ class FakeWebcamEngine(start: EngineState = DemoStates.off) : WebcamEngine {
     override fun switchOn() = play { copy(on = true, problem = null, cameraActive = preview != null) }
 
     override fun switchOff() = play {
-        copy(on = false, pc = null, pairing = null, expectedPc = null, streaming = false, cameraActive = false)
+        withoutPc().copy(on = false, pairing = null, expectedPc = null, cameraActive = false)
     }
 
     override fun setWifiAllowed(allowed: Boolean) = play {
@@ -84,10 +84,16 @@ class FakeWebcamEngine(start: EngineState = DemoStates.off) : WebcamEngine {
 
     override fun cancelQrCode() = play { copy(expectedPc = null) }
 
-    override fun disconnectPc() = play { copy(pc = null, streaming = false) }
+    override fun disconnectPc() = play { withoutPc() }
 
     override fun forgetPc(id: String) = play {
-        val connected = pc?.takeIf { it.id != id }
-        copy(pairedPcs = pairedPcs.filter { it.id != id }, pc = connected, streaming = streaming && connected != null)
+        (if (pc?.id == id) withoutPc() else this).copy(pairedPcs = pairedPcs.filter { it.id != id })
     }
+
+    private fun EngineState.withoutPc() = copy(
+        pc = null,
+        streaming = false,
+        soundWanted = false,
+        microphone = if (microphoneAllowed) MicrophoneState.READY else MicrophoneState.OFF,
+    )
 }

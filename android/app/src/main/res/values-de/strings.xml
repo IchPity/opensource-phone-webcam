@@ -2,7 +2,7 @@
 <resources>
     <!-- First start -->
     <string name="welcome_title">Dein Handy wird zur Webcam für deinen PC</string>
-    <string name="welcome_privacy">Das Bild bekommen nur PCs, die du erlaubst. Kein Konto, keine Cloud.</string>
+    <string name="welcome_privacy">Bild und Ton bekommen nur PCs, die du erlaubst. Kein Konto, keine Cloud.</string>
     <string name="welcome_camera">Kamera</string>
     <string name="welcome_camera_reason">Damit der PC ein Bild bekommt.</string>
     <string name="welcome_notifications">Benachrichtigungen</string>
@@ -12,7 +12,7 @@
 
     <!-- Switched off -->
     <string name="off_title">Die Webcam ist aus</string>
-    <string name="off_text">Niemand kann dich sehen.</string>
+    <string name="off_text">Niemand kann dich sehen oder hören.</string>
     <string name="switch_on">Einschalten</string>
     <string name="switch_off">Ausschalten</string>
 
@@ -25,10 +25,21 @@
     <string name="connected_text">Das Bild startet, sobald am PC ein Programm die Kamera benutzt.</string>
     <string name="live_title">Live</string>
     <string name="live_text">%1$s bekommt gerade dein Bild.</string>
-    <string name="live_text_nobody">Der PC bekommt gerade dein Bild.</string>
+    <string name="live_text_with_sound">%1$s bekommt gerade Bild und Ton.</string>
+    <string name="live_text_only_sound">%1$s bekommt gerade deinen Ton.</string>
     <string name="picture">Live-Bild, so wie es der PC bekommt</string>
     <string name="dim_screen">Bildschirm abdunkeln</string>
     <string name="dimmed_hint">Tippen zum Aufwecken</string>
+
+    <!-- Microphone -->
+    <string name="microphone">Mikrofon</string>
+    <string name="microphone_off">Der PC bekommt nur das Bild.</string>
+    <string name="microphone_wanted">%1$s möchte auch Ton. Schalte dafür das Mikrofon ein.</string>
+    <string name="microphone_ready">Startet, sobald am PC ein Programm zuhört.</string>
+    <string name="microphone_on">%1$s hört dich.</string>
+    <string name="microphone_silenced">Stumm: Es läuft ein Anruf, eine andere App benutzt es, oder der „Mikrofonzugriff“ ist für das ganze Handy aus.</string>
+    <string name="microphone_failed">Das Mikrofon reagiert nicht. Schalte es aus und wieder ein.</string>
+    <string name="microphone_is_on">Das Mikrofon ist an</string>
 
     <!-- Problems -->
     <string name="problem_title">Kein Bild</string>
@@ -66,6 +77,7 @@
     <!-- Permission that Android no longer asks for -->
     <string name="blocked_title">Erlaube es in den Einstellungen</string>
     <string name="blocked_camera">Wenn Android nicht mehr fragt, kannst du es dort erlauben: Tippe auf „Berechtigungen“, dann auf „Kamera“.</string>
+    <string name="blocked_microphone">Wenn Android nicht mehr fragt, kannst du es dort erlauben: Tippe auf „Berechtigungen“, dann auf „Mikrofon“.</string>
     <string name="blocked_notifications">Wenn Android nicht mehr fragt, kannst du die Benachrichtigungen dort einschalten.</string>
     <string name="blocked_network">Wenn Android nicht mehr fragt, kannst du es dort erlauben: Tippe auf „Berechtigungen“, dann auf „Geräte in der Nähe“.</string>
 
@@ -193,7 +205,7 @@
     <!-- Pairing -->
     <string name="pairing_title">%1$s möchte sich verbinden</string>
     <string name="pairing_question">Zeigt der PC dieselbe Zahl?</string>
-    <string name="pairing_text">Erlaube es nur, wenn beide Zahlen gleich sind. Danach bekommt dieser PC dein Bild, wann immer die Webcam an ist.</string>
+    <string name="pairing_text">Erlaube es nur, wenn beide Zahlen gleich sind. Danach bekommt dieser PC dein Bild, wann immer die Webcam an ist, und deinen Ton, wenn auch das Mikrofon an ist.</string>
 
     <!-- QR code -->
     <string name="scan_text">Halte die Kamera auf den QR-Code am PC.</string>
