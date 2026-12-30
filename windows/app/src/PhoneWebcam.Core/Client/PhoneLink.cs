@@ -54,7 +54,9 @@ internal sealed class PhoneLink : ISessionListener
     private readonly VideoStatistics _statistics = new();
     private readonly CancellationTokenSource _opening = new();
     private readonly Lock _gate = new();
+    private readonly Lock _showing = new();
     private volatile LinkState _state = new();
+    private bool _isVideoWanted;
     private long _lastKeyFrameRequest;
     private long _lastPicture;
 
@@ -75,7 +77,21 @@ internal sealed class PhoneLink : ISessionListener
     /// <summary>Why the connection has ended. Null if this side wanted it.</summary>
     public Task<ConnectionProblem?> Completion { get; }
 
-    public void SetVideoWanted(bool isWanted) => _session.SetVideoWanted(isWanted);
+    public void SetVideoWanted(bool isWanted)
+    {
+        lock (_showing)
+        {
+            if (_isVideoWanted && !isWanted)
+            {
+                // Whoever opens the camera next must not see the last picture of this time.
+                _context.Pictures.Clear();
+            }
+
+            _isVideoWanted = isWanted;
+        }
+
+        _session.SetVideoWanted(isWanted);
+    }
 
     public void ChangeSettings(SettingsChange change) => _session.ChangeSettings(change);
 
@@ -141,15 +157,30 @@ internal sealed class PhoneLink : ISessionListener
             _statistics.Add(frame, picture, _video.Lost);
         }
 
-        if (picture is not null)
+        if (picture is not null && Show(picture))
         {
-            _context.Pictures.Publish(picture);
             Interlocked.Exchange(ref _lastPicture, Environment.TickCount64);
             if (!_state.IsStreaming)
             {
                 Change(state => state with { IsStreaming = true });
             }
         }
+    }
+
+    /// <returns>False if nobody wants pictures any more. This one was still on its way then.</returns>
+    private bool Show(PictureBuffer picture)
+    {
+        lock (_showing)
+        {
+            if (_isVideoWanted)
+            {
+                _context.Pictures.Publish(picture);
+                return true;
+            }
+        }
+
+        picture.Release();
+        return false;
     }
 
     private async Task<ConnectionProblem?> RunAsync()

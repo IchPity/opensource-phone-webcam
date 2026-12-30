@@ -28,6 +28,9 @@ internal sealed class PictureHub
         _changed.Set();
     }
 
+    /// <summary>Removes the picture.</summary>
+    public void Clear() => DropOlderThan(TimeSpan.MinValue);
+
     /// <summary>Removes the picture if no newer one has come for this long. Nobody should see the past.</summary>
     public void DropOlderThan(TimeSpan age)
     {

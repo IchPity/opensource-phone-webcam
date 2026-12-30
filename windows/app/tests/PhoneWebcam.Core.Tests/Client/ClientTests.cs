@@ -279,6 +279,31 @@ public sealed class ClientTests : IDisposable
     }
 
     [Fact]
+    public async Task Whoever_opens_the_camera_later_does_not_see_the_past()
+    {
+        await using var phone = StartPhone();
+        await using var pc = new TestClient(_pcFolder.Path);
+        await pc.StartAndPairAsync(phone);
+        pc.Client.SetPreviewVisible(true);
+        await pc.ReachesAsync(_ => pc.LastPicture.Number > 0, "a picture");
+
+        pc.Client.SetPreviewVisible(false);
+        await pc.ReachesAsync(_ => !phone.Status.Streaming, "a phone that has closed its camera");
+
+        await using var camera = await TestCamera.OpenAsync(pc.PipeName);
+        var answer = await camera.AskAsync(0, 0);
+        Assert.Equal(Answer.NoPicture, answer.Status);
+
+        // The phone needs a moment to open its camera again, and one request does not wait that long.
+        for (var i = 0; i < 30 && answer.Status == Answer.NoPicture; i++)
+        {
+            answer = await camera.AskAsync(0, 1000);
+        }
+
+        Assert.Equal(Answer.Frame, answer.Status);
+    }
+
+    [Fact]
     public async Task Nobody_at_an_address_is_a_problem()
     {
         await using var pc = new TestClient(_pcFolder.Path);

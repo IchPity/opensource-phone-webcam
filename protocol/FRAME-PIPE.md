@@ -69,7 +69,7 @@ The client asks, the server answers, one question at a time. This way nothing ca
 |---|---|
 | `0` | A frame that is newer than the one the client has. The picture follows: all rows of the Y plane, then all rows of the UV plane, `stride × height × 3 / 2` bytes |
 | `1` | No newer frame within the waiting time. The client repeats its last picture |
-| `2` | There is no picture, for example because no phone is connected. The client shows its placeholder. Sent at once when this begins, and after the waiting time while it lasts |
+| `2` | There is no picture, for example because no phone is connected, or because its camera has only just been asked for. A picture from an earlier use is never sent. The client shows its placeholder. Sent at once when this begins, and after the waiting time while it lasts |
 
 The server answers as soon as it has a newer frame. If several frames arrived in the meantime, it sends only the newest.
 
