@@ -7,10 +7,13 @@ import org.junit.Test
 class PictureTest {
     @Test
     fun noLineIsLeftBesideThePicture() {
-        // The main screen gives the picture this height, rounded down.
-        for (width in 200..4000) {
-            val height = width * 9 / 16
-            assertEquals(IntSize(width, height), widescreenIn(width, height))
+        for (pixels in 200..4000) {
+            val asWide = widescreenIn(pixels, 9999)
+            assertEquals(pixels, asWide.width)
+            assertEquals(asWide, widescreenIn(asWide.width, asWide.height))
+            val asHigh = widescreenIn(9999, pixels)
+            assertEquals(pixels, asHigh.height)
+            assertEquals(asHigh, widescreenIn(asHigh.width, asHigh.height))
         }
     }
 

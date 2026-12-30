@@ -122,7 +122,7 @@ private val Stacked = MultiContentMeasurePolicy { (band, picture, controls, bar)
     val barPart = bar.first().measure(asNeeded)
     val free = (height - bandPart.height - barPart.height).coerceAtLeast(0)
     // On a small screen or with a large font, the picture leaves some room for the controls.
-    val pictureHeight = minOf(width * 9 / 16, maxOf(free - 200.dp.roundToPx(), 96.dp.roundToPx())).coerceAtMost(free)
+    val pictureHeight = widescreenIn(width, maxOf(free - 200.dp.roundToPx(), 96.dp.roundToPx()).coerceAtMost(free)).height
     val picturePart = picture.first().measure(Constraints.fixed(width, pictureHeight))
     val controlsPart = controls.first().measure(Constraints.fixed(width, free - pictureHeight))
     layout(width, height) {
