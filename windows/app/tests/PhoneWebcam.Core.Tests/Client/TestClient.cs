@@ -19,6 +19,9 @@ internal sealed class TestClient : IAsyncDisposable
         {
             DataFolder = folder,
             PipeName = $"PhoneWebcam.Tests.{Guid.NewGuid():N}",
+
+            // There is no such DLL, so the tests never show a camera to other programs.
+            CameraClassId = Guid.NewGuid().ToString("B"),
             CameraGrace = TimeSpan.FromMilliseconds(500),
             SearchPause = TimeSpan.FromMilliseconds(500),
             Limits = new SessionLimits { Silence = TimeSpan.FromSeconds(3), PingInterval = TimeSpan.FromMilliseconds(200) },

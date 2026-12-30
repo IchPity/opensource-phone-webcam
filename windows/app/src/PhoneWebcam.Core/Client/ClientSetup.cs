@@ -13,6 +13,9 @@ internal sealed record ClientSetup
     /// <summary>Where the virtual camera gets its pictures.</summary>
     public string PipeName { get; init; } = FramePipe.NameOf(Process.GetCurrentProcess().SessionId);
 
+    /// <summary>Under which the DLL of the virtual camera is registered.</summary>
+    public string CameraClassId { get; init; } = "{124d9465-cbc4-4f96-b4b9-20078afe19f4}";
+
     public SessionLimits Limits { get; init; } = new();
 
     /// <summary>How long the camera of the phone stays on after its last use, so that switching between programs is quick.</summary>
