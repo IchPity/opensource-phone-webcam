@@ -56,7 +56,7 @@ This is optional. The picture works without it.
 
 Windows accepts a microphone only from a driver. We use **VB-CABLE** by VB-Audio ([www.vb-cable.com](https://www.vb-cable.com)). It is not part of this project. It is donationware and all participations are welcome: free at home, a license is due at work.
 
-1. Click **Set up the microphone** in the program on the PC. It downloads the driver from its maker and starts the maker's setup. Windows asks for permission to make changes.
+1. Click **Set up microphone** in the program on the PC. It downloads the driver from its maker and starts the maker's setup. Windows asks for permission to make changes.
 2. Click **Install Driver** there, and restart the PC if you are asked to.
 3. Switch on **Microphone** in the app on the phone. Nobody else can do that, not even your PC.
 4. Choose this microphone in your video program:

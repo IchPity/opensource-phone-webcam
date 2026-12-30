@@ -54,7 +54,7 @@ Das Handy schaltet seine Kamera nur ein, solange ein Programm sie benutzt oder d
 
 Das ist freiwillig. Das Bild geht auch ohne.
 
-Windows nimmt ein Mikrofon nur von einem Treiber an. Wir benutzen **VB-CABLE** von VB-Audio ([www.vb-cable.com](https://www.vb-cable.com)). Es gehört nicht zu diesem Projekt. Es ist Donationware, jeder Beitrag ist willkommen: zu Hause kostenlos, in der Arbeit braucht man eine Lizenz.
+Windows nimmt ein Mikrofon nur von einem Treiber an. Wir benutzen **VB-CABLE** von VB-Audio ([www.vb-cable.com](https://www.vb-cable.com)). Es gehört nicht zu diesem Projekt. Es ist Donationware, jeder Beitrag ist willkommen: zu Hause gratis, bei der Arbeit braucht es eine Lizenz.
 
 1. Klicke im Programm auf dem PC auf **Mikrofon einrichten**. Es lädt den Treiber vom Hersteller und startet dessen Installation. Windows fragt, ob sie Änderungen vornehmen darf.
 2. Klicke dort auf **Install Driver** und starte den PC neu, wenn du dazu aufgefordert wirst.
