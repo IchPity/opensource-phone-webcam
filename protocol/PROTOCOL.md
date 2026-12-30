@@ -85,7 +85,7 @@ Flag bit 0 (`0x01`) marks a key frame.
 - A message normally carries 20 ms (960 samples).
 - The sound is not compressed. Its 768 kbit/s hardly matter next to the video, and it saves the delay of a codec.
 - Sound goes first: it never waits behind more than one video message. On a slow link the phone drops pictures, and sound only when more than 500 ms of it are waiting.
-- The PC uses the capture times to keep sound and picture together: the sound is at most 45 ms ahead of the picture and at most 125 ms behind it.
+- The PC uses the capture times to keep sound and picture together. On a link with at least 10 Mbit/s, the sound is at most 45 ms ahead of the picture and at most 125 ms behind it. The PC delays the sound for that if necessary, but never the picture.
 
 ## Session
 
