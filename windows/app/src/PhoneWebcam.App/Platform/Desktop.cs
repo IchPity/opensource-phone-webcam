@@ -5,7 +5,11 @@ namespace PhoneWebcam.App.Platform;
 
 public sealed class Desktop : IDesktop
 {
-    public bool StartsWithWindows { get; set; }
+    public bool StartsWithWindows
+    {
+        get => Autostart.ForThisProgram.IsOn;
+        set => Autostart.ForThisProgram.IsOn = value;
+    }
 
     public void Open(string address)
     {

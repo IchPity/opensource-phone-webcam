@@ -11,9 +11,20 @@ namespace PhoneWebcam.App;
 
 public static class Program
 {
+    /// <summary>Starts without a window, next to the clock.</summary>
+    public const string BackgroundOption = "--background";
+
+    private const string RemoveUserDataOption = "--remove-user-data";
+
     [STAThread]
-    public static int Main()
+    public static int Main(string[] args)
     {
+        if (args.Contains(RemoveUserDataOption))
+        {
+            UserData.RemoveAll();
+            return 0;
+        }
+
         var app = new App();
         app.InitializeComponent();
         app.Startup += async (_, _) => await StartAsync(app);
