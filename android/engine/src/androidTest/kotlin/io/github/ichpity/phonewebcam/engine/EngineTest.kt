@@ -21,6 +21,7 @@ import io.github.ichpity.phonewebcam.protocol.StreamSettings
 import io.github.ichpity.phonewebcam.protocol.TestIdentity
 import io.github.ichpity.phonewebcam.protocol.TestPc
 import io.github.ichpity.phonewebcam.protocol.Thermal
+import kotlinx.serialization.json.JsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -84,6 +85,22 @@ class EngineTest {
         pingRegularly()
     }
 
+    /**
+     * The status with which the phone answers the last message, and not one that was already on its way.
+     *
+     * The phone does one thing after the other and answers `set` with `settings`, so the answer is the last one before that.
+     */
+    private fun TestPc.answer(): Message.Status {
+        send(Message.ChangeSettings(JsonObject(emptyMap())))
+        var last: Message.Status? = null
+        while (true) {
+            val message = readMessage()!!
+            answerPing(message)
+            if (message is Message.Status) last = message
+            if (message is Message.Settings) return last!!
+        }
+    }
+
     @Test
     fun aPairedPcGetsVideoAndTheCameraIsOnlyOnWhileItIsNeeded() {
         val pc = connect()
@@ -95,8 +112,7 @@ class EngineTest {
         assertFalse(engine.state.value.cameraActive)
 
         pc.send(Message.Start)
-        // One that was already on its way can come first.
-        pc.await<Message.Status> { it.streaming }
+        assertTrue(pc.answer().streaming)
         val first = pc.awaitVideo()
         assertTrue(first.keyFrame)
         assertEquals(0, first.sequence)
@@ -117,7 +133,7 @@ class EngineTest {
         }
 
         pc.send(Message.Stop)
-        assertFalse(pc.await<Message.Status> { !it.streaming }.streaming)
+        assertFalse(pc.answer().streaming)
         await("camera is off") { !it.cameraActive && !it.streaming }
         // At the end, because decoding can take many seconds here, and nobody takes pictures from the phone meanwhile.
         val (times, _) = VideoDecoder(PictureSize(640, 360)).use { it.decode(frames) }
