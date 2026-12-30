@@ -13,7 +13,6 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
@@ -33,9 +32,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.ichpity.phonewebcam.R
 import kotlinx.coroutines.delay
@@ -69,8 +71,8 @@ fun Picture(
             .semantics { contentDescription = description },
         Alignment.Center,
     ) {
-        Box(Modifier.aspectRatio(16f / 9f)) {
-            AndroidExternalSurface(Modifier.fillMaxSize()) {
+        Box(Modifier.widescreen()) {
+            AndroidExternalSurface(Modifier.fillMaxSize(), surfaceSize = SURFACE) {
                 onSurface { surface, width, height ->
                     onSurface(surface, width, height)
                     surface.onChanged { newWidth, newHeight -> onSurface(this, newWidth, newHeight) }
@@ -81,6 +83,19 @@ fun Picture(
         }
     }
 }
+
+/** Has exactly the shape of the picture, which the screen rarely has to the pixel. Android scales it to the screen. */
+private val SURFACE = IntSize(1280, 720)
+
+private fun Modifier.widescreen() = layout { measurable, constraints ->
+    val size = widescreenIn(constraints.maxWidth, constraints.maxHeight)
+    val content = measurable.measure(Constraints.fixed(size.width, size.height))
+    layout(size.width, size.height) { content.place(0, 0) }
+}
+
+/** The largest 16:9 picture that fits. Rounded up, because rounding down leaves a black line at the edge. */
+internal fun widescreenIn(width: Int, height: Int) =
+    IntSize(minOf(width, (height * 16 + 8) / 9), minOf(height, (width * 9 + 15) / 16))
 
 /** Straight lines over the picture for a moment after the tilt has changed, to compare with a door or a shelf. */
 @Composable
