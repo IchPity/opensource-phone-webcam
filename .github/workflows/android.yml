@@ -168,11 +168,15 @@ jobs:
             ~/.gradle/wrapper
           key: ${{ steps.cache.outputs.cache-primary-key }}
       - if: failure()
+        run: $ANDROID_HOME/platform-tools/adb logcat -d > phone.log
+      - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-emulator-${{ matrix.api }}
           path: |
             android/screen.png
             android/emulator.log
+            android/phone.log
             android/*/build/reports/androidTests
+            android/*/build/outputs/androidTest-results
           retention-days: 7
