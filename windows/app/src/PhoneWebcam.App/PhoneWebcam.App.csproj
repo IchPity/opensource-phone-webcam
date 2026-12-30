@@ -3,6 +3,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>PhoneWebcam</AssemblyName>
     <RootNamespace>PhoneWebcam.App</RootNamespace>
     <StartupObject>PhoneWebcam.App.Program</StartupObject>
@@ -21,6 +22,12 @@
   <ItemGroup>
     <Page Include="..\..\..\..\assets\windows\Logo.xaml" Link="Look\Logo.xaml" />
     <Resource Include="..\..\..\..\assets\windows\*.ico" LinkBase="Look" />
+  </ItemGroup>
+
+  <!-- Only the icon next to the clock and the crash report use Windows Forms. -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
   </ItemGroup>
 
   <ItemGroup>

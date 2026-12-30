@@ -499,6 +499,24 @@
         <Setter Property="TextElement.FontSize" Value="14" />
     </Style>
 
+    <!-- A question that has to be answered first. It covers the page below it. -->
+    <Style x:Key="Question" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Rectangle Fill="{DynamicResource Background}" Opacity="0.85" />
+                        <Border Style="{StaticResource FlyoutBody}" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Padding="32,28,32,30">
+                            <ContentPresenter />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="ContextMenu">
         <Setter Property="Background" Value="{DynamicResource Surface}" />
         <Setter Property="Foreground" Value="{DynamicResource OnSurface}" />

@@ -1,0 +1,12 @@
+<ContextMenu x:Class="PhoneWebcam.App.Views.TrayMenu"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PhoneWebcam.App.Controls"
+             xmlns:t="clr-namespace:PhoneWebcam.App.Text"
+             Placement="MousePoint">
+    <MenuItem Header="{t:Text Tray_Open}" FontWeight="SemiBold" Command="{Binding Open}" />
+    <MenuItem Header="{Binding ConnectionText}" Command="{Binding ToggleConnection}"
+              Visibility="{Binding ConnectionText, Converter={c:When}}" />
+    <Separator />
+    <MenuItem Header="{t:Text Tray_Exit}" Command="{Binding Exit}" />
+</ContextMenu>

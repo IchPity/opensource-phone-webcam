@@ -5,32 +5,29 @@
              xmlns:t="clr-namespace:PhoneWebcam.App.Text"
              Focusable="True" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{Binding Title}"
              KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
-    <Grid>
-        <Rectangle Fill="{DynamicResource Background}" Opacity="0.85" />
-        <Border Style="{StaticResource FlyoutBody}" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="32,28,32,30">
-            <StackPanel>
-                <TextBlock Text="{Binding Title}" Style="{StaticResource Title}" TextAlignment="Center" />
-                <Border Background="{DynamicResource WarningContainer}" BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1"
-                        CornerRadius="8" Padding="14,8" Margin="0,18,0,-8" HorizontalAlignment="Center"
-                        TextElement.Foreground="{DynamicResource OnWarningContainer}" Visibility="{Binding IsNewCode, Converter={c:When}}">
-                    <DockPanel>
-                        <c:Icon Data="{StaticResource Icon.Warning}" Width="18" Height="18" Margin="0,0,8,0" />
-                        <TextBlock Text="{t:Text Pairing_New}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    </DockPanel>
-                </Border>
-                <Border Background="{DynamicResource PrimaryContainer}" BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1"
-                        CornerRadius="12" Margin="0,22,0,20" Padding="0,14,0,12">
-                    <TextBlock Text="{Binding Code}" FontFamily="{StaticResource HeadingFont}" FontWeight="SemiBold" FontSize="64"
-                               Foreground="{DynamicResource OnPrimaryContainer}" HorizontalAlignment="Center"
-                               AutomationProperties.LiveSetting="Assertive" />
-                </Border>
-                <TextBlock Text="{Binding Text}" Style="{StaticResource Text}" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0" IsEnabled="{Binding CanAnswer}">
-                    <Button Style="{StaticResource PrimaryButton}" Content="{t:Text Pairing_Yes}" Command="{Binding Confirm}" Margin="4,0"
-                            Visibility="{Binding AsksHere, Converter={c:When}}" />
-                    <Button Content="{Binding RejectText}" Command="{Binding Reject}" Margin="4,0" />
-                </StackPanel>
+    <ContentControl Style="{StaticResource Question}">
+        <StackPanel>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Title}" TextAlignment="Center" />
+            <Border Background="{DynamicResource WarningContainer}" BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1"
+                    CornerRadius="8" Padding="14,8" Margin="0,18,0,-8" HorizontalAlignment="Center"
+                    TextElement.Foreground="{DynamicResource OnWarningContainer}" Visibility="{Binding IsNewCode, Converter={c:When}}">
+                <DockPanel>
+                    <c:Icon Data="{StaticResource Icon.Warning}" Width="18" Height="18" Margin="0,0,8,0" />
+                    <TextBlock Text="{t:Text Pairing_New}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <Border Background="{DynamicResource PrimaryContainer}" BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1"
+                    CornerRadius="12" Margin="0,22,0,20" Padding="0,14,0,12">
+                <TextBlock Text="{Binding Code}" FontFamily="{StaticResource HeadingFont}" FontWeight="SemiBold" FontSize="64"
+                           Foreground="{DynamicResource OnPrimaryContainer}" HorizontalAlignment="Center"
+                           AutomationProperties.LiveSetting="Assertive" />
+            </Border>
+            <TextBlock Text="{Binding Text}" Style="{StaticResource Text}" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0" IsEnabled="{Binding CanAnswer}">
+                <Button Style="{StaticResource PrimaryButton}" Content="{t:Text Pairing_Yes}" Command="{Binding Confirm}" Margin="4,0"
+                        Visibility="{Binding AsksHere, Converter={c:When}}" />
+                <Button Content="{Binding RejectText}" Command="{Binding Reject}" Margin="4,0" />
             </StackPanel>
-        </Border>
-    </Grid>
+        </StackPanel>
+    </ContentControl>
 </UserControl>

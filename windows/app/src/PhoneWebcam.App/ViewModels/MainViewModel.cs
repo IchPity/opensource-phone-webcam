@@ -46,6 +46,8 @@ public sealed class MainViewModel : Observable
         Settings = new(client, store, desktop, texts);
         Adb = new(client, texts);
         Pairing = new(client, ui, texts);
+        Tray = new(this, desktop, texts);
+        Closing = new(store, desktop);
         _path = StatusPath.For(client.State, false, false, texts);
 
         Do = new Command(action => Execute((UserAction)action!));
@@ -74,6 +76,10 @@ public sealed class MainViewModel : Observable
     public AdbViewModel Adb { get; }
 
     public PairingViewModel Pairing { get; }
+
+    public TrayViewModel Tray { get; }
+
+    public ClosingViewModel Closing { get; }
 
     public Page Page
     {
@@ -114,8 +120,6 @@ public sealed class MainViewModel : Observable
     public Statistics? Statistics => _client.State.Statistics;
 
     public PictureDetails? Details => Statistics is { } statistics ? PictureDetails.For(statistics, _texts) : null;
-
-    public string TrayTip => _texts.Format("Tray_Tip", $"{Path.Phone.Title}, {(CanControl ? Path.Picture.Title : Path.Phone.Detail)}");
 
     public Command Do { get; }
 
@@ -265,7 +269,14 @@ public sealed class MainViewModel : Observable
         Path = StatusPath.For(state, HasPicture, _isPreviewVisible, _texts);
         Stage = Notice.ForStage(state, HasPicture, _texts);
         Bar = Notice.ForBar(state, _texts);
+        Tray.Update(state, Path);
+
+        var wasAsking = Pairing.IsOpen;
         Pairing.Update(state);
+        if (Pairing.IsOpen && !wasAsking)
+        {
+            _desktop.ShowWindow();
+        }
 
         var isNewlyConnected = phase is ConnectionPhase.Connected or ConnectionPhase.Streaming
             && _phase is not (ConnectionPhase.Connected or ConnectionPhase.Streaming);

@@ -16,6 +16,9 @@
                         <DataTrigger Binding="{Binding Pairing.IsOpen}" Value="True">
                             <Setter Property="IsEnabled" Value="False" />
                         </DataTrigger>
+                        <DataTrigger Binding="{Binding Closing.IsOpen}" Value="True">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
@@ -25,5 +28,6 @@
             <v:SettingsPage Visibility="{Binding Page, Converter={c:When Settings}}" />
         </Grid>
         <v:PairingQuestion DataContext="{Binding Pairing}" Visibility="{Binding IsOpen, Converter={c:When}}" />
+        <v:ClosingQuestion DataContext="{Binding Closing}" Visibility="{Binding IsOpen, Converter={c:When}}" />
     </Grid>
 </Window>

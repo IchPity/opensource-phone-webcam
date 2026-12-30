@@ -41,7 +41,13 @@ internal sealed class TestDesktop : IDesktop
 
     public bool HasExited { get; private set; }
 
+    public bool IsWindowVisible { get; private set; } = true;
+
     public void Open(string address) => Opened.Add(address);
+
+    public void ShowWindow() => IsWindowVisible = true;
+
+    public void HideWindow() => IsWindowVisible = false;
 
     public void Exit() => HasExited = true;
 }

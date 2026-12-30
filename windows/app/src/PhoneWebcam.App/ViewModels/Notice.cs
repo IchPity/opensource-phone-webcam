@@ -162,7 +162,7 @@ public sealed record Notice(NoticeKind Kind, string Title, string Text = "", Not
     public static string NameOf(Phone phone, Texts texts) =>
         string.IsNullOrWhiteSpace(phone.Name) ? texts["Phone_Unnamed"] : phone.Name;
 
-    private static string? NameOf(Connection connection, Texts texts) => connection.PhoneName switch
+    public static string? NameOf(Connection connection, Texts texts) => connection.PhoneName switch
     {
         null => null,
         "" => texts["Phone_Unnamed"],

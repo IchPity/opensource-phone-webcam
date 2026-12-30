@@ -962,4 +962,18 @@
   <data name="Crash_Folder" xml:space="preserve">
     <value>Bericht zeigen</value>
   </data>
+
+  <!-- The simulated phone of the demo -->
+  <data name="Demo_Title" xml:space="preserve">
+    <value>Simuliertes Handy</value>
+  </data>
+  <data name="Demo_State" xml:space="preserve">
+    <value>Was passiert</value>
+  </data>
+  <data name="Demo_Turn" xml:space="preserve">
+    <value>Handy drehen</value>
+  </data>
+  <data name="Demo_Flat" xml:space="preserve">
+    <value>Flach auf den Tisch legen</value>
+  </data>
 </root>
