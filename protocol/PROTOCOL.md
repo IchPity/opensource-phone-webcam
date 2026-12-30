@@ -54,7 +54,7 @@ Every message has an 8-byte header, followed by the payload. All numbers are big
 
 ### Control messages
 
-A control payload is one JSON object in UTF-8 with a string field `type`. Unknown types and unknown fields are ignored. A message with a missing or malformed required field is answered with the error `bad_message`.
+A control payload is one JSON object in UTF-8 with a string field `type`. Unknown types and unknown fields are ignored. A message with a missing or malformed required field is answered with the error `bad_message`. In a session this is not fatal, before it the connection ends.
 
 Binary values are base64url without padding. Times are integers in microseconds of the sender's monotonic clock.
 
@@ -64,14 +64,14 @@ Flag bit 0 (`0x01`) marks a key frame.
 
 | Offset | Type | Field |
 |---|---|---|
-| 0 | u32 | Sequence number, starts at 0 with every stream start and increases by one per frame **captured for encoding**. A gap means the phone dropped frames |
+| 0 | u32 | Sequence number, starts at 0 with every stream start and increases by one per picture. There is no gap, because the phone leaves pictures out **before** it encodes them |
 | 4 | u64 | Capture time in microseconds, same clock as in `ping` and `pong` |
 | 12 | u16 | Picture width |
 | 14 | u16 | Picture height |
 | 16 | | One H.264 access unit in Annex B format |
 
 - H.264, 8 bit, 4:2:0, progressive, no B-frames, colors in BT.709 limited range.
-- A key frame contains SPS, PPS and an IDR picture. The first frame of a stream is a key frame, and so is the first frame after a dropped one.
+- A key frame contains SPS, PPS and an IDR picture. The first frame of a stream is a key frame. After that, they only come when the size changes or the PC asks for one.
 - The size may change in the middle of a stream, but only at a key frame.
 
 ### Audio messages
@@ -159,7 +159,7 @@ The PC sends only what it wants to change:
 
 | Setting | Values |
 |---|---|
-| `camera` | An `id` from `capabilities` |
+| `camera` | An `id` from `capabilities`. A new camera starts with zoom 1 and exposure 0 |
 | `width`, `height`, `fps` | A mode of that camera. When the camera changes and the mode is not available, the phone picks the closest one |
 | `bitrate` | kbit/s, `0` = automatic |
 | `zoom` | Within the range of the camera |
@@ -206,7 +206,7 @@ The microphone only runs when the user has switched on the app **and** the micro
 | Field | Meaning |
 |---|---|
 | `width`, `height`, `fps`, `bitrate` | What the encoder is working with now |
-| `measuredFps`, `dropped` | Frames per second leaving the encoder; frames dropped since `start` |
+| `measuredFps`, `dropped` | Frames per second leaving the encoder; pictures left out since `start` because link or encoder were behind |
 | `position` | How the phone is held: `up`, `right`, `down`, `left`, `flat`, or `unknown` without a sensor |
 | `angle` | Measured rotation in degrees, `null` when `flat` or `unknown` |
 | `rotation` | Clockwise rotation currently applied to the raw camera picture, in degrees |
@@ -221,7 +221,7 @@ The microphone only runs when the user has switched on the app **and** the micro
 {"type":"pong","id":7,"time":81234567,"received":99887766}
 ```
 
-Either side may send `ping`; the other side answers at once. `received` is the clock of the answering side. With the round trip `rtt`, the PC estimates the clock offset as `received + rtt / 2 - now`, prefers samples with a small `rtt`, and uses it to turn capture times into latency.
+Either side may send `ping`; the other side answers at once. `received` is the clock of the answering side. With the round trip `rtt`, the PC estimates the clock offset as `received + rtt / 2 - now`, prefers samples with a small `rtt`, and uses it to turn capture times into latency. While it sends video or sound, the phone sends about 15 per second. It takes a late answer for a slow link and lowers the bit rate, so the PC must not let them wait behind other work.
 
 ### error and bye
 
