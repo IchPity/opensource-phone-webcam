@@ -26,6 +26,7 @@ public sealed class WebcamClient : IWebcamClient
     private readonly PictureHub _pictures = new();
     private readonly PreviewFeed _preview;
     private readonly FramePipeServer _frames;
+    private readonly VirtualCamera _camera;
     private readonly StateStore _state;
     private readonly CancellationTokenSource _stopping = new();
     private readonly Timer _ticking;
@@ -47,6 +48,7 @@ public sealed class WebcamClient : IWebcamClient
         _directory = new PhoneDirectory(_settings, OnChanged);
         _preview = new PreviewFeed(_pictures, _log);
         _frames = new FramePipeServer(setup.PipeName, _pictures, _log, OnChanged);
+        _camera = new VirtualCamera(setup.CameraClassId, _log, OnChanged);
         _ticking = new Timer(_ => OnTick());
         var cameraUse = new CameraUse(
             () => _settings.Current.Options.OnDemand, () => _isPreviewVisible || _frames.Viewers > 0, setup.CameraGrace);
@@ -84,6 +86,7 @@ public sealed class WebcamClient : IWebcamClient
         var identity = _identity = Task.Run(LoadIdentityAsync);
         _connections.Start(identity);
         _frames.Start();
+        _camera.Start();
         _previewing = Task.Run(() => _preview.RunAsync(_stopping.Token));
         _ticking.Change(Tick, Tick);
 
@@ -170,7 +173,7 @@ public sealed class WebcamClient : IWebcamClient
     {
         await _stopping.CancelAsync().ConfigureAwait(false);
         await _ticking.DisposeAsync().ConfigureAwait(false);
-        await Task.WhenAll(_connections.StopAsync(), _frames.StopAsync()).ConfigureAwait(false);
+        await Task.WhenAll(_connections.StopAsync(), _frames.StopAsync(), _camera.StopAsync()).ConfigureAwait(false);
         await _previewing.ConfigureAwait(false);
         _settings.Dispose();
         if (_identity is { IsCompletedSuccessfully: true } identity)
@@ -252,10 +255,16 @@ public sealed class WebcamClient : IWebcamClient
             Settings = link.Settings,
             PhoneStatus = link.Status,
             Statistics = link.Statistics,
-            VirtualCamera = new VirtualCameraStatus(
-                _frames.Problem is null ? VirtualCameraState.Stopped : VirtualCameraState.Failed, _frames.Viewers, _frames.Problem),
+            VirtualCamera = DescribeCamera(),
             Options = _settings.Current.Options,
         };
+    }
+
+    private VirtualCameraStatus DescribeCamera()
+    {
+        // Without the pipe, the camera has nothing to show.
+        var status = _frames.Problem is { } problem ? new VirtualCameraStatus(VirtualCameraState.Failed, Detail: problem) : _camera.Status;
+        return status with { Viewers = _frames.Viewers };
     }
 
     /// <summary>Keeps the last list, and with it possibly the whole last state, if nothing has changed.</summary>

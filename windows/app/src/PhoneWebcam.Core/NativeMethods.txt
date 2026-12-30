@@ -27,3 +27,5 @@ MFVideoTransferMatrix
 MF_VERSION
 CreateNamedPipe
 PIPE_UNLIMITED_INSTANCES
+E_ACCESSDENIED
+MFCreateVirtualCamera
