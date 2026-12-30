@@ -190,14 +190,22 @@ public sealed class FramePipeServerTests : IAsyncLifetime
         _server.Start();
         await using var camera = await TestCamera.OpenAsync(_name);
 
-        var access = camera.Pipe.GetAccessControl().GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+        var access = camera.Pipe.GetAccessControl();
 
-        // Windows sorts the entries in its own way.
+        const int Everything = 0x1F01FF;
+        const int ReadAndWrite = 0x12019B;
         using var user = WindowsIdentity.GetCurrent();
-        Assert.StartsWith("D:P(", access);
+        Assert.True(access.AreAccessRulesProtected);
         Assert.Equal(
-            new[] { $"A;;FA;;;{user.User}", "A;;0x12019b;;;LS", "A;;0x12019b;;;SY" }.Order(),
-            access["D:P(".Length..^1].Split(")(").Order());
+            new Dictionary<string, (AccessControlType, int)>
+            {
+                [user.User!.Value] = (AccessControlType.Allow, Everything),
+                [new SecurityIdentifier(WellKnownSidType.LocalServiceSid, null).Value] = (AccessControlType.Allow, ReadAndWrite),
+                [new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null).Value] = (AccessControlType.Allow, ReadAndWrite),
+            },
+            access.GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier))
+                .Cast<PipeAccessRule>()
+                .ToDictionary(rule => rule.IdentityReference.Value, rule => (rule.AccessControlType, (int)rule.PipeAccessRights)));
     }
 
     private static async Task ReachesAsync(Func<bool> condition)
