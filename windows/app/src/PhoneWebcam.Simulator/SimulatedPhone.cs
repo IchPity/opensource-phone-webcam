@@ -440,7 +440,8 @@ internal sealed class SimulatedPhone : IAsyncDisposable
 
     private TcpListener Listen()
     {
-        var ports = _options.Port is { } port ? [port] : Enumerable.Range(FirstPort, LastPort - FirstPort + 1);
+        // Whoever knows the port of a phone finds it there again after it was switched off and on.
+        var ports = Port > 0 ? [Port] : _options.Port is { } port ? [port] : Enumerable.Range(FirstPort, LastPort - FirstPort + 1);
         foreach (var candidate in ports)
         {
             var listener = new TcpListener(IPAddress.Loopback, candidate) { ExclusiveAddressUse = true };

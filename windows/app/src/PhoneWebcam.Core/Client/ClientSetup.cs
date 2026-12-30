@@ -1,0 +1,21 @@
+using PhoneWebcam.Core.Session;
+
+namespace PhoneWebcam.Core.Client;
+
+/// <summary>Where the client works, and how patient it is. The defaults are those of the real program, everything else is for tests.</summary>
+internal sealed record ClientSetup
+{
+    public string DataFolder { get; init; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenSourcePhoneWebcam");
+
+    public SessionLimits Limits { get; init; } = new();
+
+    /// <summary>How long the camera of the phone stays on after its last use, so that switching between programs is quick.</summary>
+    public TimeSpan CameraGrace { get; init; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>After this time, a lost connection counts as ended. The search for the phone goes on quietly.</summary>
+    public TimeSpan ReconnectPatience { get; init; } = TimeSpan.FromMinutes(1);
+
+    /// <summary>Between two attempts on the same route that nobody has asked for.</summary>
+    public TimeSpan SearchPause { get; init; } = TimeSpan.FromSeconds(10);
+}
