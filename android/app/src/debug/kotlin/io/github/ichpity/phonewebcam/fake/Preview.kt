@@ -23,7 +23,7 @@ import io.github.ichpity.phonewebcam.ui.position
 class Preview(private val surface: Surface, private val width: Int, private val height: Int) {
     fun draw(state: EngineState) {
         if (!surface.isValid || width == 0 || height == 0) return
-        val canvas = surface.lockCanvas(null)
+        val canvas = surface.lockHardwareCanvas()
         try {
             canvas.drawColor(Color.BLACK)
             if (state.cameraActive && state.problem == null) canvas.drawPicture(state)

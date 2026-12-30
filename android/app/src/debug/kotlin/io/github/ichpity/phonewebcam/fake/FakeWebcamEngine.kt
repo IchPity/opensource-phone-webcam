@@ -31,8 +31,9 @@ class FakeWebcamEngine(start: EngineState = DemoStates.off) : WebcamEngine {
 
     /** Changes the state like something that happens outside of the app. */
     fun play(change: EngineState.() -> EngineState) {
+        val before = state.value
         state.update { it.change() }
-        preview?.draw(state.value)
+        if (state.value != before) preview?.draw(state.value)
     }
 
     override fun switchOn() = play { copy(on = true, problem = null, cameraActive = preview != null) }
@@ -58,8 +59,8 @@ class FakeWebcamEngine(start: EngineState = DemoStates.off) : WebcamEngine {
     override fun change(change: SettingsChange) = play { copy(settings = settings.apply(change, cameras).settings) }
 
     override fun attachPreview(surface: Surface, width: Int, height: Int) {
-        preview = Preview(surface, width, height)
         play { copy(cameraActive = on) }
+        preview = Preview(surface, width, height).also { it.draw(state.value) }
     }
 
     override fun detachPreview(surface: Surface) {
