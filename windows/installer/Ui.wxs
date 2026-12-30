@@ -8,6 +8,8 @@
     <WixVariable Id="WixUIBannerBmp" Value="..\..\assets\windows\installer-banner.bmp" />
 
     <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="!(loc.NextStep)" />
+    <!-- Whoever updates already has the app on the phone -->
+    <SetProperty Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="{}" After="FindRelatedProducts" Sequence="ui" Condition="WIX_UPGRADE_DETECTED" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.StartNow)" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
     <CustomAction Id="StartApp" FileRef="App" ExeCommand="" Return="asyncNoWait" />

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-Tests the installer: a first installation, a failed and a successful update, a repair, and the removal. On ARM it tests
-that the installer refuses.
+Tests the installer: a first installation, a failed and a successful update, a repair and the removal, first without
+pages and then by clicking through them. On ARM it tests that the installer refuses.
 
 .DESCRIPTION
 Only for machines that exist for tests, because in the end the program is removed with all its data.
@@ -13,10 +13,10 @@ The installer to test.
 The same installer, built with the version 0.0.1.
 
 .PARAMETER Tool
-PhoneWebcam.VirtualCamera.Tool.exe, which creates the camera and reads its pictures.
+PhoneWebcam.VirtualCamera.Tool.exe, which stands for another program that uses the camera.
 
 .PARAMETER Results
-Folder for the logs of Windows Installer and the pictures from the camera.
+Folder for the logs of Windows Installer, the pictures from the camera and those of the pages.
 #>
 #Requires -Version 7 -RunAsAdministrator
 param(
@@ -81,6 +81,27 @@ function Test-Locked([string]$File) {
     catch [IO.IOException], [UnauthorizedAccessException] { $true }
 }
 
+function Get-Page {
+    $type = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ClassNameProperty, 'MsiDialogCloseClass')
+    [Windows.Automation.AutomationElement]::RootElement.FindFirst('Children', $type)
+}
+
+# Waits for a page of the installer with this text, saves a picture of it, and clicks a button there
+function Use-Page([string]$Text, [string]$Button) {
+    Wait-Until {
+        $script:page = Get-Page
+        if ($page) { $script:parts = @($page.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) }
+        $page -and ($parts.Current.Name -like "*$Text*") -and ($parts | Where-Object { $_.Current.Name -eq $Button -and $_.Current.IsEnabled })
+    } "there is a page with `"$Text`""
+    $place = $page.Current.BoundingRectangle
+    $picture = [Drawing.Bitmap]::new([int]$place.Width, [int]$place.Height)
+    [Drawing.Graphics]::FromImage($picture).CopyFromScreen([int]$place.X, [int]$place.Y, 0, 0, $picture.Size)
+    $script:pages++
+    $picture.Save("$Results\page-$pages.png")
+    $control = $parts | Where-Object { $_.Current.Name -eq $Button } | Select-Object -First 1
+    $control.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+
 function Confirm-Installed([version]$Expected) {
     $entries = @(Get-Entry)
     Confirm-That ($entries.Count -eq 1 -and $entries[0].DisplayVersion -eq $Expected) "the only installed version is $Expected"
@@ -91,15 +112,7 @@ function Confirm-Installed([version]$Expected) {
 
 # In a console of its own, because the installer closes such a program by sending Ctrl+C to its whole console
 function Start-Tool([string]$Arguments, [string]$Output) {
-    $process = Start-Process $Tool $Arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput $Output
-    $script:started += $process
-    $process
-}
-
-function Start-Camera {
-    $create = Start-Tool 'create 600' "$Results\$step-create.txt"
-    Wait-Until { $create.HasExited -or (Select-String 'The camera exists' "$Results\$step-create.txt") } 'the camera was created'
-    Confirm-That (-not $create.HasExited) 'the camera stays'
+    $script:started += Start-Process $Tool $Arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput $Output
 }
 
 function Stop-Started {
@@ -107,23 +120,23 @@ function Stop-Started {
     $script:started = @()
 }
 
-function Confirm-CameraWorks {
-    Start-Camera
-    & $Tool watch 2 --picture "$Results\$step.bmp" | Out-Host
-    Confirm-That ($LASTEXITCODE -eq 0 -and (Test-Path "$Results\$step.bmp")) 'another program gets all pictures from the camera'
-    Stop-Started
-}
-
 function Start-App {
     $script:started += Start-Process $app -PassThru
     Wait-Until { Get-Process PhoneWebcam -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 } 'the program shows its window'
+    Wait-Until { "$(& $Tool watch 1)" -like "*$name (Windows Virtual Camera)*" } 'other programs find its camera'
 }
 
 function Start-Everything {
     Start-App
-    Start-Camera
-    Start-Tool 'watch 600' "$Results\$step-watch.txt" | Out-Null
+    Start-Tool 'watch 600' "$Results\$step-watch.txt"
     Wait-Until { Test-Locked (Get-CameraDll) } 'the camera service uses the DLL'
+}
+
+function Confirm-CameraWorks {
+    Start-App
+    & $Tool watch 2 --picture "$Results\$step.bmp" | Out-Host
+    Confirm-That ($LASTEXITCODE -eq 0 -and (Test-Path "$Results\$step.bmp")) 'another program gets all pictures from the camera'
+    Stop-Started
 }
 
 # What an update must not touch: the identity by which phones know this PC, the paired phones, files that do not belong
@@ -164,15 +177,12 @@ $service = (Get-CimInstance Win32_Service -Filter "Name='FrameServer'").ProcessI
 Invoke-Installer "/i `"$OlderInstaller`""
 Confirm-Installed 0.0.1
 Confirm-That ((Get-CimInstance Win32_Service -Filter "Name='FrameServer'").ProcessId -eq $service) 'other cameras were not interrupted'
-Confirm-CameraWorks
 
 Step 'First start'
 New-Item $data -ItemType Directory | Out-Null
 Set-Content "$data\foreign.txt" 'Not from this program'
 @{ phones = @(@{ fingerprint = '0123456789abcdef' * 4; name = 'Test phone' }) } | ConvertTo-Json -Depth 3 | Set-Content "$data\settings.json"
-Start-App
-Wait-Until { (Test-Path "$data\identity.cer") -and (Get-ProgramKey) } 'the program has created its identity'
-Stop-Started
+Confirm-CameraWorks
 if (-not (Test-Path $autostart)) { New-Item $autostart | Out-Null }
 Set-ItemProperty $autostart OpenSourcePhoneWebcam "`"$app`" --background"
 $userData = @(Get-UserData)
@@ -225,3 +235,33 @@ Confirm-That (-not (Test-Path $data)) 'the settings of the user are gone'
 Confirm-That ('OpenSourcePhoneWebcam' -notin (Get-Item $autostart).Property) 'the program no longer starts with Windows'
 Start-Service FrameServer
 Confirm-That ((Get-Service FrameServer).Status -eq 'Running') 'the camera service still runs'
+
+# From here on like a person in Austria, who clicks
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
+Set-Culture de-AT
+$pages = 0
+
+Step 'Installation page by page'
+$setup = Start-Process msiexec "/i `"$OlderInstaller`"" -PassThru
+Use-Page 'Dein Handy wird zur Webcam' 'Installieren'
+Use-Page 'Jetzt brauchst du noch die App auf deinem Handy' 'Schließen'
+Confirm-That ($setup.WaitForExit(30000) -and $setup.ExitCode -eq 0) 'the installer has ended'
+Confirm-Installed 0.0.1
+Wait-Until { Get-Process PhoneWebcam -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 } 'the program has started from the last page'
+
+Step 'Update page by page while the program runs'
+$setup = Start-Process msiexec "/i `"$Installer`"" -PassThru
+Use-Page 'Deine Einstellungen und gekoppelten Handys bleiben erhalten' 'Aktualisieren'
+Use-Page 'Diese Programme müssen geschlossen werden' 'OK'
+Use-Page 'Alles hat geklappt' 'Schließen'
+Confirm-That (-not ($parts.Current.Name -like '*App auf deinem Handy*')) 'it does not ask for the app on the phone again'
+Confirm-That ($setup.WaitForExit(30000) -and $setup.ExitCode -eq 0) 'the installer has ended'
+Confirm-Installed $version
+Wait-Until { Get-Process PhoneWebcam -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 } 'the new version has started from the last page'
+
+Step 'Removal as in the Windows settings while the program runs'
+$setup = Start-Process msiexec "/x $((Get-Entry).PSChildName)" -PassThru
+Use-Page 'Diese Programme müssen geschlossen werden' 'OK'
+Use-Page 'Alles hat geklappt' 'Schließen'
+Confirm-That ($setup.WaitForExit(30000) -and $setup.ExitCode -eq 0) 'the installer has ended'
+Confirm-That (-not (Get-Entry) -and -not (Test-Path $folder) -and -not (Test-Path $data)) 'the program and the settings of the user are gone'
