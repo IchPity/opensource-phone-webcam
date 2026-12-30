@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using PhoneWebcam.Core.Protocol;
 using PhoneWebcam.Core.Session;
 using PhoneWebcam.Core.Storage;
@@ -136,13 +137,17 @@ public sealed class SessionTests : IDisposable
     public async Task Pictures_arrive_complete_and_in_order()
     {
         await using var phone = StartPhone();
+
+        // On a busy PC, the phone leaves out pictures, like a real one. Those it has taken must all arrive.
+        var taken = new ConcurrentQueue<ushort?>();
+        phone.PictureTaken += (number, _) => taken.Enqueue((ushort)number);
         var pc = Connect(phone, Link.Usb);
         pc.Session.SetVideoWanted(true);
 
         await pc.Reaches(() => pc.Pictures.Count >= 30);
 
         // On a busy PC, the decoder returns the very first picture only together with the second one.
-        Assert.Equal(Enumerable.Range(1, 29).Select(number => (ushort?)number), pc.Pictures.Skip(1).Take(29));
+        Assert.Equal(taken.Skip(1).Take(29), pc.Pictures.Skip(1).Take(29));
         pc.Session.Close(ByeReason.User);
         Assert.Null(await pc.Ended);
     }
