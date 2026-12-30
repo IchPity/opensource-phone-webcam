@@ -1,5 +1,6 @@
 package io.github.ichpity.phonewebcam.engine
 
+import android.content.Context
 import android.view.Surface
 import io.github.ichpity.phonewebcam.protocol.CameraInfo
 import io.github.ichpity.phonewebcam.protocol.MicrophoneState
@@ -56,6 +57,14 @@ interface WebcamEngine {
 
     /** Removes a PC from [EngineState.pairedPcs] and disconnects it. */
     fun forgetPc(id: String)
+
+    companion object {
+        private var engine: Engine? = null
+
+        /** The app has one engine, which lives as long as its process. */
+        @Synchronized
+        fun get(context: Context): WebcamEngine = engine ?: Engine(context.applicationContext).also { engine = it }
+    }
 }
 
 /** A complete picture of the engine. Replaced as a whole on every change. */

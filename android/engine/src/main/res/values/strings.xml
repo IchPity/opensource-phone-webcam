@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webcam_channel">Webcam is on</string>
+    <string name="webcam_waiting">Webcam is ready</string>
+    <string name="webcam_waiting_text">The camera stays off until your PC needs it.</string>
+    <string name="webcam_connected">Connected to %1$s</string>
+    <string name="webcam_connected_text">The camera is off.</string>
+    <string name="webcam_live">The camera is on</string>
+    <string name="webcam_live_text">%1$s is receiving your picture.</string>
+    <string name="webcam_no_picture">No picture</string>
+    <string name="webcam_camera_in_use">Another app is using the camera.</string>
+    <string name="webcam_camera_disabled">The camera is blocked in the settings of the phone.</string>
+    <string name="webcam_camera_permission">The app is not allowed to use the camera.</string>
+    <string name="webcam_too_hot">The phone is too hot. It goes on when it has cooled down.</string>
+    <string name="webcam_failed">The camera does not respond. Trying again.</string>
+    <string name="webcam_switch_off">Switch off</string>
+</resources>

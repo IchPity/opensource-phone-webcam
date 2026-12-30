@@ -13,12 +13,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The icon of the notification.
+    sourceSets["main"].res.srcDir(rootDir.resolve("../assets/android/res"))
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
     testOptions {
+        targetSdk = 37
         // For android.util.Log in JVM tests.
         unitTests.isReturnDefaultValues = true
     }
