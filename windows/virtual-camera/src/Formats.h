@@ -31,7 +31,7 @@ struct Format
     // Time from one frame to the next in units of 100 nanoseconds
     LONGLONG Interval() const
     {
-        return (10'000'000 + rate / 2) / rate;
+        return 10'000'000 / rate;
     }
 
     // Programs that ignore the color attributes expect BT.709 for HD and BT.601 below. The range is always limited.

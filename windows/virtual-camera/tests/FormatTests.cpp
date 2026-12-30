@@ -58,8 +58,11 @@ TEST(formats, OffersAllFormatsWithCompleteDescription)
         CHECK_EQUAL(format.width, first);
         CHECK_EQUAL(format.height, second);
         THROW_IF_FAILED(MFGetAttributeRatio(type, MF_MT_FRAME_RATE, &first, &second));
-        CHECK_EQUAL(format.rate, first);
-        CHECK_EQUAL(1u, second);
+        CHECK_BETWEEN(format.rate, 1.0 * first / second, format.rate + 0.02);
+        // DirectShow programs compute the interval like this, and the camera must not seem slower than they ask for
+        UINT64 interval = 0;
+        THROW_IF_FAILED(MFFrameRateToAverageTimePerFrame(first, second, &interval));
+        CHECK(interval <= 10'000'000 / format.rate);
         THROW_IF_FAILED(MFGetAttributeRatio(type, MF_MT_PIXEL_ASPECT_RATIO, &first, &second));
         CHECK_EQUAL(1u, first);
         CHECK_EQUAL(1u, second);
@@ -94,9 +97,7 @@ TEST(formats, DeliversEveryFormat)
         app.Show(PlainPicture(1280, 720, brightness));
         viewer.SetFormat(format);
         const Frame frame = viewer.ReadUntil([&](const Frame& next) { return next.Brightness(format) == brightness; });
-        UINT64 interval = 0;
-        THROW_IF_FAILED(MFFrameRateToAverageTimePerFrame(format.rate, 1, &interval));
-        CHECK_EQUAL(interval, frame.duration);
+        CHECK_EQUAL(10'000'000 / format.rate, frame.duration);
         LONGLONG time = frame.time;
         for (int i = 0; i < 5; ++i)
         {

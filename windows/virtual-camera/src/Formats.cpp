@@ -24,7 +24,11 @@ wil::com_ptr<IMFMediaType> CreateMediaType(const Format& format)
     THROW_IF_FAILED(type->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video));
     THROW_IF_FAILED(type->SetGUID(MF_MT_SUBTYPE, format.subtype));
     THROW_IF_FAILED(MFSetAttributeSize(type.get(), MF_MT_FRAME_SIZE, format.width, format.height));
-    THROW_IF_FAILED(MFSetAttributeRatio(type.get(), MF_MT_FRAME_RATE, format.rate, 1));
+    // DirectShow works with the time from frame to frame. For exactly 60 fps Windows rounds it up, so that the camera seems
+    // too slow for programs that ask for 60. This is the smallest round number for which that does not happen.
+    const bool isFast = format.rate == 60;
+    THROW_IF_FAILED(
+        MFSetAttributeRatio(type.get(), MF_MT_FRAME_RATE, isFast ? 12'003 : format.rate, isFast ? 200 : 1));
     THROW_IF_FAILED(MFSetAttributeRatio(type.get(), MF_MT_PIXEL_ASPECT_RATIO, 1, 1));
     THROW_IF_FAILED(type->SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive));
     THROW_IF_FAILED(type->SetUINT32(MF_MT_ALL_SAMPLES_INDEPENDENT, TRUE));
@@ -46,13 +50,16 @@ wil::com_ptr<IMFMediaType> CreateMediaType(const Format& format)
 Format FindFormat(IMFMediaType* type)
 {
     Format wanted{};
+    UINT32 rate = 0;
     UINT32 rateDenominator = 0;
     THROW_IF_FAILED(type->GetGUID(MF_MT_SUBTYPE, &wanted.subtype));
     THROW_IF_FAILED(MFGetAttributeSize(type, MF_MT_FRAME_SIZE, &wanted.width, &wanted.height));
-    THROW_IF_FAILED(MFGetAttributeRatio(type, MF_MT_FRAME_RATE, &wanted.rate, &rateDenominator));
+    THROW_IF_FAILED(MFGetAttributeRatio(type, MF_MT_FRAME_RATE, &rate, &rateDenominator));
+    THROW_HR_IF(MF_E_INVALIDMEDIATYPE, rateDenominator == 0);
+    wanted.rate = static_cast<UINT32>((UINT64{ rate } + rateDenominator / 2) / rateDenominator);
 
     const auto formats = OfferedFormats();
-    const bool known = rateDenominator == 1 && std::ranges::find(formats, wanted) != formats.end();
+    const bool known = std::ranges::find(formats, wanted) != formats.end();
     THROW_HR_IF(MF_E_INVALIDMEDIATYPE, !known);
     return wanted;
 }
