@@ -66,6 +66,9 @@ function Tell-Phone([string]$Word) {
     $line
 }
 
+# How often the program has lost the connection to the phone, according to its log
+function Get-Breaks { @(Select-String 'The connection broke' "$data\log.txt").Count }
+
 function Start-Camera([string]$Size, [int]$Seconds) {
     # Every square of the painted number becomes one pixel
     $square = [int][Math]::Floor([int]$Size.Split('x')[1] / 45) -band -bnot 1
@@ -132,17 +135,22 @@ try {
     }
 
     Step 'Lose the connection while a program uses the camera'
-    $watching = Start-Camera '1280x720' 25
+    $watching = Start-Camera '1280x720' 30
     Wait-Until { (Tell-Phone info) -match 'streaming' } 'the phone films'
+    $breaks = Get-Breaks
     Tell-Phone drop | Out-Null
-    Wait-Until { (Tell-Phone info) -match 'streaming.*connected to' } 'it films again after the connection broke'
+    Wait-Until { (Get-Breaks) -eq $breaks + 1 } 'the program notices that the connection broke'
+    Wait-Until { (Tell-Phone info) -match 'streaming.*connected to' } 'the phone films again'
     Tell-Phone vanish | Out-Null
+    # Only a program that had connected again can lose the connection a second time
+    Wait-Until { (Get-Breaks) -eq $breaks + 2 } 'the program notices that the phone is gone'
     Start-Sleep 3 # For so long the cable is pulled
+    Confirm-That ((Tell-Phone info) -match 'no PC') 'nobody reaches the phone'
     Tell-Phone on | Out-Null
-    Wait-Until { (Tell-Phone info) -match 'streaming.*connected to' } 'it films again after the phone was gone'
+    Wait-Until { (Tell-Phone info) -match 'streaming.*connected to' } 'the phone films again'
     Confirm-That (-not $watching.HasExited) 'the other program still uses the camera'
     $numbers = Get-Numbers $watching
-    Confirm-That ($numbers.Count -ge 0.95 * $fps * 25) "the camera keeps $fps pictures per second all the time"
+    Confirm-That ($numbers.Count -ge 0.95 * $fps * 30) "the camera keeps $fps pictures per second all the time"
     Confirm-That (-1 -notin $numbers[(-2 * $fps)..-1]) 'in the end the phone is in the picture again'
 
     Step 'End the program'

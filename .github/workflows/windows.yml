@@ -9,6 +9,7 @@ on:
       - protocol/test-vectors/**
       - VERSION
       - .github/scripts/allow-camera.ps1
+      - .github/scripts/get-ffmpeg.ps1
       - .github/workflows/windows.yml
   pull_request:
     paths: *paths
@@ -54,25 +55,19 @@ jobs:
         run: windows/virtual-camera/${{ matrix.platform }}/Release/PhoneWebcam.VirtualCamera.Tests.exe
       - name: Allow the camera
         run: .github/scripts/allow-camera.ps1
-      # Here the camera service of Windows loads the DLL, and another program reads every format through it
+      # Here the camera service of Windows loads the DLL, and other programs read its pictures through it
       - name: Test with the camera service
+        run: windows/virtual-camera/test-camera-service.ps1 -Folder windows/virtual-camera/${{ matrix.platform }}/Release
+      # When this step fails because the camera runs, the installer no longer has to refuse on ARM
+      - name: Show that the app cannot use the camera on ARM yet
+        if: matrix.platform == 'ARM64'
         run: |
-          $tool = "windows/virtual-camera/${{ matrix.platform }}/Release/PhoneWebcam.VirtualCamera.Tool.exe"
+          dotnet build windows/app/src/PhoneWebcam.Simulator -c Release -o simulator
           windows/virtual-camera/register.ps1
-          $camera = Start-Process $tool 'create 300' -NoNewWindow -PassThru -RedirectStandardOutput create.txt
-          while (-not $camera.HasExited -and -not (Select-String 'The camera exists' create.txt)) { Start-Sleep -Milliseconds 200 }
-          Get-Content create.txt
-          & $tool watch 2 --all --picture camera.bmp
-          $result = $LASTEXITCODE
-          if (-not $camera.HasExited) { Stop-Process $camera }
+          $output = simulator/PhoneWebcam.Simulator.exe --with-pc --duration 15
           windows/virtual-camera/register.ps1 -Unregister
-          exit $result
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: camera-picture-${{ matrix.platform }}
-          path: camera.bmp
-          retention-days: 7
-          if-no-files-found: error
+          $output
+          exit ($output -match 'Virtual camera: Failed, BadImageFormatException' ? 0 : 1)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: virtual-camera-${{ matrix.platform }}
@@ -170,4 +165,33 @@ jobs:
         with:
           name: installer-test-${{ matrix.platform }}
           path: installer-test
+          retention-days: 7
+
+  camera-test:
+    name: Everything together
+    needs: installer
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+          path: installer
+      - name: Build the simulated phone
+        run: dotnet build src/PhoneWebcam.Simulator -c Release -o ../../simulator
+        working-directory: windows/app
+      - name: Get ffmpeg
+        run: .github/scripts/get-ffmpeg.ps1
+      - name: Allow the camera
+        run: .github/scripts/allow-camera.ps1
+      - name: Test
+        run: windows/installer/test-camera.ps1 (Get-Item installer/*.msi) simulator/PhoneWebcam.Simulator.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: camera-test
+          path: camera-test
           retention-days: 7
