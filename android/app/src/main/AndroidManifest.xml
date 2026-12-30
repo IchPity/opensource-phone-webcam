@@ -2,16 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- The permissions for camera, network and notifications are in the manifest of the engine. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <!-- Nothing may cover the question whether a PC may have the picture. -->
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
 
-    <uses-feature
-        android:name="android.hardware.camera.any"
-        android:required="true" />
     <uses-feature
         android:name="android.hardware.microphone"
         android:required="false" />

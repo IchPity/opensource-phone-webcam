@@ -50,9 +50,6 @@ android {
     // The logo and the launcher icon are shared with the other parts of the project.
     sourceSets["main"].res.directories += "../../assets/android/res"
 
-    // Until the engine can be used, the release build shows the fake one as well.
-    sourceSets["release"].kotlin.directories += "src/debug/kotlin"
-
     androidResources {
         generateLocaleConfig = true
     }

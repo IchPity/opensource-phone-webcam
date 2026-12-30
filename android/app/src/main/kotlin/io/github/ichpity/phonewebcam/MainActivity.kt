@@ -15,7 +15,7 @@ import io.github.ichpity.phonewebcam.ui.PhoneWebcamTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        showApp(webcamEngine(this), Memory(this))
+        showApp(WebcamEngine.get(this), Memory(this))
     }
 }
 
