@@ -9,10 +9,16 @@ namespace PhoneWebcam.Core.Usb;
 /// <param name="folders">Where to look for it, best place first.</param>
 internal sealed class AdbProgram(IReadOnlyList<string> folders, Log log)
 {
-    public const string FolderName = "platform-tools";
     public const string PortVariable = "ANDROID_ADB_SERVER_PORT";
+    public const string FolderName = "platform-tools";
 
-    private const string FileName = "adb.exe";
+    /// <summary>Gets the files first, so that there never is half an adb.</summary>
+    public const string NewFolderName = FolderName + ".new";
+
+    public const string FileName = "adb.exe";
+
+    /// <summary>What this app keeps of the download.</summary>
+    public static readonly string[] Files = [FileName, "AdbWinApi.dll", "AdbWinUsbApi.dll", "NOTICE.txt"];
 
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(20);
 

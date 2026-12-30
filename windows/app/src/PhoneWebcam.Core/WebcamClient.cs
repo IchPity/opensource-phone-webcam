@@ -174,6 +174,12 @@ public sealed class WebcamClient : IWebcamClient
     public Task InstallVirtualMicrophoneAsync(IProgress<double>? progress, CancellationToken cancellationToken) =>
         throw new NotSupportedException("Sound is not available yet");
 
+    /// <summary>
+    /// Removes everything this library has stored: the key, the paired phones, the settings, the log and the downloaded adb, whose server ends.
+    /// Only for the removal of the program, never for an update. The program must not run any more.
+    /// </summary>
+    public static void RemoveUserData(string dataFolder) => StoredData.Remove(dataFolder);
+
     public async ValueTask DisposeAsync()
     {
         await _stopping.CancelAsync().ConfigureAwait(false);

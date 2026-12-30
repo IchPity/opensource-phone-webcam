@@ -35,7 +35,13 @@ internal sealed class DeviceIdentity : IDisposable
     /// <summary>Removes the certificate and its key.</summary>
     public static void Delete(string folder)
     {
+        DeleteKey(folder);
         File.Delete(Path.Combine(folder, FileName));
+    }
+
+    /// <summary>Removes the key. It is not in the folder, so removing the folder is not enough.</summary>
+    public static void DeleteKey(string folder)
+    {
         if (CngKey.Exists(KeyName(folder)))
         {
             using var key = CngKey.Open(KeyName(folder));
@@ -90,7 +96,7 @@ internal sealed class DeviceIdentity : IDisposable
         return certificate;
     }
 
-    private static string KeyName(string folder)
+    public static string KeyName(string folder)
     {
         var path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)).ToUpperInvariant();
         return $"OpenSourcePhoneWebcam-{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(path)).AsSpan(0, 8))}";

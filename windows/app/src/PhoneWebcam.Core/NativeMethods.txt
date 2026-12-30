@@ -29,3 +29,9 @@ CreateNamedPipe
 PIPE_UNLIMITED_INSTANCES
 E_ACCESSDENIED
 MFCreateVirtualCamera
+OpenProcess
+QueryFullProcessImageName
+TerminateProcess
+WaitForSingleObject
+CreateFile
+GetFinalPathNameByHandle
