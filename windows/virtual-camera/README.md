@@ -12,7 +12,9 @@ Needs Windows 11 and Visual Studio 2022 (or its Build Tools) with the C++ worklo
 msbuild PhoneWebcam.VirtualCamera.sln -t:Restore,Build -p:RestorePackagesConfig=true -p:Configuration=Release -p:Platform=x64
 ```
 
-The results are in `x64\Release`. `-p:Platform=ARM64` builds for ARM64 as well, and the tests pass there too, but the desktop app does not support Windows on ARM yet.
+The results are in `x64\Release`.
+
+`-p:Platform=ARM64` builds for Windows on ARM and needs the C++ build tools for ARM64 and ARM64EC. There the camera service is an ARM64 program, but the desktop app is an x64 program, and Windows loads the DLL into both. So this DLL is an [ARM64X file](https://learn.microsoft.com/windows/arm/arm64x-pe), which contains the code for both.
 
 ## Test
 

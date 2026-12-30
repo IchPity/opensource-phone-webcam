@@ -2,7 +2,7 @@
 
 // The few vector operations of the converter, for both processors Windows 11 runs on. It needs at least SSE4.1 on x64.
 
-#if defined(_M_ARM64)
+#if defined(_M_ARM64) || defined(_M_ARM64EC)
 
 #include <arm64_neon.h>
 
