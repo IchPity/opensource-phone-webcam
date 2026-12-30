@@ -46,6 +46,8 @@ public sealed class Screenshots
         {
             Theme.Apply(scene.Colors);
             Texts.Current.Choose(scene.Language);
+            // Buttons keep the width of their old text if colors, texts and the window size change at once.
+            await Wpf.Settle();
             (window.Width, window.Height) = (scene.Size.Width, scene.Size.Height);
             model.Page = scene.Page;
             _client.Show(scene.State);
@@ -64,6 +66,7 @@ public sealed class Screenshots
     private static IEnumerable<Scene> Scenes()
     {
         yield return new Scene("light-de-live", DemoStates.LiveInProgram) { Colors = ColorScheme.Light };
+        yield return new Scene("dark-en-live", DemoStates.LiveInProgram) { Colors = ColorScheme.Dark, Language = "en" };
         foreach (var (colors, language) in new[] { (ColorScheme.Dark, "de"), (ColorScheme.Light, "en") })
         {
             var look = $"{colors}-{language}".ToLowerInvariant();
