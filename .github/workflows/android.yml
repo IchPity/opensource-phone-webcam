@@ -2,7 +2,7 @@ name: Android
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'experiment/**']
     paths: &paths
       - android/**
       - assets/android/**
@@ -11,14 +11,15 @@ on:
       - .github/workflows/android.yml
   pull_request:
     paths: *paths
+  workflow_call: # by release.yml
 
 permissions:
   contents: read
 
-# On main, a run that has started always finishes, and only the newest waiting one follows.
+# A newer commit replaces a running check. Only on main every run finishes, and the newest waiting one follows.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build:
@@ -46,6 +47,13 @@ jobs:
           name: android-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 7
+          if-no-files-found: error
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
