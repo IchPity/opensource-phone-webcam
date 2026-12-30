@@ -58,8 +58,6 @@ internal class Outbox(
 
     fun onPong(id: Long) = lock.withLock { link.onPong(id, milliseconds()) }
 
-    fun discardVideo() = lock.withLock { video.clear() }
-
     /** Lets [run] return after it has sent the waiting control messages and [last]. */
     fun finish(last: Message? = null) = lock.withLock {
         last?.let(::send)

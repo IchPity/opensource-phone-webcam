@@ -4,6 +4,7 @@ import android.util.Log
 import io.github.ichpity.phonewebcam.engine.ConnectedPc
 import io.github.ichpity.phonewebcam.engine.Link
 import io.github.ichpity.phonewebcam.engine.PairingRequest
+import io.github.ichpity.phonewebcam.engine.video.VideoLink
 import io.github.ichpity.phonewebcam.protocol.ByeReason
 import io.github.ichpity.phonewebcam.protocol.ErrorCode
 import io.github.ichpity.phonewebcam.protocol.Fingerprint
@@ -29,7 +30,7 @@ import kotlin.concurrent.thread
  * One thread reads, one writes. All decisions are made under the lock of the server, because the connections compete
  * for the one session.
  */
-internal class PcConnection(private val socket: Socket, val link: Link, private val server: WebcamServer) {
+internal class PcConnection(private val socket: Socket, val link: Link, private val server: WebcamServer) : VideoLink {
     private enum class Phase { GREETING, PAIRING, SESSION, ENDED }
 
     /** Comparing a code: what the PC has committed itself to, and what the phone has answered. */
@@ -56,19 +57,14 @@ internal class PcConnection(private val socket: Socket, val link: Link, private 
     fun belongsTo(pc: Fingerprint) = ::fingerprint.isInitialized && fingerprint == pc
 
     /** kbit/s that the link can carry right now, at most [bitrateLimit]. */
-    val bitrate: Int get() = outbox.bitrate
+    override val bitrate: Int get() = outbox.bitrate
     var bitrateLimit: Int by outbox::bitrateLimit
 
     fun send(message: Message) = outbox.send(message)
 
-    /** Sends a complete video packet. */
-    fun sendVideo(packet: ByteArray) = outbox.sendVideo(packet)
+    override fun sendVideo(packet: ByteArray) = outbox.sendVideo(packet)
 
-    /** Has to be asked for every picture before it is encoded. */
-    fun canTakePicture(): Boolean = outbox.canTakePicture()
-
-    /** Forgets video that has not been sent yet. */
-    fun discardVideo() = outbox.discardVideo()
+    override fun canTakePicture(): Boolean = outbox.canTakePicture()
 
     /** Serves the PC until the connection ends. */
     fun run() {
