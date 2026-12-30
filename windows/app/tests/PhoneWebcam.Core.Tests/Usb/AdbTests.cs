@@ -104,4 +104,45 @@ public sealed class AdbTests : IDisposable
         var other = Path.Combine(Environment.SystemDirectory, "where.exe");
         Assert.False(await new AdbProgram([], log).StartServerAsync(other, 0, TestContext.Current.CancellationToken));
     }
+
+    /// <summary>Only at GitHub, because a second server on the PC of a developer would take the phones away from the first one.</summary>
+    [Fact]
+    public async Task The_real_adb_is_started_understood_and_ended()
+    {
+        Assert.SkipUnless(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", "Real adb only runs at GitHub, where no phone can be connected");
+        var log = new Log(_folder.Path);
+        var original = new AdbProgram(AdbProgram.UsualFolders, log).Find();
+        Assert.SkipWhen(original is null, "This PC has no adb");
+        var folder = Directory.CreateDirectory(_folder.File(AdbProgram.FolderName)).FullName;
+        foreach (var name in AdbProgram.Files)
+        {
+            File.Copy(Path.Combine(Path.GetDirectoryName(original)!, name), Path.Combine(folder, name));
+        }
+
+        using var probe = new TcpListener(IPAddress.Loopback, 0);
+        probe.Start();
+        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
+        probe.Stop();
+
+        var program = new AdbProgram([folder], log);
+        Assert.True(await program.StartServerAsync(program.Find()!, port, TestContext.Current.CancellationToken));
+        try
+        {
+            var server = new AdbServer(port);
+            await foreach (var devices in server.WatchAsync(TestContext.Current.CancellationToken))
+            {
+                Assert.Empty(devices);
+                break;
+            }
+
+            await Assert.ThrowsAsync<AdbException>(() => server.OpenAsync("no-such-phone", 47653, TestContext.Current.CancellationToken));
+        }
+        finally
+        {
+            WebcamClient.RemoveUserData(_folder.Path);
+        }
+
+        Assert.False(Directory.Exists(folder));
+        await Assert.ThrowsAsync<SocketException>(() => new AdbServer(port).OpenAsync("no-such-phone", 47653, TestContext.Current.CancellationToken));
+    }
 }

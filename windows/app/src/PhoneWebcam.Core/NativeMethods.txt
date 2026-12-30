@@ -35,3 +35,7 @@ TerminateProcess
 WaitForSingleObject
 CreateFile
 GetFinalPathNameByHandle
+WinVerifyTrust
+WINTRUST_ACTION_GENERIC_VERIFY_V2
+WTHelperProvDataFromStateData
+WTHelperGetProvSignerFromChain

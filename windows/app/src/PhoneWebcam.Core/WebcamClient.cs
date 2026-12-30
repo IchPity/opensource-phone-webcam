@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using PhoneWebcam.Core.Camera;
 using PhoneWebcam.Core.Client;
+using PhoneWebcam.Core.Platform;
 using PhoneWebcam.Core.Protocol;
 using PhoneWebcam.Core.Session;
 using PhoneWebcam.Core.Storage;
@@ -168,8 +169,11 @@ public sealed class WebcamClient : IWebcamClient
         _connections.Wake();
     }
 
-    public Task InstallAdbAsync(IProgress<double>? progress, CancellationToken cancellationToken) =>
-        throw new NotSupportedException("USB is not available yet");
+    public async Task InstallAdbAsync(IProgress<double>? progress, CancellationToken cancellationToken)
+    {
+        await new AdbInstaller(_setup.DataFolder, AdbInstaller.Google, Publisher.Of, _log).InstallAsync(progress, cancellationToken).ConfigureAwait(false);
+        _usb.Wake();
+    }
 
     public Task InstallVirtualMicrophoneAsync(IProgress<double>? progress, CancellationToken cancellationToken) =>
         throw new NotSupportedException("Sound is not available yet");
