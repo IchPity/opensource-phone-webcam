@@ -8,6 +8,9 @@ constexpr GUID CameraClass{ 0x124d9465, 0xcbc4, 0x4f96, { 0xb4, 0xb9, 0x20, 0x07
 // Tells the camera the full name of the pipe of a test, see "Finding the session" in FRAME-PIPE.md
 constexpr GUID PipeNameAttribute{ 0xa14cff87, 0x8f8b, 0x4fe2, { 0xae, 0x90, 0x88, 0x15, 0x8d, 0x5c, 0x55, 0xf5 } };
 
+// Tells the camera which program uses it, see MF_FRAMESERVER_CLIENTCONTEXT_CLIENTPID there
+constexpr GUID ClientProcessAttribute{ 0x5f8d322e, 0x0fe4, 0x43e4, { 0x9e, 0x50, 0xd8, 0x3e, 0xcd, 0x9f, 0xc2, 0xb8 } };
+
 // Everything the camera has to offer, in this order
 extern const std::vector<Format> ExpectedFormats;
 
@@ -28,10 +31,14 @@ private:
     decltype(&DllCanUnloadNow) m_canUnloadNow;
 };
 
-// Stays loaded until the end of the program
+// The one that is loaded for the current test
 const CameraLibrary& Library();
+void LoadLibraryForTest();
 
-wil::com_ptr<IMFActivate> CreateActivator(const std::wstring& pipe, const CameraLibrary& library = Library());
+// Fails if the test has left anything behind that still uses the DLL
+void UnloadLibraryAfterTest();
+
+wil::com_ptr<IMFActivate> CreateActivator(const std::wstring& pipe);
 
 // One frame as a program gets it
 struct Frame
@@ -51,8 +58,8 @@ Frame CopyFrame(IMFSample* sample, const Format& format);
 class Viewer
 {
 public:
-    explicit Viewer(const std::wstring& pipe, const Format& format = ExpectedFormats.front(),
-        const CameraLibrary& library = Library());
+    explicit Viewer(const std::wstring& pipe, const Format& format = ExpectedFormats.front());
+    explicit Viewer(IMFActivate* activator, const Format& format = ExpectedFormats.front());
 
     void SetFormat(const Format& format);
 

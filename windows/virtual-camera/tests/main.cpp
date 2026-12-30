@@ -8,6 +8,9 @@ namespace
 {
     constexpr double LongestTest = 60'000;
 
+    // These need the registered camera or the running Windows app, so they only run by name
+    constexpr std::array<std::string_view, 2> SpecialGroups = { "app", "service" };
+
     constexpr char Usage[] =
         R"(Usage:
   PhoneWebcam.VirtualCamera.Tests.exe [group ...]
@@ -59,15 +62,16 @@ namespace
         const Watchdog watchdog(test);
         const double start = Now();
         std::string problem;
-        try
+        for (const auto step : { LoadLibraryForTest, test.run, UnloadLibraryAfterTest })
         {
-            test.run();
-            // Media Foundation may still hold objects of the camera for a moment
-            WAIT_FOR(Library().CanUnloadNow() == S_OK, 2000);
-        }
-        catch (const std::exception& error)
-        {
-            problem = Describe(error);
+            try
+            {
+                step();
+            }
+            catch (const std::exception& error)
+            {
+                problem += (problem.empty() ? "" : "\n        ") + Describe(error);
+            }
         }
         std::cout << std::format("{}  {}/{} ({:.1f} s){}{}", problem.empty() ? "ok    " : "FAILED", test.group, test.name,
                          (Now() - start) / 1000, problem.empty() ? "" : "\n        ", problem)
@@ -96,6 +100,11 @@ double Now()
 {
     static const auto start = std::chrono::steady_clock::now();
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+}
+
+void SleepUntil(double time)
+{
+    std::this_thread::sleep_for(std::chrono::duration<double, std::milli>(time - Now()));
 }
 
 void WaitFor(const std::function<bool()>& condition, double limit, const char* file, int line)
@@ -134,7 +143,8 @@ try
         }
     }
     std::erase_if(tests, [&](const Test& test) {
-        return !arguments.empty() && std::ranges::find(arguments, test.group) == arguments.end();
+        return arguments.empty() ? std::ranges::find(SpecialGroups, test.group) != SpecialGroups.end()
+                                 : std::ranges::find(arguments, test.group) == arguments.end();
     });
 
     // Keeps the measured times right while other programs use the processor

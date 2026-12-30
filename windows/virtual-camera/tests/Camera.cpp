@@ -2,6 +2,12 @@
 #include "Camera.h"
 #include "Test.h"
 
+namespace
+{
+    constexpr wchar_t FileName[] = L"PhoneWebcam.VirtualCamera.dll";
+    std::unique_ptr<CameraLibrary> loadedLibrary;
+}
+
 const std::vector<Format> ExpectedFormats = {
     { MFVideoFormat_NV12, 1280, 720, 30 },
     { MFVideoFormat_NV12, 1920, 1080, 30 },
@@ -23,7 +29,7 @@ std::string NameOf(const Format& format)
 }
 
 CameraLibrary::CameraLibrary() :
-    m_module(THROW_LAST_ERROR_IF_NULL(LoadLibraryW(L"PhoneWebcam.VirtualCamera.dll"))),
+    m_module(THROW_LAST_ERROR_IF_NULL(LoadLibraryW(FileName))),
     m_getClassObject(THROW_LAST_ERROR_IF_NULL(GetProcAddressByFunctionDeclaration(m_module.get(), DllGetClassObject))),
     m_canUnloadNow(THROW_LAST_ERROR_IF_NULL(GetProcAddressByFunctionDeclaration(m_module.get(), DllCanUnloadNow)))
 {
@@ -41,14 +47,35 @@ HRESULT CameraLibrary::CanUnloadNow() const
 
 const CameraLibrary& Library()
 {
-    static const CameraLibrary library;
-    return library;
+    return *loadedLibrary;
 }
 
-wil::com_ptr<IMFActivate> CreateActivator(const std::wstring& pipe, const CameraLibrary& library)
+void LoadLibraryForTest()
+{
+    loadedLibrary = std::make_unique<CameraLibrary>();
+}
+
+void UnloadLibraryAfterTest()
+{
+    // Media Foundation may still hold objects of the camera for a moment
+    const double end = Now() + 2000;
+    while (loadedLibrary->CanUnloadNow() != S_OK)
+    {
+        if (Now() > end)
+        {
+            loadedLibrary.release(); // Without the code of its objects this program would crash
+            throw std::runtime_error("The test leaves objects of the camera behind.");
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    loadedLibrary.reset();
+    CHECK(GetModuleHandleW(FileName) == nullptr);
+}
+
+wil::com_ptr<IMFActivate> CreateActivator(const std::wstring& pipe)
 {
     wil::com_ptr<IClassFactory> factory;
-    THROW_IF_FAILED(library.GetClassObject(CameraClass, IID_PPV_ARGS(&factory)));
+    THROW_IF_FAILED(Library().GetClassObject(CameraClass, IID_PPV_ARGS(&factory)));
     wil::com_ptr<IMFActivate> activator;
     THROW_IF_FAILED(factory->CreateInstance(nullptr, IID_PPV_ARGS(&activator)));
     THROW_IF_FAILED(activator->SetString(PipeNameAttribute, pipe.c_str()));
@@ -88,10 +115,14 @@ Frame CopyFrame(IMFSample* sample, const Format& format)
     return frame;
 }
 
-Viewer::Viewer(const std::wstring& pipe, const Format& format, const CameraLibrary& library)
+Viewer::Viewer(const std::wstring& pipe, const Format& format) : Viewer(CreateActivator(pipe).get(), format)
+{
+}
+
+Viewer::Viewer(IMFActivate* activator, const Format& format)
 {
     wil::com_ptr<IMFMediaSource> source;
-    THROW_IF_FAILED(CreateActivator(pipe, library)->ActivateObject(IID_PPV_ARGS(&source)));
+    THROW_IF_FAILED(activator->ActivateObject(IID_PPV_ARGS(&source)));
     THROW_IF_FAILED(MFCreateSourceReaderFromMediaSource(source.get(), nullptr, &m_reader));
     SetFormat(format);
 }

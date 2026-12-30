@@ -65,6 +65,7 @@ void Note(const std::string& text);
 
 // Milliseconds since some fixed moment
 double Now();
+void SleepUntil(double time);
 
 // Waits until the condition is true. Fails if that takes longer than the limit.
 void WaitFor(const std::function<bool()>& condition, double limit, const char* file, int line);

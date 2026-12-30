@@ -3,7 +3,6 @@
 #include <windows.h>
 #include <unknwn.h> // Before the headers of C++/WinRT, so that they accept classic COM interfaces
 
-#include <aclapi.h>
 #include <ks.h>
 #include <ksmedia.h>
 #include <ksproxy.h>
@@ -15,6 +14,7 @@
 #include <psapi.h>
 #include <sddl.h>
 #include <tlhelp32.h>
+#include <wincodec.h>
 
 #include <wil/com.h>
 #include <wil/resource.h>
@@ -26,20 +26,21 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <condition_variable>
-#include <cstdio>
 #include <filesystem>
 #include <format>
 #include <fstream>
 #include <functional>
 #include <iostream>
+#include <list>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <random>
-#include <set>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <thread>

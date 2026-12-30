@@ -17,6 +17,9 @@ public:
     // Reads until the client closes the pipe
     void WaitForClose();
 
+    // Does something with the identity of the client, as far as the client allows that
+    void RunAsClient(const std::function<void()>& action);
+
 private:
     DWORD Finish(BOOL started, OVERLAPPED& transfer);
 
@@ -43,13 +46,20 @@ public:
 private:
     wil::unique_hfile CreateInstance(bool isFirst) const;
     void Accept();
+    void Serve(wil::unique_hfile pipe);
+
+    struct Client
+    {
+        std::atomic<bool> isGone = false;
+        std::jthread thread;
+    };
 
     const std::wstring m_name;
     const Talk m_talk;
     std::atomic<int> m_connectionCount = 0;
     wil::unique_event m_stop{ wil::EventOptions::ManualReset };
     wil::unique_hfile m_next;
-    std::vector<std::thread> m_clients; // Only used by m_acceptor until that has ended
+    std::list<Client> m_clients; // Only used by m_acceptor until that has ended
     std::thread m_acceptor;
 };
 

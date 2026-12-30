@@ -54,6 +54,13 @@ void Connection::WaitForClose()
     }
 }
 
+void Connection::RunAsClient(const std::function<void()>& action)
+{
+    THROW_IF_WIN32_BOOL_FALSE(ImpersonateNamedPipeClient(m_pipe));
+    const auto revert = wil::scope_exit([] { RevertToSelf(); });
+    action();
+}
+
 DWORD Connection::Finish(BOOL started, OVERLAPPED& transfer)
 {
     THROW_LAST_ERROR_IF(!started && GetLastError() != ERROR_IO_PENDING);
@@ -76,10 +83,6 @@ PipeServer::~PipeServer()
 {
     m_stop.SetEvent();
     m_acceptor.join();
-    for (std::thread& client : m_clients)
-    {
-        client.join();
-    }
 }
 
 std::wstring PipeServer::UniqueName()
@@ -138,19 +141,27 @@ void PipeServer::Accept()
         }
 
         ++m_connectionCount;
-        m_clients.emplace_back([this, pipe = std::move(m_next)] {
-            try
-            {
-                Connection connection(pipe.get(), m_stop.get());
-                m_talk(connection);
-                FlushFileBuffers(pipe.get());
-            }
-            catch (const wil::ResultException&)
-            {
-                // The client has closed the pipe or the test is over
-            }
+        std::erase_if(m_clients, [](const Client& client) { return client.isGone.load(); });
+        Client& client = m_clients.emplace_back();
+        client.thread = std::jthread([this, &client, pipe = std::move(m_next)]() mutable {
+            Serve(std::move(pipe));
+            client.isGone = true;
         });
         m_next = CreateInstance(false);
+    }
+}
+
+void PipeServer::Serve(wil::unique_hfile pipe)
+{
+    try
+    {
+        Connection connection(pipe.get(), m_stop.get());
+        m_talk(connection);
+        FlushFileBuffers(pipe.get());
+    }
+    catch (const wil::ResultException&)
+    {
+        // The client has closed the pipe or the test is over
     }
 }
 

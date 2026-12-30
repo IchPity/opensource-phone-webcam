@@ -35,26 +35,46 @@
   <ItemDefinitionGroup>
     <Link>
       <SubSystem>Console</SubSystem>
-      <AdditionalDependencies>mf.lib;mfplat.lib;mfreadwrite.lib;mfsensorgroup.lib;mfuuid.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>mf.lib;mfplat.lib;mfreadwrite.lib;mfsensorgroup.lib;mfuuid.lib;runtimeobject.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h" />
+    <ClInclude Include="Movie.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="Pictures.h" />
     <ClInclude Include="PipeServer.h" />
+    <ClInclude Include="Reference.h" />
+    <ClInclude Include="RegisteredCamera.h" />
+    <ClInclude Include="Session.h" />
     <ClInclude Include="Test.h" />
+    <ClInclude Include="TestVectors.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\src\Converter.cpp" />
+    <ClCompile Include="AppTests.cpp" />
     <ClCompile Include="Camera.cpp" />
     <ClCompile Include="ConnectionTests.cpp" />
     <ClCompile Include="FormatTests.cpp" />
+    <ClCompile Include="InterfaceTests.cpp" />
+    <ClCompile Include="LifecycleTests.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Movie.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="PerformanceTests.cpp" />
     <ClCompile Include="Pictures.cpp" />
+    <ClCompile Include="PictureTests.cpp" />
     <ClCompile Include="PipeServer.cpp" />
+    <ClCompile Include="PlaceholderTests.cpp" />
+    <ClCompile Include="ProtocolTests.cpp" />
+    <ClCompile Include="Reference.cpp" />
+    <ClCompile Include="RegisteredCamera.cpp" />
+    <ClCompile Include="ServiceTests.cpp" />
+    <ClCompile Include="Session.cpp" />
+    <ClCompile Include="TestVectors.cpp" />
+    <ClCompile Include="TimingTests.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
