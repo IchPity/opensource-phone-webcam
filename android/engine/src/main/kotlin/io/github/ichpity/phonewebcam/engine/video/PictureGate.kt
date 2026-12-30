@@ -16,13 +16,18 @@ internal class RateLimit {
 /**
  * Counts the pictures inside of the encoder and keeps them few, because each one that waits there adds delay.
  *
- * Some encoders only give a picture back after they have got a few more. They get as many as they need. Because an
- * encoder can also just have been slow for a moment, it is tried again and again whether fewer are enough.
+ * Some encoders only give a picture back after they have got a few more. They get as many as they need. One that is
+ * only slow gets no more than others, and because it can also have been slow for a moment, it is tried again and again
+ * whether fewer are enough.
  */
 internal class EncoderBacklog {
     private val waiting = ArrayDeque<Long>()
     private var room = LEAST_ROOM
     private var lastProgressMs = 0L
+    private var busySinceMs = 0L
+
+    /** How long the encoder has needed for a picture lately. */
+    private var paceMs = 0L
     private var roomChangedMs = 0L
     private var isTryingLess = false
     private var pauseMs = FIRST_PAUSE_MS
@@ -35,7 +40,7 @@ internal class EncoderBacklog {
     @Synchronized
     fun hasRoom(nowMs: Long): Boolean {
         if (waiting.size < room) return true
-        if (nowMs - lastProgressMs > PATIENCE_MS) {
+        if (nowMs - lastProgressMs > (paceMs * 2).coerceIn(LEAST_PATIENCE_MS, MOST_PATIENCE_MS)) {
             lastProgressMs = nowMs
             if (isTryingLess && nowMs - roomChangedMs < FIRST_PAUSE_MS) pauseMs = minOf(pauseMs * 4, LONGEST_PAUSE_MS)
             isTryingLess = false
@@ -47,7 +52,10 @@ internal class EncoderBacklog {
 
     @Synchronized
     fun add(timeUs: Long, nowMs: Long) {
-        if (waiting.isEmpty()) lastProgressMs = nowMs
+        if (waiting.isEmpty()) {
+            lastProgressMs = nowMs
+            busySinceMs = nowMs
+        }
         waiting += timeUs
     }
 
@@ -56,6 +64,9 @@ internal class EncoderBacklog {
     fun remove(timeUs: Long, nowMs: Long) {
         while (waiting.isNotEmpty() && waiting.first() <= timeUs) waiting.removeFirst()
         lastProgressMs = nowMs
+        val time = nowMs - busySinceMs
+        busySinceMs = nowMs
+        paceMs = if (time > paceMs) time else (paceMs * 3 + time) / 4
         if (room > LEAST_ROOM && nowMs - roomChangedMs > pauseMs) {
             room--
             isTryingLess = true
@@ -64,7 +75,8 @@ internal class EncoderBacklog {
     }
 
     private companion object {
-        const val PATIENCE_MS = 300
+        const val LEAST_PATIENCE_MS = 300L
+        const val MOST_PATIENCE_MS = 2000L
         const val LEAST_ROOM = 2
         const val MOST_ROOM = 8
         const val FIRST_PAUSE_MS = 1000

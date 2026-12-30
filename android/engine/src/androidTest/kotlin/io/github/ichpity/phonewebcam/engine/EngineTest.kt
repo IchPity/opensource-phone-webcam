@@ -1,24 +1,33 @@
 package io.github.ichpity.phonewebcam.engine
 
+import android.hardware.SensorPrivacyManager
+import android.os.Build
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.ichpity.phonewebcam.engine.microphone.Tone
 import io.github.ichpity.phonewebcam.engine.picture.PictureCatcher
 import io.github.ichpity.phonewebcam.engine.picture.waitUntil
 import io.github.ichpity.phonewebcam.engine.video.VideoDecoder
 import io.github.ichpity.phonewebcam.protocol.ByeReason
 import io.github.ichpity.phonewebcam.protocol.Facing
 import io.github.ichpity.phonewebcam.protocol.Message
+import io.github.ichpity.phonewebcam.protocol.MicrophoneState
+import io.github.ichpity.phonewebcam.protocol.Packet
 import io.github.ichpity.phonewebcam.protocol.PictureSize
 import io.github.ichpity.phonewebcam.protocol.SettingsChange
+import io.github.ichpity.phonewebcam.protocol.StreamProblem
 import io.github.ichpity.phonewebcam.protocol.StreamSettings
 import io.github.ichpity.phonewebcam.protocol.TestIdentity
 import io.github.ichpity.phonewebcam.protocol.TestPc
+import io.github.ichpity.phonewebcam.protocol.Thermal
+import kotlinx.serialization.json.JsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,6 +52,7 @@ class EngineTest {
 
     @Before
     fun switchOn() {
+        (engine as Engine).openMicrophone = ::Tone
         onMain {
             engine.setAppVisible(true)
             engine.switchOn()
@@ -55,6 +65,7 @@ class EngineTest {
     fun switchOff() {
         onMain {
             engine.switchOff()
+            engine.setMicrophoneAllowed(false)
             engine.forgetPc(identity.fingerprint.hex)
             engine.setAppVisible(false)
         }
@@ -74,6 +85,22 @@ class EngineTest {
         pingRegularly()
     }
 
+    /**
+     * The status with which the phone answers the last message, and not one that was already on its way.
+     *
+     * The phone does one thing after the other and answers `set` with `settings`, so the answer is the last one before that.
+     */
+    private fun TestPc.answer(): Message.Status {
+        send(Message.ChangeSettings(JsonObject(emptyMap())))
+        var last: Message.Status? = null
+        while (true) {
+            val message = readMessage()!!
+            answerPing(message)
+            if (message is Message.Status) last = message
+            if (message is Message.Settings) return last!!
+        }
+    }
+
     @Test
     fun aPairedPcGetsVideoAndTheCameraIsOnlyOnWhileItIsNeeded() {
         val pc = connect()
@@ -85,8 +112,7 @@ class EngineTest {
         assertFalse(engine.state.value.cameraActive)
 
         pc.send(Message.Start)
-        // One that was already on its way can come first.
-        pc.await<Message.Status> { it.streaming }
+        assertTrue(pc.answer().streaming)
         val first = pc.awaitVideo()
         assertTrue(first.keyFrame)
         assertEquals(0, first.sequence)
@@ -107,7 +133,7 @@ class EngineTest {
         }
 
         pc.send(Message.Stop)
-        assertFalse(pc.await<Message.Status> { !it.streaming }.streaming)
+        assertFalse(pc.answer().streaming)
         await("camera is off") { !it.cameraActive && !it.streaming }
         // At the end, because decoding can take many seconds here, and nobody takes pictures from the phone meanwhile.
         val (times, _) = VideoDecoder(PictureSize(640, 360)).use { it.decode(frames) }
@@ -130,6 +156,109 @@ class EngineTest {
             repeat(10) { pc.awaitVideo() }
         }
         assertNull(engine.state.value.problem)
+    }
+
+    @Test
+    fun soundOnlyFlowsWhileItIsAllowedAndWanted() {
+        val pc = connect()
+        assertEquals(MicrophoneState.OFF, pc.await<Message.Status>().microphone)
+        pc.send(Message.Start)
+        pc.send(Message.StartAudio)
+        await("the wish of the PC") { it.soundWanted }
+        assertEquals(MicrophoneState.OFF, engine.state.value.microphone)
+
+        repeat(3) {
+            onMain { engine.setMicrophoneAllowed(true) }
+            pc.await<Message.Status> { it.microphone == MicrophoneState.ON }
+            var next = 0L
+            repeat(100) {
+                val sound = pc.awaitAudio()
+                assertTrue("position ${sound.position} after $next", sound.position >= next)
+                assertEquals(Tone.samples(sound.position, sound.samples.size), sound.samples.toList())
+                val age = SystemClock.elapsedRealtimeNanos() / 1000 - sound.captureTime
+                assertTrue("$age microseconds old", age in 20_000..2_000_000)
+                next = sound.position + sound.samples.size
+            }
+            assertTrue(engine.microphoneLevel > 0)
+            assertTrue(engine.state.value.microphoneAllowed)
+
+            onMain { engine.setMicrophoneAllowed(false) }
+            pc.await<Message.Status> { it.microphone == MicrophoneState.OFF }
+            assertSilence(pc)
+            assertEquals(0f, engine.microphoneLevel)
+        }
+
+        onMain { engine.setMicrophoneAllowed(true) }
+        pc.awaitAudio()
+        pc.send(Message.StopAudio)
+        pc.await<Message.Status> { it.microphone == MicrophoneState.READY }
+        assertSilence(pc)
+        assertFalse(engine.state.value.soundWanted)
+    }
+
+    /** The picture goes on, but there is not a single piece of sound any more. */
+    private fun assertSilence(pc: TestPc) {
+        val end = SystemClock.elapsedRealtime() + 500
+        while (SystemClock.elapsedRealtime() < end) {
+            val packet = pc.read()!!
+            assertTrue("sound after switching off", packet.type != Packet.AUDIO)
+            if (packet.type == Packet.CONTROL) pc.answerPing(Message.parse(packet.payload))
+        }
+    }
+
+    private fun shell(command: String) = instrumentation.uiAutomation.executeShellCommand(command).close()
+
+    @Test
+    fun aBlockedCameraIsReportedAndContinuesByItself() {
+        assumeTrue(Build.VERSION.SDK_INT >= 31)
+        val privacy = instrumentation.targetContext.getSystemService(SensorPrivacyManager::class.java)
+        assumeTrue(privacy.supportsSensorToggle(SensorPrivacyManager.Sensors.CAMERA))
+        val pc = connect()
+        pc.send(Message.Start)
+        pc.awaitVideo()
+        try {
+            shell("cmd sensor_privacy enable 0 camera")
+            val blocked = pc.await<Message.Status> { it.problem != null }
+            assertEquals(StreamProblem.CAMERA_DISABLED, blocked.problem)
+            assertFalse(blocked.streaming)
+        } finally {
+            shell("cmd sensor_privacy disable 0 camera")
+        }
+        assertTrue(pc.await<Message.Status> { it.problem == null }.streaming)
+        pc.awaitVideo()
+    }
+
+    @Test
+    fun aHotPhoneDoesLessAndThenPauses() {
+        assumeTrue(Build.VERSION.SDK_INT >= 29)
+        val pc = connect()
+        pc.send(Message.Start)
+        pc.awaitVideo()
+        try {
+            shell("cmd thermalservice override-status $SEVERE")
+            assertEquals(15, pc.await<Message.Status> { it.thermal == Thermal.HOT }.fps)
+            pc.awaitVideo()
+            shell("cmd thermalservice override-status $CRITICAL")
+            assertFalse(pc.await<Message.Status> { it.problem == StreamProblem.TOO_HOT }.streaming)
+            await("camera is off") { !it.cameraActive }
+        } finally {
+            shell("cmd thermalservice reset")
+        }
+        assertEquals(30, pc.await<Message.Status> { it.problem == null && it.thermal == Thermal.NORMAL }.fps)
+        pc.awaitVideo()
+    }
+
+    @Test
+    fun thePreviewEndsWithTheApp() {
+        PictureCatcher(PictureSize(320, 180)).use { preview ->
+            onMain { engine.attachPreview(preview.surface, 320, 180) }
+            preview.next()
+            onMain { engine.setAppVisible(false) }
+            await("camera is off, although the surface is still there") { !it.cameraActive }
+            onMain { engine.setAppVisible(true) }
+            await("camera is on again") { it.cameraActive }
+            onMain { engine.detachPreview(preview.surface) }
+        }
     }
 
     @Test
@@ -177,5 +306,11 @@ class EngineTest {
         repeat(15) { once() }
         waitUntil("open files go back from ${openFiles()} to about $files") { openFiles() <= files + 5 }
         waitUntil("threads go back from ${threads()} to about $threads") { threads().size <= threads.size + 2 }
+    }
+
+    private companion object {
+        /** From PowerManager.THERMAL_STATUS_... */
+        const val SEVERE = 3
+        const val CRITICAL = 4
     }
 }

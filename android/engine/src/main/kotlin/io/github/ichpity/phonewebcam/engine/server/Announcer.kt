@@ -61,6 +61,7 @@ internal class Announcer(context: Context, private val handler: Handler) {
         private var isEnding = false
 
         fun end() {
+            if (isEnding) return
             isEnding = true
             if (isRegistered) discovery.unregisterService(this)
         }
