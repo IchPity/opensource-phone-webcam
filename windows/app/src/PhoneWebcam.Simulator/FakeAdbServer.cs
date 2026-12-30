@@ -76,9 +76,9 @@ internal sealed class FakeAdbServer : IAsyncDisposable
                 }
             }
         }
-        catch (Exception exception) when (exception is OperationCanceledException or SocketException or ObjectDisposedException)
+        catch (Exception exception) when (exception is OperationCanceledException or SocketException or InvalidOperationException)
         {
-            // The end.
+            // The end. The listener throws the last one when it was stopped between two connections.
         }
     }
 
