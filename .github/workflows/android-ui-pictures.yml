@@ -1,0 +1,40 @@
+name: Pictures of the phone app
+on:
+  push:
+    branches: [experiment/android-ui-pictures]
+permissions:
+  contents: read
+jobs:
+  pictures:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-emulator-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/**') }}
+          restore-keys: |
+            gradle-emulator-
+            gradle-build-
+      - name: Start the emulator and build at the same time
+        run: |
+          sed -i 's/-memory 4096/-memory 4096 -grpc 8554/' ../.github/scripts/start-emulator.sh
+          ../.github/scripts/start-emulator.sh 'system-images;android-37.0;google_apis;x86_64' &
+          ./gradlew :app:assembleDebug :app:assembleRelease
+          wait $!
+      - name: Take the pictures
+        run: bash ../.github/scripts/android-ui-pictures.sh app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/app-release.apk
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures
+          path: android/shots
+          retention-days: 7
