@@ -90,7 +90,7 @@ namespace
     }
 }
 
-// The limits leave room for a slow PC that is busy with other things. Usually it is a fifth of that.
+// The limits leave room for a slow PC that is busy with other things
 TEST(performance, NeedsLittleOfTheProcessor)
 {
     const Format hd{ MFVideoFormat_NV12, 1920, 1080, 30 };
