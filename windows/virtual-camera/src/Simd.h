@@ -38,6 +38,12 @@ inline WordPairs LoadPairs(const BYTE* bytes)
     return { vreinterpretq_s16_u16(vmovl_u8(pairs.val[0])), vreinterpretq_s16_u16(vmovl_u8(pairs.val[1])) };
 }
 
+// Eight of sixteen bytes. The places are pairs with the number of the byte and 0x80 for the upper half of the word
+inline Words PickBytes(const BYTE* bytes, const BYTE* places)
+{
+    return vreinterpretq_s16_u8(vqtbl1q_u8(vld1q_u8(bytes), vld1q_u8(places)));
+}
+
 // Sixteen bytes. Values outside of 0 to 255 become 0 or 255
 inline void StoreBytes(BYTE* bytes, Words low, Words high)
 {
@@ -109,11 +115,10 @@ inline Sums AddProducts(Sums sums, Words a, Words b)
     return vaddq_s32(sums, vpaddq_s32(low, high));
 }
 
-// Stores one byte for each parameter: its total / 16384, rounded
-inline void StoreTotals(BYTE* bytes, Sums a, Sums b, Sums c, Sums d)
+// Stores four bytes: the sums / 16384, rounded
+inline void StoreTotals(BYTE* bytes, Sums sums)
 {
-    const Sums totals = vpaddq_s32(vpaddq_s32(a, b), vpaddq_s32(c, d));
-    const int16x4_t words = vrshrn_n_s32(totals, 14);
+    const int16x4_t words = vrshrn_n_s32(sums, 14);
     vst1_lane_u32(reinterpret_cast<uint32_t*>(bytes), vreinterpret_u32_u8(vqmovun_s16(vcombine_s16(words, words))), 0);
 }
 
@@ -149,6 +154,12 @@ inline WordPairs LoadPairs(const BYTE* bytes)
 {
     const __m128i pairs = _mm_loadu_si128(reinterpret_cast<const __m128i*>(bytes));
     return { _mm_and_si128(pairs, _mm_set1_epi16(0xFF)), _mm_srli_epi16(pairs, 8) };
+}
+
+inline Words PickBytes(const BYTE* bytes, const BYTE* places)
+{
+    return _mm_shuffle_epi8(_mm_loadu_si128(reinterpret_cast<const __m128i*>(bytes)),
+        _mm_loadu_si128(reinterpret_cast<const __m128i*>(places)));
 }
 
 inline void StoreBytes(BYTE* bytes, Words low, Words high)
@@ -217,10 +228,9 @@ inline Sums AddProducts(Sums sums, Words a, Words b)
     return _mm_add_epi32(sums, _mm_madd_epi16(a, b));
 }
 
-inline void StoreTotals(BYTE* bytes, Sums a, Sums b, Sums c, Sums d)
+inline void StoreTotals(BYTE* bytes, Sums sums)
 {
-    const Sums totals = _mm_hadd_epi32(_mm_hadd_epi32(a, b), _mm_hadd_epi32(c, d));
-    const Sums rounded = _mm_srai_epi32(_mm_add_epi32(totals, _mm_set1_epi32(1 << 13)), 14);
+    const Sums rounded = _mm_srai_epi32(_mm_add_epi32(sums, _mm_set1_epi32(1 << 13)), 14);
     const __m128i words = _mm_packs_epi32(rounded, rounded);
     _mm_storeu_si32(bytes, _mm_packus_epi16(words, words));
 }

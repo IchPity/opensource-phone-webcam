@@ -28,9 +28,8 @@ namespace
         const int last = static_cast<int>(size) - 1;
         const int needed = std::min(reach, last + 1);
         filter.taps = RoundUp(needed, tapMultiple);
-        // The vector code always computes four results
-        filter.starts.resize(RoundUp(newSize, 4));
-        filter.weights.resize(filter.starts.size() * filter.taps);
+        filter.starts.resize(newSize);
+        filter.weights.resize(static_cast<size_t>(newSize) * filter.taps);
 
         for (UINT32 i = 0; i < newSize; ++i)
         {
@@ -62,6 +61,47 @@ namespace
             filter.starts[i] = start;
         }
         return filter;
+    }
+
+    // Arranges a filter for the bytes of a row. Where positions consist of several channels, each byte needs those of its
+    // own. Returns as many steps for each group of four bytes, one group behind the other.
+    std::vector<ScaleStep> ArrangeSteps(const Filter& filter, UINT32 channels, size_t& stepCount)
+    {
+        const size_t size = filter.starts.size() * channels;
+        std::vector<std::vector<ScaleStep>> groups((size + 3) / 4);
+        for (UINT32 tap = 0; tap < filter.taps; tap += 2)
+        {
+            for (size_t i = 0; i < size; ++i)
+            {
+                const size_t position = i / channels;
+                const UINT32 first = (filter.starts[position] + tap) * channels + static_cast<UINT32>(i % channels);
+                const UINT32 second = first + channels;
+                std::vector<ScaleStep>& steps = groups[i / 4];
+                if (i % 4 == 0 || second >= steps.back().offset + sizeof(ScaleStep::places))
+                {
+                    steps.push_back({ .offset = first });
+                    std::ranges::fill(steps.back().places, ScaleStep::Zero);
+                }
+                ScaleStep& step = steps.back();
+                step.places[i % 4 * 4] = static_cast<BYTE>(first - step.offset);
+                step.places[i % 4 * 4 + 2] = static_cast<BYTE>(second - step.offset);
+                step.weights[i % 4 * 2] = filter.weights[position * filter.taps + tap];
+                step.weights[i % 4 * 2 + 1] = filter.weights[position * filter.taps + tap + 1];
+            }
+        }
+
+        stepCount = 0;
+        for (const auto& steps : groups)
+        {
+            stepCount = std::max(stepCount, steps.size());
+        }
+        std::vector<ScaleStep> all;
+        for (auto& steps : groups)
+        {
+            steps.resize(stepCount); // The additional ones have weights of 0
+            all.insert(all.end(), steps.begin(), steps.end());
+        }
+        return all;
     }
 
     ColorConversion MakeColorConversion(ColorMatrix matrix, ColorRange range, ColorMatrix newMatrix)
@@ -108,12 +148,10 @@ namespace
 
 void PlaneScaler::Prepare(bool isChroma, UINT32 width, UINT32 height, UINT32 newWidth, UINT32 newHeight)
 {
-    m_isChroma = isChroma;
     m_rowFilter = MakeFilter(height, newHeight, 0.5, 1);
     // Chroma values belong to the left pixel of two: they lie at a quarter of their position, not in the middle
-    m_columnFilter = MakeFilter(width, newWidth, isChroma ? 0.25 : 0.5, VectorLength);
-
     const UINT32 channels = isChroma ? 2 : 1;
+    m_steps = ArrangeSteps(MakeFilter(width, newWidth, isChroma ? 0.25 : 0.5, 2), channels, m_stepCount);
     m_blended.resize(static_cast<size_t>(width) * channels + Picture::Padding);
     m_scaled.resize(static_cast<size_t>(newWidth) * channels + Picture::Padding);
 }
@@ -127,9 +165,9 @@ const BYTE* PlaneScaler::Row(const BYTE* plane, UINT32 stride, UINT32 row)
             &m_rowFilter.weights[static_cast<size_t>(row) * m_rowFilter.taps]);
         pixels = m_blended.data();
     }
-    if (m_columnFilter.taps > 0)
+    if (!m_steps.empty())
     {
-        m_isChroma ? ScaleChroma(pixels) : ScaleLuma(pixels);
+        ScaleRow(pixels);
         pixels = m_scaled.data();
     }
     return pixels;
@@ -153,49 +191,18 @@ void PlaneScaler::Blend(const BYTE* rows, UINT32 stride, const short* weights)
     }
 }
 
-void PlaneScaler::ScaleLuma(const BYTE* row)
+void PlaneScaler::ScaleRow(const BYTE* row)
 {
-    const UINT32 taps = m_columnFilter.taps;
-    for (size_t x = 0; x < m_columnFilter.starts.size(); x += 4)
+    BYTE* target = m_scaled.data();
+    const size_t stepCount = m_stepCount;
+    for (const ScaleStep *step = m_steps.data(), *end = step + m_steps.size(); step != end; target += 4)
     {
-        Sums sums[4];
-        for (size_t i = 0; i < 4; ++i)
+        Sums sums = NoSums();
+        for (const ScaleStep* next = step + stepCount; step != next; ++step)
         {
-            const BYTE* pixels = row + m_columnFilter.starts[x + i];
-            const short* weights = &m_columnFilter.weights[(x + i) * taps];
-            sums[i] = NoSums();
-            for (UINT32 tap = 0; tap < taps; tap += VectorLength)
-            {
-                sums[i] = AddProducts(sums[i], LoadBytes(pixels + tap), Load(weights + tap));
-            }
+            sums = AddProducts(sums, PickBytes(row + step->offset, step->places), Load(step->weights));
         }
-        StoreTotals(&m_scaled[x], sums[0], sums[1], sums[2], sums[3]);
-    }
-}
-
-void PlaneScaler::ScaleChroma(const BYTE* row)
-{
-    const UINT32 taps = m_columnFilter.taps;
-    for (size_t x = 0; x < m_columnFilter.starts.size(); x += 2)
-    {
-        Sums sums[4];
-        for (size_t i = 0; i < 2; ++i)
-        {
-            const BYTE* pairs = row + static_cast<size_t>(m_columnFilter.starts[x + i]) * 2;
-            const short* weights = &m_columnFilter.weights[(x + i) * taps];
-            Sums u = NoSums();
-            Sums v = NoSums();
-            for (UINT32 tap = 0; tap < taps; tap += VectorLength)
-            {
-                const WordPairs values = LoadPairs(pairs + static_cast<size_t>(tap) * 2);
-                const Words weight = Load(weights + tap);
-                u = AddProducts(u, values.first, weight);
-                v = AddProducts(v, values.second, weight);
-            }
-            sums[2 * i] = u;
-            sums[2 * i + 1] = v;
-        }
-        StoreTotals(&m_scaled[2 * x], sums[0], sums[1], sums[2], sums[3]);
+        StoreTotals(target, sums);
     }
 }
 

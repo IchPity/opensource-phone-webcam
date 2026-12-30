@@ -10,6 +10,17 @@ struct Filter
     std::vector<short> weights;  // One per tap for each result, in units of 1/16384
 };
 
+// A step on the way to four neighboring bytes of a scaled row, as the processor can do it at once: takes 16 bytes of the
+// original row, picks two of them for each result and adds them up with their weights
+struct ScaleStep
+{
+    UINT32 offset;
+    BYTE places[16]; // Pairs with the place of a picked byte and Zero, because the weights have 16 bits
+    short weights[8];
+
+    static constexpr BYTE Zero = 0x80;
+};
+
 // Scales one plane of an NV12 picture row by row, so that the work stays in the processor cache
 class PlaneScaler
 {
@@ -22,12 +33,11 @@ public:
 
 private:
     void Blend(const BYTE* rows, UINT32 stride, const short* weights);
-    void ScaleLuma(const BYTE* row);
-    void ScaleChroma(const BYTE* row);
+    void ScaleRow(const BYTE* row);
 
-    bool m_isChroma = false;
     Filter m_rowFilter;
-    Filter m_columnFilter;
+    std::vector<ScaleStep> m_steps; // m_stepCount for each four bytes. Empty if the width stays the same
+    size_t m_stepCount = 0;
     std::vector<BYTE> m_blended;
     std::vector<BYTE> m_scaled;
 };
