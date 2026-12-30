@@ -72,7 +72,7 @@ fun PhoneWebcamApp(engine: WebcamEngine, memory: Memory) {
                 engine.switchOff()
                 engine.switchOn()
             }
-            Help.LOWER_QUALITY -> engine.change(SettingsChange(width = 1280, height = 720, fps = 30))
+            Help.LOWER_QUALITY -> state.lowerQuality?.let(engine::change)
             Help.CANCEL_QR_CODE -> engine.cancelQrCode()
             Help.PRIVACY_SETTINGS -> context.openSettings(Intent(Settings.ACTION_PRIVACY_SETTINGS))
             Help.CHOOSE_SIDE -> screen = Screen.CHOOSE_SIDE
