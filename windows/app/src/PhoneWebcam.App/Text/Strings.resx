@@ -23,9 +23,6 @@
   <data name="Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="Close" xml:space="preserve">
-    <value>Close</value>
-  </data>
   <data name="Retry" xml:space="preserve">
     <value>Try again</value>
   </data>
@@ -672,9 +669,6 @@
   <data name="Phones_Away" xml:space="preserve">
     <value>Out of reach. Plug it in or switch on Phone Webcam on it.</value>
   </data>
-  <data name="Phones_New" xml:space="preserve">
-    <value>New</value>
-  </data>
   <data name="Phones_Disconnect" xml:space="preserve">
     <value>Disconnect</value>
   </data>
@@ -816,6 +810,9 @@
   </data>
   <data name="Guide_WiFi_Valid" xml:space="preserve">
     <value>Valid for {0} minutes</value>
+  </data>
+  <data name="Guide_WiFi_ValidOne" xml:space="preserve">
+    <value>Valid for 1 minute</value>
   </data>
   <data name="Guide_WiFi_Note" xml:space="preserve">
     <value>It does not work? A guest Wi-Fi often keeps devices apart. Then use your normal Wi-Fi or the cable.</value>

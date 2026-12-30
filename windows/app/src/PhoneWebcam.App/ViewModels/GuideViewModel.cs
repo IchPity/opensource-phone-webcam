@@ -90,9 +90,11 @@ public sealed class GuideViewModel : Observable
 
     public string? InvitationText => _invitation?.Text;
 
-    public string InvitationValidity => _invitation is null
-        ? ""
-        : _texts.Format("Guide_WiFi_Valid", Math.Max(1, (int)Math.Ceiling((_invitation.ExpiresAt - _ui.Now).TotalMinutes)));
+    public string InvitationValidity => _invitation is null ? "" : (_invitation.ExpiresAt - _ui.Now).TotalMinutes switch
+    {
+        <= 1 => _texts["Guide_WiFi_ValidOne"],
+        var minutes => _texts.Format("Guide_WiFi_Valid", Math.Ceiling(minutes)),
+    };
 
     public Command Next { get; }
 

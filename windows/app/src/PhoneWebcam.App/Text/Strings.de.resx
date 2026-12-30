@@ -23,9 +23,6 @@
   <data name="Cancel" xml:space="preserve">
     <value>Abbrechen</value>
   </data>
-  <data name="Close" xml:space="preserve">
-    <value>Schließen</value>
-  </data>
   <data name="Retry" xml:space="preserve">
     <value>Nochmal versuchen</value>
   </data>
@@ -672,9 +669,6 @@
   <data name="Phones_Away" xml:space="preserve">
     <value>Nicht erreichbar. Steck es an oder schalte dort Phone Webcam ein.</value>
   </data>
-  <data name="Phones_New" xml:space="preserve">
-    <value>Neu</value>
-  </data>
   <data name="Phones_Disconnect" xml:space="preserve">
     <value>Trennen</value>
   </data>
@@ -816,6 +810,9 @@
   </data>
   <data name="Guide_WiFi_Valid" xml:space="preserve">
     <value>Noch {0} Minuten gültig</value>
+  </data>
+  <data name="Guide_WiFi_ValidOne" xml:space="preserve">
+    <value>Noch 1 Minute gültig</value>
   </data>
   <data name="Guide_WiFi_Note" xml:space="preserve">
     <value>Es klappt nicht? Ein Gast-WLAN trennt Geräte oft voneinander. Nimm dann dein normales WLAN oder das Kabel.</value>
