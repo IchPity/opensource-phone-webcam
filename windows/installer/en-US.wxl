@@ -32,19 +32,22 @@
   <String Id="ExitDialogDescription" Value="Everything worked. You can close this window." />
   <String Id="FatalError_Title" Value="[ProductName]" />
   <String Id="FatalErrorTitle" Value="{\WixUI_Font_Bigger}That did not work" />
-  <String Id="FatalErrorDescription1" Value="Nothing was changed on your PC. Restart the PC and try again." />
-  <String Id="FatalErrorDescription2" Value="If it still does not work, please report it at github.com/IchPity/opensource-phone-webcam/issues." />
+  <String Id="FatalErrorDescription1" Value="Nothing was changed on your PC." />
+  <String Id="FatalErrorDescription2" Value="&#13;&#10;&#13;&#10;If you do not know why, restart the PC and try again. If that does not help, please report it here:&#13;&#10;github.com/IchPity/opensource-phone-webcam" />
   <String Id="FilesInUse_Title" Value="[ProductName]" />
   <String Id="FilesInUseTitle" Value="{\WixUI_Font_Title}Please close these programs" />
-  <String Id="FilesInUseDescription" Value="They use files that have to be replaced." />
+  <String Id="FilesInUseDescription" Value="They use files that are replaced or deleted." />
   <String Id="FilesInUseText" Value="Close these programs and choose Retry." />
   <String Id="MsiRMFilesInUse_Title" Value="[ProductName]" />
   <String Id="MsiRMFilesInUseTitle" Value="{\WixUI_Font_Title}These programs have to be closed" />
-  <String Id="MsiRMFilesInUseDescription" Value="They use files that have to be replaced." />
+  <String Id="MsiRMFilesInUseDescription" Value="They use files that are replaced or deleted." />
   <String Id="MsiRMFilesInUseText" Value="Shall they be closed for you?" />
   <String Id="MsiRMFilesInUseUseRM" Value="&amp;Close the programs" />
   <String Id="MsiRMFilesInUseDontUseRM" Value="Leave them &amp;open and restart the PC later" />
   <String Id="OutOfDiskDlg_Title" Value="[ProductName]" />
+  <String Id="OutOfDiskDlgTitle" Value="{\WixUI_Font_Title}Not enough space" />
+  <String Id="OutOfDiskDlgDescription" Value="The installation needs more disk space." />
+  <String Id="OutOfDiskDlgText" Value="The highlighted drive does not have enough free space. Make some room there and try again." />
   <String Id="PrepareDlg_Title" Value="[ProductName]" />
   <String Id="PrepareDlgTitle" Value="{\WixUI_Font_Bigger}One moment, please" />
   <String Id="PrepareDlgDescription" Value="The installation is being prepared." />

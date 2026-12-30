@@ -13,8 +13,8 @@
     <IntermediateOutputPath>obj\$(Cultures)\</IntermediateOutputPath>
     <OutputPath>obj\built\</OutputPath>
     <DefaultCompressionLevel>high</DefaultCompressionLevel>
-    <!-- 43 and 57 expect a start menu for only one user, and 61 does not know updates to the same version -->
-    <SuppressIces>ICE43;ICE57;ICE61</SuppressIces>
+    <!-- 40 warns that all files are replaced, 43 and 57 expect a start menu for only one user, 61 does not know updates to the same version -->
+    <SuppressIces>ICE40;ICE43;ICE57;ICE61</SuppressIces>
 
     <ProductCode>$([System.Guid]::NewGuid())</ProductCode>
     <AppFolder>$(MSBuildThisFileDirectory)obj\app\</AppFolder>
@@ -33,7 +33,16 @@
     <Error Condition="!Exists('$(CameraX64)')" Text="Build the virtual camera first, see docs/building.md." />
     <Warning Condition="!Exists('$(CameraArm64)')" Text="The virtual camera was not built for ARM64, so this installer does not support Windows on ARM." />
     <RemoveDir Directories="$(AppFolder)" />
-    <Exec Command="dotnet publish src/PhoneWebcam.App -c Release -r win-x64 --self-contained -p:Version=$(Version) -p:DebugType=none -o &quot;$(AppFolder.TrimEnd('\'))&quot;" WorkingDirectory="..\app" />
+    <!-- The program chooses its own SDK in global.json. Without the variable, it does not get mixed with the one that runs this. -->
+    <Exec Command="set MSBuildSDKsPath=&amp; dotnet publish src/PhoneWebcam.App -c Release -r win-x64 --self-contained -p:Version=$(Version) -p:DebugType=none -o &quot;$(AppFolder.TrimEnd('\'))&quot;" WorkingDirectory="..\app" />
+    <PropertyGroup>
+      <DotnetVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(AppFolder)PhoneWebcam.runtimeconfig.json')), '"version": "(.+?)"').Groups[1].Value)</DotnetVersion>
+      <DotnetPackage>$(NuGetPackageRoot)microsoft.netcore.app.runtime.win-x64\$(DotnetVersion)\</DotnetPackage>
+    </PropertyGroup>
+    <Copy SourceFiles="..\..\LICENSE" DestinationFiles="$(AppFolder)licenses\license.txt" />
+    <Copy SourceFiles="..\..\THIRD-PARTY-NOTICES.md" DestinationFiles="$(AppFolder)licenses\third-party-notices.txt" />
+    <Copy SourceFiles="$(DotnetPackage)LICENSE.TXT" DestinationFiles="$(AppFolder)licenses\dotnet-license.txt" />
+    <Copy SourceFiles="$(DotnetPackage)THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(AppFolder)licenses\dotnet-third-party-notices.txt" />
   </Target>
 
   <!-- Builds this project again in German and puts the difference into the English file. Only the texts of the German one count. -->

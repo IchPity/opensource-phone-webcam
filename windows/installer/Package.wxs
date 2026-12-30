@@ -12,10 +12,15 @@
            Codepage="1252">
 
     <SummaryInformation Codepage="1252" Description="!(loc.Summary)" />
-    <MediaTemplate EmbedCab="yes" />
+    <!-- Several archives of up to 32 MB, because they are compressed at the same time -->
+    <MediaTemplate EmbedCab="yes" MaximumUncompressedMediaSize="32" />
 
-    <!-- Every version replaces the installed one, also another build of the same version or one in another language -->
-    <MajorUpgrade AllowSameVersionUpgrades="yes" IgnoreLanguage="yes" DowngradeErrorMessage="!(loc.NewerVersion)" />
+    <!--
+      Every version replaces the installed one, also another build of the same version or one in another language. If that
+      fails, the installed one comes back. All files are replaced, even by one with a lower version number.
+    -->
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes" IgnoreLanguage="yes" DowngradeErrorMessage="!(loc.NewerVersion)" />
+    <Property Id="REINSTALLMODE" Value="amus" />
 
     <Property Id="WINDOWSBUILD">
       <RegistrySearch Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" Type="raw" />
@@ -69,14 +74,8 @@
     <Launch Condition="Installed OR PROCESSOR &lt;&gt; &quot;ARM64&quot;" Message="!(loc.NotForArm)" />
     <?endif ?>
 
-    <!--
-      The program itself knows what it has stored for a user. It runs as the user who removes the program, but not when an
-      update replaces the old version. A failure does not matter.
-    -->
-    <CustomAction Id="RemoveUserData" FileRef="App" ExeCommand="--remove-user-data" Execute="deferred" Impersonate="yes" Return="ignore" />
+    <!-- The first installation has nothing to replace, so it does not interrupt other cameras -->
     <InstallExecuteSequence>
-      <Custom Action="RemoveUserData" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
-      <!-- The first installation has nothing to replace, so it does not interrupt other cameras -->
       <StopServices Condition="Installed OR WIX_UPGRADE_DETECTED" />
     </InstallExecuteSequence>
 

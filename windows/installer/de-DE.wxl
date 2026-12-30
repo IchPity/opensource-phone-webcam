@@ -32,19 +32,21 @@
   <String Id="ExitDialogDescription" Value="Alles hat geklappt. Du kannst dieses Fenster schließen." />
   <String Id="FatalError_Title" Value="[ProductName]" />
   <String Id="FatalErrorTitle" Value="{\WixUI_Font_Bigger}Das hat nicht geklappt" />
-  <String Id="FatalErrorDescription1" Value="An deinem PC wurde nichts verändert. Starte den PC neu und versuche es noch einmal." />
-  <String Id="FatalErrorDescription2" Value="Wenn es dann immer noch nicht geht, melde es bitte unter github.com/IchPity/opensource-phone-webcam/issues." />
+  <String Id="FatalErrorDescription1" Value="An deinem PC wurde nichts verändert." />
+  <String Id="FatalErrorDescription2" Value="&#13;&#10;&#13;&#10;Wenn du den Grund nicht kennst, starte den PC neu und versuche es noch einmal. Hilft das nicht, melde es bitte hier:&#13;&#10;github.com/IchPity/opensource-phone-webcam" />
   <String Id="FilesInUse_Title" Value="[ProductName]" />
   <String Id="FilesInUseTitle" Value="{\WixUI_Font_Title}Bitte schließe diese Programme" />
-  <String Id="FilesInUseDescription" Value="Sie benutzen Dateien, die ersetzt werden müssen." />
+  <String Id="FilesInUseDescription" Value="Sie benutzen Dateien, die ersetzt oder gelöscht werden." />
   <String Id="FilesInUseText" Value="Schließe diese Programme und wähle dann „Wiederholen“." />
   <String Id="MsiRMFilesInUse_Title" Value="[ProductName]" />
   <String Id="MsiRMFilesInUseTitle" Value="{\WixUI_Font_Title}Diese Programme müssen geschlossen werden" />
-  <String Id="MsiRMFilesInUseDescription" Value="Sie benutzen Dateien, die ersetzt werden müssen." />
+  <String Id="MsiRMFilesInUseDescription" Value="Sie benutzen Dateien, die ersetzt oder gelöscht werden." />
   <String Id="MsiRMFilesInUseText" Value="Sollen sie für dich geschlossen werden?" />
   <String Id="MsiRMFilesInUseUseRM" Value="Programme &amp;schließen" />
   <String Id="MsiRMFilesInUseDontUseRM" Value="&amp;Offen lassen und den PC später neu starten" />
   <String Id="OutOfDiskDlg_Title" Value="[ProductName]" />
+  <String Id="OutOfDiskDlgTitle" Value="{\WixUI_Font_Title}Nicht genug Platz" />
+  <String Id="OutOfDiskDlgDescription" Value="Für die Installation fehlt Speicherplatz." />
   <String Id="OutOfDiskDlgText" Value="Auf dem markierten Laufwerk ist nicht genug Platz. Mache dort etwas Platz und versuche es noch einmal." />
   <String Id="PrepareDlg_Title" Value="[ProductName]" />
   <String Id="PrepareDlgTitle" Value="{\WixUI_Font_Bigger}Einen Moment bitte" />
