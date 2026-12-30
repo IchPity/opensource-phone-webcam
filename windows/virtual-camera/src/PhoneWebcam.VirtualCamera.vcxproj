@@ -36,7 +36,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <ModuleDefinitionFile>PhoneWebcam.VirtualCamera.def</ModuleDefinitionFile>
-      <AdditionalDependencies>d2d1.lib;dwrite.lib;mfplat.lib;mfuuid.lib;runtimeobject.lib;windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d2d1.lib;dwrite.lib;mfplat.lib;mfuuid.lib;runtimeobject.lib;windowscodecs.lib;wtsapi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

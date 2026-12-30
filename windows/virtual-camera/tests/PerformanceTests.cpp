@@ -90,13 +90,14 @@ namespace
     }
 }
 
+// The limits leave room for a slow PC that is busy with other things. Usually it is a fifth of that.
 TEST(performance, NeedsLittleOfTheProcessor)
 {
     const Format hd{ MFVideoFormat_NV12, 1920, 1080, 30 };
     CheckLoad("", hd, 1920, 1080, ColorRange::Limited, 15);
-    CheckLoad("", hd, 1280, 720, ColorRange::Limited, 20);
-    CheckLoad(" with other colors", { MFVideoFormat_YUY2, 1920, 1080, 30 }, 1280, 720, ColorRange::Full, 30);
-    CheckLoad("", { MFVideoFormat_NV12, 1280, 720, 30 }, 1920, 1080, ColorRange::Limited, 20);
+    CheckLoad("", hd, 1280, 720, ColorRange::Limited, 30);
+    CheckLoad(" with other colors", { MFVideoFormat_YUY2, 1920, 1080, 30 }, 1280, 720, ColorRange::Full, 45);
+    CheckLoad("", { MFVideoFormat_NV12, 1280, 720, 30 }, 1920, 1080, ColorRange::Limited, 30);
 }
 
 TEST(performance, NeedsAlmostNothingForThePlaceholder)

@@ -4,8 +4,14 @@
 
 namespace
 {
-    constexpr wchar_t FileName[] = L"PhoneWebcam.VirtualCamera.dll";
     std::unique_ptr<CameraLibrary> loadedLibrary;
+
+    // The one next to this program. Windows itself loads the registered one with the same name into programs that use the
+    // camera.
+    std::filesystem::path LibraryFile()
+    {
+        return std::filesystem::path(wil::GetModuleFileNameW<std::wstring>()).replace_filename(L"PhoneWebcam.VirtualCamera.dll");
+    }
 }
 
 const std::vector<Format> ExpectedFormats = {
@@ -29,7 +35,7 @@ std::string NameOf(const Format& format)
 }
 
 CameraLibrary::CameraLibrary() :
-    m_module(THROW_LAST_ERROR_IF_NULL(LoadLibraryW(FileName))),
+    m_module(THROW_LAST_ERROR_IF_NULL(LoadLibraryW(LibraryFile().c_str()))),
     m_getClassObject(THROW_LAST_ERROR_IF_NULL(GetProcAddressByFunctionDeclaration(m_module.get(), DllGetClassObject))),
     m_canUnloadNow(THROW_LAST_ERROR_IF_NULL(GetProcAddressByFunctionDeclaration(m_module.get(), DllCanUnloadNow)))
 {
@@ -69,7 +75,7 @@ void UnloadLibraryAfterTest()
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
     loadedLibrary.reset();
-    CHECK(GetModuleHandleW(FileName) == nullptr);
+    CHECK(GetModuleHandleW(LibraryFile().c_str()) == nullptr);
 }
 
 wil::com_ptr<IMFActivate> CreateActivator(const std::wstring& pipe)

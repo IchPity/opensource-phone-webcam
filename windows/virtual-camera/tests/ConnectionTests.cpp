@@ -23,22 +23,8 @@ namespace
         return session;
     }
 
-    // Only an administrator may ask for the session of programs that belong to somebody else
-    std::optional<DWORD> FindProgramInAnotherSession()
-    {
-        const DWORD ownSession = SessionOf(GetCurrentProcessId());
-        const wil::unique_tool_help_snapshot snapshot(CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0));
-        PROCESSENTRY32W program{ .dwSize = sizeof(program) };
-        for (BOOL more = Process32FirstW(snapshot.get(), &program); more; more = Process32NextW(snapshot.get(), &program))
-        {
-            DWORD session = 0;
-            if (ProcessIdToSessionId(program.th32ProcessID, &session) && session != ownSession)
-            {
-                return program.th32ProcessID;
-            }
-        }
-        return std::nullopt;
-    }
+    // Windows itself, which always runs in session 0, where no user is
+    constexpr DWORD SystemProcess = 4;
 
     // Plays the Windows app of a session, under its real name. Returns nothing if the name is taken.
     std::unique_ptr<FakeApp> StartAppOf(DWORD session)
@@ -162,19 +148,29 @@ TEST(connection, FindsThePipeOfTheSession)
     }
 }
 
+// Several users can be logged in on the same PC, and each one only sees the own phone
+TEST(connection, ShowsNoPicturesToOtherSessions)
+{
+    constexpr DWORD EndedProcess = 0xFFFFFFF0; // No process has a number like that
+    if (const auto app = StartAppOf(SessionOf(GetCurrentProcessId())))
+    {
+        app->Show(PlainPicture(1280, 720, 200));
+        for (const DWORD program : { SystemProcess, EndedProcess })
+        {
+            Viewer viewer(CreateActivatorFor(program).get());
+            CHECK(IsPlaceholder(viewer.Read()));
+            CHECK_EQUAL(0, app->ConnectionCount());
+        }
+    }
+}
+
 // Any user can create a pipe with the name of another session and wait for the camera there
 TEST(connection, IgnoresAnImpostorFromAnotherSession)
 {
-    const auto program = FindProgramInAnotherSession();
-    if (!program)
-    {
-        Note("not tested, because this needs administrator rights");
-        return;
-    }
-    if (const auto impostor = StartAppOf(SessionOf(*program)))
+    if (const auto impostor = StartAppOf(0))
     {
         impostor->Show(PlainPicture(1280, 720, 200));
-        Viewer viewer(CreateActivatorFor(*program).get());
+        Viewer viewer(CreateActivatorFor(SystemProcess).get());
         CHECK(IsPlaceholder(viewer.Read()));
         WAIT_FOR(impostor->ConnectionCount() >= 2, 2000);
         CHECK(IsPlaceholder(viewer.Read()));

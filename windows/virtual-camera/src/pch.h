@@ -13,6 +13,7 @@
 #include <mferror.h>
 #include <mfidl.h>
 #include <wincodec.h>
+#include <wtsapi32.h>
 
 #include <wil/com.h>
 #include <wil/resource.h>

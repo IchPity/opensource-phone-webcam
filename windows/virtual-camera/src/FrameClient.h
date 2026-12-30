@@ -5,7 +5,7 @@
 // Where the Windows app serves its pictures
 struct PipeAddress
 {
-    std::wstring name;
+    std::wstring name;            // Empty if there cannot be an app
     std::optional<DWORD> session; // Session in which the server has to run, if that matters
 };
 

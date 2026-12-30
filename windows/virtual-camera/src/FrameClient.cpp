@@ -20,6 +20,18 @@ namespace
     constexpr DWORD LongestWait = 1000;
     constexpr DWORD TransferTimeout = 1000;
     constexpr DWORD ShortestTurn = 5;
+
+    // The camera service may not ask for the session of a program that belongs to a user, but it may list all programs
+    std::optional<DWORD> FindSession(DWORD program)
+    {
+        wil::unique_wtsmem_ptr<WTS_PROCESS_INFOW> programs;
+        DWORD count = 0;
+        THROW_IF_WIN32_BOOL_FALSE(
+            WTSEnumerateProcessesW(WTS_CURRENT_SERVER_HANDLE, 0, 1, wil::out_param(programs), &count));
+        const std::span all(programs.get(), count);
+        const auto found = std::ranges::find(all, program, &WTS_PROCESS_INFOW::ProcessId);
+        return found == all.end() ? std::nullopt : std::optional(found->SessionId);
+    }
 }
 
 PipeAddress FindPipe(IMFAttributes* attributes)
@@ -36,17 +48,12 @@ PipeAddress FindPipe(IMFAttributes* attributes)
         }
     }
 
+    // Only guess the session if Windows does not name the program. Otherwise one user could get the pictures of another.
     UINT32 program = 0;
-    DWORD session = 0;
-    const bool isKnown = SUCCEEDED(attributes->GetUINT32(ClientProcessAttribute, &program)) &&
-        ProcessIdToSessionId(program, &session);
-    if (!isKnown)
-    {
-        session = WTSGetActiveConsoleSessionId();
-    }
-    TRACE("FindPipe", TraceLoggingUInt32(program, "program"), TraceLoggingBoolean(isKnown, "isSessionOfProgram"),
-        TraceLoggingUInt32(session, "session"));
-    return { std::format(LR"(\\.\pipe\OpenSourcePhoneWebcam.Frames.v1.{})", session), session };
+    const bool isKnown = SUCCEEDED(attributes->GetUINT32(ClientProcessAttribute, &program));
+    const std::optional<DWORD> session = isKnown ? FindSession(program) : WTSGetActiveConsoleSessionId();
+    TRACE("FindPipe", TraceLoggingUInt32(program, "program"), TraceLoggingInt32(session ? *session : -1, "session"));
+    return { session ? std::format(LR"(\\.\pipe\OpenSourcePhoneWebcam.Frames.v1.{})", *session) : L"", session };
 }
 
 FrameClient::FrameClient(PipeAddress address, Show show) :
@@ -82,7 +89,7 @@ void FrameClient::Run() noexcept
         if (error == ERROR_SUCCESS)
         {
             const HRESULT reason = wil::ResultFromException([&] { THROW_IF_FAILED(Converse()); });
-            TRACE("Disconnect", TraceLoggingHResult(reason, "reason"));
+            TRACE("Disconnect", TraceLoggingHexInt32(reason, "reason"));
             m_pipe.reset();
         }
         m_show(nullptr);

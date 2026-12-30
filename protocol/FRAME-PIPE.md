@@ -28,8 +28,8 @@ Windows loads the virtual camera DLL into the camera service, which runs as `Loc
 The media source looks for the session of the app in this order:
 
 1. The string attribute `{A14CFF87-8F8B-4FE2-AE90-88158D5C55F5}` on its activation object, with the full name of the pipe of a test. It has to start with `\\.\pipe\OpenSourcePhoneWebcam.Test.` and contain no further `\` or `/`. The media source ignores anything else: any user can create a camera with this attribute, and it must lead neither to a file nor to the pictures of another user.
-2. The session of the process that opened the camera, from `MF_FRAMESERVER_CLIENTCONTEXT_CLIENTPID`.
-3. The active console session.
+2. The session of the process that opened the camera, from `MF_FRAMESERVER_CLIENTCONTEXT_CLIENTPID`. The camera service has no right to ask for it with `ProcessIdToSessionId`, but finds it in the list of `WTSEnumerateProcesses`. If the process is not in there, there are no pictures.
+3. The active console session, but only if Windows does not name a process. Otherwise one user could get the pictures of another one who is logged in on the same PC.
 
 ## Messages
 
