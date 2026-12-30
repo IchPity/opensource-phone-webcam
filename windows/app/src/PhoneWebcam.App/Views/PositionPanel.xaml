@@ -31,6 +31,9 @@
                                 <Setter TargetName="Body" Property="BorderBrush" Value="{DynamicResource Primary}" />
                                 <Setter TargetName="Check" Property="Visibility" Value="Visible" />
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Body" Property="Opacity" Value="0.45" />
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -52,12 +55,19 @@
         <v:PositionDial />
 
         <Border Style="{StaticResource Choices}" Margin="0,12,0,0" Visibility="{Binding HasSensor, Converter={c:When}}">
-            <UniformGrid Rows="1">
+            <Grid KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
                 <RadioButton Content="{t:Text Position_Auto}" IsChecked="{Binding IsAutomatic}" ToolTip="{t:Text Position_Auto_Hint}"
                              GroupName="Mode" />
                 <RadioButton Content="{t:Text Position_Level}" IsChecked="{Binding IsLevel}" ToolTip="{t:Text Position_Level_Hint}"
-                             GroupName="Mode" />
-            </UniformGrid>
+                             GroupName="Mode" Grid.Column="1" />
+                <RadioButton Content="{t:Text Position_Fix}" IsChecked="{Binding IsFixed}" ToolTip="{t:Text Position_Fix_Hint}"
+                             GroupName="Mode" Grid.Column="2" />
+            </Grid>
         </Border>
 
         <DockPanel MinHeight="40" Margin="0,8,0,0">

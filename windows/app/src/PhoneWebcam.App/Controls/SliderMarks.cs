@@ -42,11 +42,14 @@ public sealed class SliderMarks : FrameworkElement
             return;
         }
 
-        var pen = new Pen(Stroke, 1);
+        // Every mark gets the same number of whole pixels, so that they all look alike.
+        var pixels = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var width = Math.Max(1, Math.Round(pixels)) / pixels;
         foreach (var mark in Marks.Where(mark => mark >= Minimum && mark <= Maximum))
         {
-            var x = Math.Round((mark - Minimum) / (Maximum - Minimum) * ActualWidth);
-            drawingContext.DrawLine(pen, new Point(x, 0), new Point(x, ActualHeight));
+            var center = (mark - Minimum) / (Maximum - Minimum) * ActualWidth;
+            var left = Math.Round((center - width / 2) * pixels) / pixels;
+            drawingContext.DrawRectangle(Stroke, null, new Rect(left, 0, width, ActualHeight));
         }
     }
 

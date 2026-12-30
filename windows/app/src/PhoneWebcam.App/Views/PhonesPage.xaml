@@ -75,7 +75,7 @@
     <DockPanel>
         <v:PageHeader DockPanel.Dock="Top" Title="{t:Text Phones_Title}" />
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <StackPanel MaxWidth="720" Margin="24,0,24,24">
+            <StackPanel MaxWidth="{StaticResource PageWidth}" Margin="{StaticResource PageMargin}">
                 <TextBlock Text="{t:Text Phones_None}" Style="{StaticResource Text}" Margin="0,8,0,16"
                            Visibility="{Binding Phones.IsEmpty, Converter={c:When}}" />
                 <ItemsControl ItemsSource="{Binding Phones.Items}" ItemTemplate="{StaticResource Phone}" IsTabStop="False" />
@@ -101,6 +101,7 @@
                 </DockPanel>
                 <TextBlock Text="{t:Text Phones_Address_Wrong}" Style="{StaticResource Text}" Foreground="{DynamicResource Error}" Margin="0,6,0,0"
                            AutomationProperties.LiveSetting="Assertive" Visibility="{Binding Phones.IsAddressWrong, Converter={c:When}}" />
+                <Border Height="24" />
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

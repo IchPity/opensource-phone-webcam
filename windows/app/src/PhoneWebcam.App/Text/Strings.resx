@@ -94,6 +94,9 @@
   <data name="Picture_None_Detail" xml:space="preserve">
     <value>Connect a phone first</value>
   </data>
+  <data name="Picture_None_DetailWaiting" xml:space="preserve">
+    <value>Waiting for the phone</value>
+  </data>
   <data name="Picture_CameraInUse" xml:space="preserve">
     <value>Camera is busy</value>
   </data>
@@ -506,6 +509,12 @@
   <data name="Position_Level_Hint" xml:space="preserve">
     <value>Keeps the picture level, even if the phone leans at an angle.</value>
   </data>
+  <data name="Position_Fix" xml:space="preserve">
+    <value>Fixed</value>
+  </data>
+  <data name="Position_Fix_Hint" xml:space="preserve">
+    <value>Keeps the position you click in the drawing above.</value>
+  </data>
   <data name="Position_Now" xml:space="preserve">
     <value>Detected: {0}.</value>
   </data>
@@ -563,7 +572,7 @@
     <value>Camera</value>
   </data>
   <data name="Camera_Main" xml:space="preserve">
-    <value>Main</value>
+    <value>Normal</value>
   </data>
   <data name="Camera_Main_Hint" xml:space="preserve">
     <value>The normal camera on the back, with the best picture</value>
@@ -608,7 +617,7 @@
     <value>Zoom</value>
   </data>
   <data name="Zoom_Reset" xml:space="preserve">
-    <value>Back to 1×</value>
+    <value>Back to 1x</value>
   </data>
   <data name="Brightness" xml:space="preserve">
     <value>Brightness</value>

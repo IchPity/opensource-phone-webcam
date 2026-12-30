@@ -4,6 +4,15 @@
              xmlns:c="clr-namespace:PhoneWebcam.App.Controls"
              xmlns:t="clr-namespace:PhoneWebcam.App.Text"
              Width="248" Height="248" KeyboardNavigation.TabNavigation="Once">
+    <UserControl.Style>
+        <Style TargetType="UserControl">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Style>
     <UserControl.Resources>
         <!-- A phone in one of the four positions -->
         <Style x:Key="Place" TargetType="RadioButton">

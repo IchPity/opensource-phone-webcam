@@ -60,7 +60,9 @@ public sealed record StatusPath(Station Phone, Station Picture, Station Programs
         const string sentence = "Path_Picture";
         if (!isConnected)
         {
-            return Create(StationState.Off, texts["Picture_None"], texts["Picture_None_Detail"], sentence, texts);
+            var isOnTheWay = state.Connection.Phase != ConnectionPhase.Disconnected;
+            return Create(StationState.Off, texts["Picture_None"],
+                texts[isOnTheWay ? "Picture_None_DetailWaiting" : "Picture_None_Detail"], sentence, texts);
         }
 
         if (state.PhoneStatus?.Problem is { } problem)

@@ -15,7 +15,7 @@
             <RowDefinition />
         </Grid.RowDefinitions>
 
-        <DockPanel Margin="18,8,18,10">
+        <DockPanel x:Name="Header" Margin="18,8,18,10">
             <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding ShowSettings}" VerticalAlignment="Center"
                     ToolTip="{t:Text Settings}" AutomationProperties.Name="{t:Text Settings}">
                 <c:Icon Data="{StaticResource Icon.Settings}" />
@@ -48,7 +48,7 @@
             <v:CameraControls DataContext="{Binding Camera}" Margin="0,14,0,0"
                               IsEnabled="{Binding DataContext.CanControl, RelativeSource={RelativeSource AncestorType=UserControl}}" />
         </c:StageLayout>
-        <Border Grid.Column="1" Grid.RowSpan="3" Background="{DynamicResource Surface}" Width="312"
+        <Border x:Name="Side" Grid.Column="1" Grid.RowSpan="3" Background="{DynamicResource Surface}" Width="312"
                 Visibility="{Binding HasControls, Converter={c:When}}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                 <v:PositionPanel DataContext="{Binding Position}" Margin="24,16,20,20"

@@ -33,7 +33,7 @@
     <DockPanel>
         <v:PageHeader DockPanel.Dock="Top" Title="{t:Text Settings}" />
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <StackPanel MaxWidth="560" Margin="24,0,24,24">
+            <StackPanel MaxWidth="{StaticResource PageWidth}" Margin="{StaticResource PageMargin}">
                 <TextBlock Text="{t:Text Settings_Connection}" Style="{StaticResource Heading}" Margin="0,4,0,8" />
                 <CheckBox IsChecked="{Binding Settings.ConnectsAutomatically}" Content="{t:Text Settings_AutoConnect}" />
                 <TextBlock Text="{t:Text Settings_AutoConnect_Hint}" Style="{StaticResource Hint}" />

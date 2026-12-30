@@ -77,25 +77,51 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid MaxWidth="960" HorizontalAlignment="Left">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" MinWidth="44" MaxWidth="120" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" MinWidth="28" MaxWidth="120" />
-            <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
+    <Grid>
+        <c:PathPanel HorizontalAlignment="Left" MinLineWidth="40">
+            <Button Style="{StaticResource Station}" DataContext="{Binding Path.Phone}" Tag="{StaticResource Icon.Phone}"
+                    Command="{Binding DataContext.ShowPhones, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    ToolTip="{t:Text Phones_Title}" />
 
-        <Button Style="{StaticResource Station}" DataContext="{Binding Path.Phone}" Tag="{StaticResource Icon.Phone}"
-                Command="{Binding DataContext.ShowPhones, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                ToolTip="{t:Text Phones_Title}" />
+            <Grid>
+                <Line>
+                    <Line.Style>
+                        <Style TargetType="Line" BasedOn="{StaticResource Link}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path.Link, Converter={c:When}}" Value="True">
+                                    <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                    <Setter Property="StrokeDashArray" Value="{x:Null}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Line.Style>
+                </Line>
+                <Border Background="{DynamicResource Background}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="4,0"
+                        TextElement.Foreground="{DynamicResource Primary}"
+                        Visibility="{Binding Path.Link, Converter={c:When}}">
+                    <c:Icon Width="18" Height="18">
+                        <c:Icon.Style>
+                            <Style TargetType="c:Icon">
+                                <Setter Property="Data" Value="{StaticResource Icon.Cable}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Path.Link}" Value="WiFi">
+                                        <Setter Property="Data" Value="{StaticResource Icon.WiFi}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </c:Icon.Style>
+                    </c:Icon>
+                </Border>
+            </Grid>
 
-        <Grid Grid.Column="1">
+            <ToggleButton x:Name="PictureButton" Style="{StaticResource Station}" DataContext="{Binding Path.Picture}"
+                          Tag="{StaticResource Icon.Camera}" ToolTip="{t:Text Details_Title}" />
+
             <Line>
                 <Line.Style>
                     <Style TargetType="Line" BasedOn="{StaticResource Link}">
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding Path.Link, Converter={c:When}}" Value="True">
+                            <DataTrigger Binding="{Binding Path.IsInUse}" Value="True">
                                 <Setter Property="Stroke" Value="{DynamicResource Primary}" />
                                 <Setter Property="StrokeDashArray" Value="{x:Null}" />
                             </DataTrigger>
@@ -103,42 +129,10 @@
                     </Style>
                 </Line.Style>
             </Line>
-            <Border Background="{DynamicResource Background}" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="4,0"
-                    TextElement.Foreground="{DynamicResource Primary}"
-                    Visibility="{Binding Path.Link, Converter={c:When}}">
-                <c:Icon Width="18" Height="18">
-                    <c:Icon.Style>
-                        <Style TargetType="c:Icon">
-                            <Setter Property="Data" Value="{StaticResource Icon.Cable}" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Path.Link}" Value="WiFi">
-                                    <Setter Property="Data" Value="{StaticResource Icon.WiFi}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </c:Icon.Style>
-                </c:Icon>
-            </Border>
-        </Grid>
 
-        <ToggleButton x:Name="PictureButton" Grid.Column="2" Style="{StaticResource Station}" DataContext="{Binding Path.Picture}"
-                      Tag="{StaticResource Icon.Camera}" ToolTip="{t:Text Details_Title}" />
-
-        <Line Grid.Column="3">
-            <Line.Style>
-                <Style TargetType="Line" BasedOn="{StaticResource Link}">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Path.IsInUse}" Value="True">
-                            <Setter Property="Stroke" Value="{DynamicResource Primary}" />
-                            <Setter Property="StrokeDashArray" Value="{x:Null}" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Line.Style>
-        </Line>
-
-        <ToggleButton x:Name="ProgramsButton" Grid.Column="4" Style="{StaticResource Station}" DataContext="{Binding Path.Programs}"
-                      Tag="{StaticResource Icon.Program}" ToolTip="{t:Text Use_Title}" />
+            <ToggleButton x:Name="ProgramsButton" Style="{StaticResource Station}" DataContext="{Binding Path.Programs}"
+                          Tag="{StaticResource Icon.Program}" ToolTip="{t:Text Use_Title}" />
+        </c:PathPanel>
 
         <Popup PlacementTarget="{Binding ElementName=PictureButton}" Style="{StaticResource Flyout}"
                IsOpen="{Binding IsChecked, ElementName=PictureButton}">

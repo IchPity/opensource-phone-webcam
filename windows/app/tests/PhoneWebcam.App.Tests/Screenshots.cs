@@ -18,7 +18,7 @@ namespace PhoneWebcam.App.Tests;
 /// <summary>Not a test: takes pictures of the important states. Take-Screenshots.ps1 runs it.</summary>
 public sealed class Screenshots
 {
-    private static readonly Size Default = new(1120, 720);
+    private static readonly Size Default = new(1120, 692);
     private static readonly Size Smallest = new(800, 560);
     private static readonly Size Large = new(1536, 820);
 
@@ -29,6 +29,7 @@ public sealed class Screenshots
         (Environment.GetEnvironmentVariable("PHONE_WEBCAM_SCREENSHOTS_ONLY") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
 
     private readonly FakeWebcamClient _client = new(DemoStates.LiveInProgram);
+    private int _pictures;
 
     [Fact(Explicit = true)]
     public Task Take() => Wpf.Run(async () =>
@@ -37,25 +38,21 @@ public sealed class Screenshots
         var model = new MainViewModel(
             _client, new SettingsStore(null), new TestDesktop(), UiThread.For(Dispatcher.CurrentDispatcher), Texts.Current);
         var window = new MainWindow(model, _client);
+        window.CameraPage.Preview.PictureShown += () => _pictures++;
         window.Show();
         await model.StartAsync();
 
-        foreach (var scene in Scenes())
+        foreach (var scene in Scenes().Where(scene => Filter.Length == 0 || Filter.Any(scene.Name.Contains)))
         {
-            if (Filter.Length > 0 && !Filter.Any(scene.Name.Contains))
-            {
-                continue;
-            }
-
             Theme.Apply(scene.Colors);
             Texts.Current.Choose(scene.Language);
             (window.Width, window.Height) = (scene.Size.Width, scene.Size.Height);
             model.Page = scene.Page;
+            _client.TurnPhone(90);
             _client.TurnPhone(scene.Angle);
             _client.Show(scene.State);
             scene.Prepare?.Invoke(window);
-            await Task.Delay(250, TestContext.Current.CancellationToken);
-            await Wpf.Settle();
+            await PictureOf(scene);
             Save(window, Path.Combine(Folder, scene.Name + ".png"));
             scene.CleanUp?.Invoke(window);
         }
@@ -75,15 +72,28 @@ public sealed class Screenshots
             yield return In("live-small", DemoStates.LiveInProgram) with { Size = Smallest };
             yield return In("live-large", DemoStates.LiveInProgram) with { Size = Large };
             yield return In("live-wifi", DemoStates.LiveOverWiFi);
-            yield return In("reconnecting", DemoStates.Reconnecting);
-            yield return In("first-start", DemoStates.FirstStart);
-            yield return In("away", DemoStates.Waiting);
-            yield return In("phones", DemoStates.LiveInProgram) with { Page = Page.Phones };
-            yield return In("settings", DemoStates.LiveInProgram) with { Page = Page.Settings };
-            yield return In("pairing-usb", DemoStates.PairingByCable);
-            yield return In("pairing-wifi", DemoStates.PairingOverWiFi);
+
+            var live = DemoStates.LiveInProgram;
+            yield return In("position-leaning", live) with { Angle = 68 };
+            yield return In("position-level", live with { Settings = live.Settings! with { Orientation = Core.Orientation.Level } }) with { Angle = 68 };
+            yield return In("position-fixed", live with { Settings = live.Settings! with { Orientation = Core.Orientation.Up } });
+            yield return In("position-flat", live) with { Angle = null };
+            yield return In("position-upright-blur", live with { Settings = live.Settings! with { Framing = Framing.Blur, Tilt = 6.5 } }) with { Angle = 0 };
+            yield return In("position-front", live with { Settings = live.Settings! with { Camera = "1", Framing = Framing.Fit } }) with { Angle = 270 };
             yield return In("no-sensor", DemoStates.NoOrientationSensor);
             yield return In("simple-camera", DemoStates.SimpleCamera);
+
+            yield return In("reconnecting", DemoStates.Reconnecting);
+            yield return In("camera-in-use", DemoStates.With(StreamProblem.CameraInUse));
+            yield return In("not-installed", DemoStates.With(VirtualCameraState.NotInstalled));
+            yield return In("unreachable", DemoStates.With(ConnectionProblem.Unreachable));
+            yield return In("first-start", DemoStates.FirstStart);
+            yield return In("away", DemoStates.Waiting);
+            yield return In("pairing-usb", DemoStates.PairingByCable);
+            yield return In("pairing-wifi", DemoStates.PairingOverWiFi);
+
+            yield return In("phones", DemoStates.LiveInProgram) with { Page = Page.Phones };
+            yield return In("settings", DemoStates.LiveInProgram) with { Page = Page.Settings };
             foreach (var step in Enum.GetValues<GuideStep>())
             {
                 yield return In($"guide-{step}".ToLowerInvariant(), DemoStates.FirstStart) with
@@ -93,6 +103,20 @@ public sealed class Screenshots
                 };
             }
         }
+    }
+
+    /// <summary>Waits until the preview shows the scene. The first picture may still be from the scene before.</summary>
+    private async Task PictureOf(Scene scene)
+    {
+        var expected = _pictures + 2;
+        var isFilming = scene is { Page: Page.Camera, State: { Connection.Phase: ConnectionPhase.Streaming, PhoneStatus.Problem: null } };
+        for (var tries = 0; tries < 100 && isFilming && _pictures < expected; tries++)
+        {
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+        }
+
+        await Task.Delay(200, TestContext.Current.CancellationToken);
+        await Wpf.Settle();
     }
 
     private static void Save(Window window, string path)
@@ -154,7 +178,7 @@ public sealed class Screenshots
 
         public Page Page { get; init; } = Page.Camera;
 
-        public double? Angle { get; init; } = 270;
+        public double? Angle { get; init; } = 90;
 
         public Action<Window>? Prepare { get; init; }
 

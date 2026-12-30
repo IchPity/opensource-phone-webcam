@@ -31,6 +31,8 @@ public enum UserAction
 public sealed record NoticeButton(string Label, UserAction Action);
 
 /// <summary>Says what is going on and what to do about it.</summary>
+/// <param name="Button">The best next step.</param>
+/// <param name="SecondButton">Another way, which does not stand out.</param>
 public sealed record Notice(NoticeKind Kind, string Title, string Text = "", NoticeButton? Button = null, NoticeButton? SecondButton = null)
 {
     /// <summary>What stands in place of the picture, or null if there is a picture.</summary>
@@ -44,17 +46,17 @@ public sealed record Notice(NoticeKind Kind, string Title, string Text = "", Not
             ConnectionPhase.Connecting => new(
                 NoticeKind.Busy,
                 name is null ? texts["Stage_Connecting_TitleAddress"] : texts.Format("Stage_Connecting_Title", name),
-                Button: cancel),
+                SecondButton: cancel),
             ConnectionPhase.Pairing => new(
                 NoticeKind.Busy,
                 name is null ? texts["Path_Pairing"] : texts.Format("Stage_Pairing_Title", name),
                 texts["Stage_Pairing_Text"],
-                cancel),
+                SecondButton: cancel),
             ConnectionPhase.Reconnecting => new(
                 NoticeKind.Busy,
                 texts["Stage_Reconnecting_Title"],
                 texts[connection.Link == Link.WiFi ? "Stage_Reconnecting_TextWiFi" : "Stage_Reconnecting_TextUsb"],
-                cancel),
+                SecondButton: cancel),
             ConnectionPhase.Connected or ConnectionPhase.Streaming when state.PhoneStatus?.Problem is { } problem => For(problem, state, texts),
             ConnectionPhase.Connected or ConnectionPhase.Streaming => hasPicture ? null : new(NoticeKind.Busy, texts["Stage_Starting_Title"]),
             _ => connection.Problem is { } problem ? For(problem, texts) : ForWaiting(state, texts),

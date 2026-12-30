@@ -49,13 +49,9 @@
     </UserControl.Resources>
 
     <DockPanel>
-        <DockPanel DockPanel.Dock="Top">
-            <TextBlock Text="{Binding Guide.StepText}" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,24,0"
-                       Foreground="{DynamicResource OnSurfaceVariant}" />
-            <v:PageHeader Title="{t:Text Guide_Title}" />
-        </DockPanel>
+        <v:PageHeader DockPanel.Dock="Top" Title="{t:Text Guide_Title}" Note="{Binding Guide.StepText}" />
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <Grid MaxWidth="820" Margin="56,8,32,24" DataContext="{Binding Guide}">
+            <Grid MaxWidth="{StaticResource PageWidth}" Margin="{StaticResource PageMargin}" DataContext="{Binding Guide}">
 
                 <!-- 1: the app -->
                 <Grid Visibility="{Binding IsApp, Converter={c:When}}">

@@ -10,6 +10,10 @@ namespace PhoneWebcam.App.ViewModels;
 /// </summary>
 public sealed class PositionViewModel : Observable
 {
+    /// <summary>The fixed orientations in the sense of the protocol, by quarter turns of the phone.</summary>
+    private static readonly Orientation[] FixedOrientations =
+        [Core.Orientation.Up, Core.Orientation.Right, Core.Orientation.Down, Core.Orientation.Left];
+
     private readonly Texts _texts;
     private double _phoneAngle;
     private double _lean;
@@ -109,6 +113,19 @@ public sealed class PositionViewModel : Observable
         set => Choose(Core.Orientation.Level, value);
     }
 
+    /// <summary>One of the four places on the dial is chosen. Setting it keeps the place that is in effect right now.</summary>
+    public bool IsFixed
+    {
+        get => FixedAngle(Orientation.Value) is not null;
+        set
+        {
+            if (value && !IsFixed)
+            {
+                Orientation.Value = FixedOrientations[(int)(_detectedAngle / 90)];
+            }
+        }
+    }
+
     public bool IsFill
     {
         get => Framing.Value == Core.Framing.Fill;
@@ -129,16 +146,18 @@ public sealed class PositionViewModel : Observable
 
     public string FramingHint => _texts[$"Framing_{Framing.Value}_Hint"];
 
-    /// <summary>For the slider: half degrees, and 0 is easy to hit.</summary>
+    /// <summary>For the slider: clockwise as the user sees it, in half degrees, and 0 is easy to hit.</summary>
     public double TiltPosition
     {
-        get => Tilt.Value;
-        set => Tilt.Value = Math.Abs(value) < 1.5 && Math.Abs(value - Tilt.Value) < 1.5 && Math.Abs(value) < Math.Abs(Tilt.Value)
-            ? 0
-            : Math.Round(value * 2) / 2;
+        get => AsSeen(Tilt.Value);
+        set
+        {
+            var isNearZero = Math.Abs(value) < 1.5 && Math.Abs(value - TiltPosition) < 1.5 && Math.Abs(value) < Math.Abs(TiltPosition);
+            Tilt.Value = AsSeen(isNearZero ? 0 : Math.Round(value * 2) / 2);
+        }
     }
 
-    public string TiltText => string.Create(_texts.Culture, $"{Tilt.Value:0.#}°").Replace('-', '\u2212');
+    public string TiltText => string.Create(_texts.Culture, $"{TiltPosition:0.#}°").Replace('-', '\u2212');
 
     public bool IsTilted => Tilt.Value != 0;
 
@@ -191,8 +210,7 @@ public sealed class PositionViewModel : Observable
         var side = IsBack ? 1 : -1;
         PhoneAngle += ShortWay(-side * realAngle - PhoneAngle);
         Rotation = 90 + side * usedAngle + Tilt.Value;
-        var lean = ShortWay(side * (usedAngle - realAngle) + Tilt.Value);
-        Lean = _isMirrored ? -lean : lean;
+        Lean = AsSeen(ShortWay(side * (usedAngle - realAngle) + Tilt.Value));
 
         // Two limits, so that the hint does not flicker.
         _isLeaning = IsAutomatic && Math.Abs(ShortWay(realAngle - usedAngle)) > (_isLeaning ? 4 : 7);
@@ -216,22 +234,10 @@ public sealed class PositionViewModel : Observable
     }];
 
     /// <summary>The orientation in the sense of the protocol for a phone that the user sees at an angle.</summary>
-    internal Orientation OrientationAt(double drawnAngle) => (IsBack ? -drawnAngle : drawnAngle) switch
-    {
-        0 => Core.Orientation.Up,
-        90 or -270 => Core.Orientation.Right,
-        180 or -180 => Core.Orientation.Down,
-        _ => Core.Orientation.Left,
-    };
+    internal Orientation OrientationAt(double drawnAngle) => FixedOrientations[(int)(FromOtherSide(drawnAngle) / 90)];
 
-    internal static double? FixedAngle(Orientation orientation) => orientation switch
-    {
-        Core.Orientation.Up => 0,
-        Core.Orientation.Right => 90,
-        Core.Orientation.Down => 180,
-        Core.Orientation.Left => 270,
-        _ => null,
-    };
+    internal static double? FixedAngle(Orientation orientation) =>
+        Array.IndexOf(FixedOrientations, orientation) is >= 0 and var quarter ? quarter * 90 : null;
 
     private string Describe(double? fixedAngle, bool isMeasured)
     {
@@ -257,7 +263,13 @@ public sealed class PositionViewModel : Observable
             : _texts.Format("Position_Now", NameSeenByUser(_detectedAngle));
     }
 
-    private string NameSeenByUser(double phoneAngle) => NameOfPlace(IsBack ? (360 - phoneAngle) % 360 : phoneAngle);
+    private string NameSeenByUser(double phoneAngle) => NameOfPlace(FromOtherSide(phoneAngle));
+
+    /// <summary>Converts between looking at the screen, like the protocol, and looking into the camera, like the user.</summary>
+    private double FromOtherSide(double angle) => IsBack ? (360 - angle) % 360 : angle;
+
+    /// <summary>The phone mirrors last, so everything turns the other way in a mirrored picture. 0 stays 0 and never becomes -0.</summary>
+    private double AsSeen(double degrees) => _isMirrored ? 0 - degrees : degrees;
 
     private void Choose(Orientation orientation, bool isChosen)
     {

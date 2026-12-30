@@ -94,6 +94,9 @@
   <data name="Picture_None_Detail" xml:space="preserve">
     <value>Erst ein Handy verbinden</value>
   </data>
+  <data name="Picture_None_DetailWaiting" xml:space="preserve">
+    <value>Wartet auf das Handy</value>
+  </data>
   <data name="Picture_CameraInUse" xml:space="preserve">
     <value>Kamera ist belegt</value>
   </data>
@@ -506,6 +509,12 @@
   <data name="Position_Level_Hint" xml:space="preserve">
     <value>Hält das Bild gerade, auch wenn das Handy schräg lehnt.</value>
   </data>
+  <data name="Position_Fix" xml:space="preserve">
+    <value>Fest</value>
+  </data>
+  <data name="Position_Fix_Hint" xml:space="preserve">
+    <value>Bleibt bei der Lage, die du oben in der Zeichnung anklickst.</value>
+  </data>
   <data name="Position_Now" xml:space="preserve">
     <value>Erkannt: {0}.</value>
   </data>
@@ -563,7 +572,7 @@
     <value>Kamera</value>
   </data>
   <data name="Camera_Main" xml:space="preserve">
-    <value>Haupt</value>
+    <value>Normal</value>
   </data>
   <data name="Camera_Main_Hint" xml:space="preserve">
     <value>Die normale Kamera auf der Rückseite, mit dem besten Bild</value>
@@ -608,7 +617,7 @@
     <value>Zoom</value>
   </data>
   <data name="Zoom_Reset" xml:space="preserve">
-    <value>Zurück auf 1×</value>
+    <value>Zurück auf 1x</value>
   </data>
   <data name="Brightness" xml:space="preserve">
     <value>Helligkeit</value>

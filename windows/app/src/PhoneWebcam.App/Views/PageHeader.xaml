@@ -3,12 +3,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:PhoneWebcam.App.Controls"
              xmlns:t="clr-namespace:PhoneWebcam.App.Text">
-    <StackPanel Orientation="Horizontal" Margin="18,14,24,14">
-        <Button Style="{StaticResource IconButton}" Command="{Binding Back}" VerticalAlignment="Center"
+    <Grid>
+        <Button Style="{StaticResource IconButton}" Command="{Binding Back}" HorizontalAlignment="Left" Margin="18,14"
                 ToolTip="{t:Text Back}" AutomationProperties.Name="{t:Text Back}">
             <c:Icon Data="{StaticResource Icon.Back}" />
         </Button>
-        <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}" Style="{StaticResource Title}"
-                   VerticalAlignment="Center" Margin="10,0,0,0" />
-    </StackPanel>
+        <DockPanel MaxWidth="{StaticResource PageWidth}" Margin="{StaticResource PageMargin}">
+            <TextBlock Text="{Binding Note, RelativeSource={RelativeSource AncestorType=UserControl}}" DockPanel.Dock="Right"
+                       VerticalAlignment="Center" Foreground="{DynamicResource OnSurfaceVariant}" />
+            <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}" Style="{StaticResource Title}"
+                       VerticalAlignment="Center" />
+        </DockPanel>
+    </Grid>
 </UserControl>

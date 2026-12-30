@@ -90,7 +90,7 @@ public sealed class CameraViewModel : Observable
     /// <summary>Marks at 1x, 2x, 4x and so on.</summary>
     public DoubleCollection ZoomMarks { get; } = [0, 1, 2, 3, 4, 5, 6];
 
-    public string ZoomText => string.Create(_texts.Culture, $"{Zoom.Value:0.0}×");
+    public string ZoomText => string.Create(_texts.Culture, $"{Zoom.Value:0.0}x");
 
     public bool IsZoomed => Zoom.Value != 1;
 
