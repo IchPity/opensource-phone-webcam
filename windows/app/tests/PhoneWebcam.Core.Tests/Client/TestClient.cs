@@ -18,14 +18,19 @@ internal sealed class TestClient : IAsyncDisposable
         var setup = new ClientSetup
         {
             DataFolder = folder,
+            PipeName = $"PhoneWebcam.Tests.{Guid.NewGuid():N}",
             CameraGrace = TimeSpan.FromMilliseconds(500),
             SearchPause = TimeSpan.FromMilliseconds(500),
             Limits = new SessionLimits { Silence = TimeSpan.FromSeconds(3), PingInterval = TimeSpan.FromMilliseconds(200) },
         };
+        PipeName = setup.PipeName;
         Client = new WebcamClient(change?.Invoke(setup) ?? setup);
         Client.StateChanged += _history.Enqueue;
         Client.PictureReady += (in picture) => LastPicture = (FrameCode.Read(picture.Data, picture.Width, picture.Height, picture.Stride), picture.Width, picture.Height);
     }
+
+    /// <summary>Where the virtual camera would ask for pictures.</summary>
+    public string PipeName { get; }
 
     public WebcamClient Client { get; }
 

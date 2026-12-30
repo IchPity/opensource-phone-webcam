@@ -25,3 +25,5 @@ MF_MT_YUV_MATRIX
 MFNominalRange
 MFVideoTransferMatrix
 MF_VERSION
+CreateNamedPipe
+PIPE_UNLIMITED_INSTANCES

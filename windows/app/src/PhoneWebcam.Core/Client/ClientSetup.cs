@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using PhoneWebcam.Core.Camera;
 using PhoneWebcam.Core.Session;
 
 namespace PhoneWebcam.Core.Client;
@@ -7,6 +9,9 @@ internal sealed record ClientSetup
 {
     public string DataFolder { get; init; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenSourcePhoneWebcam");
+
+    /// <summary>Where the virtual camera gets its pictures.</summary>
+    public string PipeName { get; init; } = FramePipe.NameOf(Process.GetCurrentProcess().SessionId);
 
     public SessionLimits Limits { get; init; } = new();
 

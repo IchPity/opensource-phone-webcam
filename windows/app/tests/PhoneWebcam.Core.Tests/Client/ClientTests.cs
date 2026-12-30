@@ -1,4 +1,9 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using PhoneWebcam.Core.Tests.Camera;
+using PhoneWebcam.Core.Tests.Video;
 using PhoneWebcam.Simulator;
+using PhoneWebcam.Simulator.Video;
 
 namespace PhoneWebcam.Core.Tests.Client;
 
@@ -136,6 +141,54 @@ public sealed class ClientTests : IDisposable
         pc.Client.ChangeOptions(pc.State.Options with { OnDemand = false });
         Assert.False(pc.State.Options.OnDemand);
         await pc.ReachesAsync(state => state.PhoneStatus!.Streaming, "a camera that always runs");
+    }
+
+    [Fact]
+    public async Task A_program_that_uses_the_camera_gets_the_pictures_of_the_phone()
+    {
+        var originals = new ConcurrentDictionary<uint, byte[]>();
+        await using var phone = StartPhone();
+        phone.PictureTaken += (number, picture) =>
+        {
+            originals[number] = picture.ToArray();
+            originals.TryRemove(number - 60, out _);
+        };
+        await using var pc = new TestClient(_pcFolder.Path);
+        await pc.StartAndPairAsync(phone);
+        await using var camera = await TestCamera.OpenAsync(pc.PipeName);
+        camera.IsInUse = false;
+        Assert.Equal(Answer.NoPicture, (await camera.AskAsync(0, 0)).Status);
+        Assert.False(phone.Status.Streaming);
+
+        // Opening the camera in a program starts the camera of the phone.
+        camera.IsInUse = true;
+        var last = 0L;
+        var pictures = new List<ushort>();
+        while (pictures.Count < 10)
+        {
+            var answer = await camera.AskAsync(last, 1000);
+            if (answer.Status != Answer.Frame)
+            {
+                continue;
+            }
+
+            Assert.Equal((1280, 720), (answer.Width, answer.Height));
+
+            // The clocks of the two differ by days, and each has its own unit.
+            Assert.InRange(Stopwatch.GetElapsedTime(answer.Time), TimeSpan.FromSeconds(-1), TimeSpan.FromSeconds(10));
+            var number = FrameCode.Read(answer.Picture, answer.Width, answer.Height, answer.Stride);
+            Assert.True(number is not null, "The picture is damaged");
+            Assert.InRange(Quality.Psnr(originals[number.Value], answer.Picture), 35, 100);
+            pictures.Add(number.Value);
+            last = answer.Sequence;
+        }
+
+        Assert.Equal(pictures.Distinct().Order(), pictures);
+        Assert.Equal(1, pc.State.VirtualCamera.Viewers);
+
+        // Closing it stops the camera of the phone.
+        await camera.DisposeAsync();
+        await pc.ReachesAsync(state => state.VirtualCamera.Viewers == 0 && !state.PhoneStatus!.Streaming, "a stopped camera");
     }
 
     [Fact]

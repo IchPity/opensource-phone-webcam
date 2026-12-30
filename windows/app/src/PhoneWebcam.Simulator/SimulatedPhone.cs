@@ -58,6 +58,9 @@ internal sealed class SimulatedPhone : IAsyncDisposable
     /// <summary>Tells in one line of English what happens on the phone.</summary>
     public event Action<string>? Reported;
 
+    /// <summary>Raised with the number and the NV12 data of each picture before it is encoded. Only valid during the call.</summary>
+    public event Action<uint, ReadOnlyMemory<byte>>? PictureTaken;
+
     public int Port { get; private set; }
 
     public byte[] Fingerprint => _identity.Fingerprint;
@@ -436,6 +439,8 @@ internal sealed class SimulatedPhone : IAsyncDisposable
             return (new VideoFormat(settings.Width, settings.Height, settings.Fps, PhoneCameras.Bitrate(settings)), view);
         }
     }
+
+    public void OnPicture(uint number, ReadOnlyMemory<byte> picture) => PictureTaken?.Invoke(number, picture);
 
     public void OnCameraFailed(PhoneCamera camera, Exception exception)
     {

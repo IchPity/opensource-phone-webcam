@@ -86,6 +86,7 @@ internal sealed class PhoneSession(
 
     /// <summary>The phone considers this PC to be in a session, so both sides have to give signs of life.</summary>
     private bool _isOpenOnPhone;
+    private long _nextPing;
 
     /// <summary>The pairing is complete on both sides.</summary>
     private bool _isTrusted;
@@ -386,8 +387,15 @@ internal sealed class PhoneSession(
         var model = ForeignText.Clean(hello.Model);
         _phone = new PhoneInfo(_fingerprint, ForeignText.Clean(hello.Name), model.Length > 0 ? model : null);
         listener.OnGreeting(_phone);
-        _isOpenOnPhone = hello.Paired == true;
-        _reading.CancelAfter(_isOpenOnPhone ? limits.Silence : Timeout.InfiniteTimeSpan);
+        if (hello.Paired == true)
+        {
+            BeginSession();
+        }
+        else
+        {
+            _reading.CancelAfter(Timeout.InfiniteTimeSpan);
+        }
+
         if (_isOpenOnPhone && listener.IsPaired(_fingerprint))
         {
             Trust();
@@ -501,7 +509,7 @@ internal sealed class PhoneSession(
                     throw new EndException(ConnectionProblem.PairingFailed);
                 }
 
-                _isOpenOnPhone = true;
+                BeginSession();
                 Trust();
                 break;
 
@@ -511,7 +519,7 @@ internal sealed class PhoneSession(
                 break;
 
             case PairingStep.WaitingForPhoneUser when result.Ok:
-                _isOpenOnPhone = true;
+                BeginSession();
                 if (target.Link == Link.Usb || _isConfirmedHere)
                 {
                     Trust();
@@ -537,6 +545,16 @@ internal sealed class PhoneSession(
         }
     }
 
+    /// <summary>For the phone, the session has begun. The first ping goes out at once, to know the age of the first picture.</summary>
+    private void BeginSession()
+    {
+        _isOpenOnPhone = true;
+        _reading.CancelAfter(limits.Silence);
+        SendPing();
+    }
+
+    private void SendPing() => _sender!.Send(new Ping(_nextPing++, PhoneClock.Now));
+
     /// <summary>From here on the phone belongs to this PC: it is stored, may send video and gets our wishes.</summary>
     private void Trust()
     {
@@ -558,16 +576,16 @@ internal sealed class PhoneSession(
     /// <summary>Gives signs of life and watches the time for pairing.</summary>
     private async Task WatchAsync(CancellationToken cancellationToken)
     {
+        using var timer = new PeriodicTimer(limits.PingInterval);
         try
         {
-            using var timer = new PeriodicTimer(limits.PingInterval);
-            for (var id = 0L; ; id++)
+            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
             {
                 lock (_gate)
                 {
                     if (_isOpenOnPhone && !_isClosing)
                     {
-                        _sender!.Send(new Ping(id, PhoneClock.Now));
+                        SendPing();
                     }
 
                     if (_pairing != PairingStep.None && PhoneClock.Now > _pairingEnd)
@@ -575,8 +593,6 @@ internal sealed class PhoneSession(
                         Close(ByeReason.Unpaired, ConnectionProblem.PairingTimedOut);
                     }
                 }
-
-                await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException)

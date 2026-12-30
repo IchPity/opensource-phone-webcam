@@ -98,6 +98,7 @@ internal sealed class PhoneCamera
             }
 
             picture.Draw(pixels, number, TimeSpan.FromMicroseconds(now - start), view);
+            _phone.OnPicture(number, pixels);
             var force = _isKeyFrameWanted;
             _isKeyFrameWanted = false;
             var data = encoder.Encode(pixels, force, out var isKeyFrame);

@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using PhoneWebcam.Core.Camera;
 using PhoneWebcam.Core.Client;
 using PhoneWebcam.Core.Protocol;
 using PhoneWebcam.Core.Session;
@@ -24,6 +25,7 @@ public sealed class WebcamClient : IWebcamClient
     private readonly ConnectionManager _connections;
     private readonly PictureHub _pictures = new();
     private readonly PreviewFeed _preview;
+    private readonly FramePipeServer _frames;
     private readonly StateStore _state;
     private readonly CancellationTokenSource _stopping = new();
     private readonly Timer _ticking;
@@ -44,8 +46,10 @@ public sealed class WebcamClient : IWebcamClient
         _settings = new SettingsStore(setup.DataFolder, _log);
         _directory = new PhoneDirectory(_settings, OnChanged);
         _preview = new PreviewFeed(_pictures, _log);
+        _frames = new FramePipeServer(setup.PipeName, _pictures, _log, OnChanged);
         _ticking = new Timer(_ => OnTick());
-        var cameraUse = new CameraUse(() => _settings.Current.Options.OnDemand, () => _isPreviewVisible, setup.CameraGrace);
+        var cameraUse = new CameraUse(
+            () => _settings.Current.Options.OnDemand, () => _isPreviewVisible || _frames.Viewers > 0, setup.CameraGrace);
         var context = new LinkContext(setup, _pictures, _directory, _log, OnChanged);
         _state = new StateStore(Build, _log);
         _connections = new ConnectionManager(context, cameraUse, () => _settings.Current.Options, _state.Refresh);
@@ -78,6 +82,7 @@ public sealed class WebcamClient : IWebcamClient
         _log.Info($"Version {AppInfo.Version} starts");
         var identity = _identity = Task.Run(LoadIdentityAsync);
         _connections.Start(identity);
+        _frames.Start();
         _previewing = Task.Run(() => _preview.RunAsync(_stopping.Token));
         _ticking.Change(Tick, Tick);
 
@@ -164,7 +169,7 @@ public sealed class WebcamClient : IWebcamClient
     {
         await _stopping.CancelAsync().ConfigureAwait(false);
         await _ticking.DisposeAsync().ConfigureAwait(false);
-        await _connections.StopAsync().ConfigureAwait(false);
+        await Task.WhenAll(_connections.StopAsync(), _frames.StopAsync()).ConfigureAwait(false);
         await _previewing.ConfigureAwait(false);
         _settings.Dispose();
         if (_identity is { IsCompletedSuccessfully: true } identity)
@@ -213,6 +218,9 @@ public sealed class WebcamClient : IWebcamClient
         {
             CancelInvitation();
         }
+
+        // Some things change just because time goes by, such as the number of viewers.
+        OnChanged();
     }
 
     private void OnChanged()
@@ -235,6 +243,8 @@ public sealed class WebcamClient : IWebcamClient
             Settings = link.Settings,
             PhoneStatus = link.Status,
             Statistics = link.Statistics,
+            VirtualCamera = new VirtualCameraStatus(
+                _frames.Problem is null ? VirtualCameraState.Stopped : VirtualCameraState.Failed, _frames.Viewers, _frames.Problem),
             Options = _settings.Current.Options,
         };
     }
