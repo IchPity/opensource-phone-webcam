@@ -20,9 +20,10 @@
                     CornerRadius="12" Margin="0,22,0,20" Padding="0,14,0,12">
                 <TextBlock Text="{Binding Code}" FontFamily="{StaticResource HeadingFont}" FontWeight="SemiBold" FontSize="64"
                            Foreground="{DynamicResource OnPrimaryContainer}" HorizontalAlignment="Center"
+                           AutomationProperties.Name="{Binding SpokenCode}" c:Announce.Text="{Binding Code}"
                            AutomationProperties.LiveSetting="Assertive" />
             </Border>
-            <TextBlock Text="{Binding Text}" Style="{StaticResource Text}" TextAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Text="{Binding Text}" Style="{StaticResource Text}" TextAlignment="Center" c:Announce.Text="{Binding Text}" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0" IsEnabled="{Binding CanAnswer}">
                 <Button Style="{StaticResource PrimaryButton}" Content="{t:Text Pairing_Yes}" Command="{Binding Confirm}" Margin="4,0"
                         Visibility="{Binding AsksHere, Converter={c:When}}" />

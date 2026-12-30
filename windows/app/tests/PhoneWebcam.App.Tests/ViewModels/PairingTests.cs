@@ -14,6 +14,7 @@ public sealed class PairingTests
     public void Confirming_the_number_pairs_the_phone()
     {
         Assert.Equal("048 213", Question.Code);
+        Assert.Equal("Number to compare: 0 4 8 2 1 3", Question.SpokenCode);
         Assert.Equal("Does Pixel 8 show the same number?", Question.Title);
         Read();
 

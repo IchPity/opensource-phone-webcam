@@ -101,7 +101,7 @@
                     </TextBox>
                 </DockPanel>
                 <TextBlock Text="{t:Text Phones_Address_Wrong}" Style="{StaticResource Text}" Foreground="{DynamicResource Error}" Margin="0,6,0,0"
-                           AutomationProperties.LiveSetting="Assertive" Visibility="{Binding Phones.IsAddressWrong, Converter={c:When}}" />
+                           c:Announce.Text="{t:Text Phones_Address_Wrong}" Visibility="{Binding Phones.IsAddressWrong, Converter={c:When}}" />
                 <Border Height="24" />
             </StackPanel>
         </ScrollViewer>

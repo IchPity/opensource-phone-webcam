@@ -68,6 +68,9 @@ public sealed class PairingViewModel : Observable
     /// <summary>In two groups, which are easier to compare.</summary>
     public string Code => _prompt is { Code: { Length: 6 } code } ? $"{code[..3]} {code[3..]}" : _prompt?.Code ?? "";
 
+    /// <summary>For screen readers, which would otherwise read it as one large number.</summary>
+    public string SpokenCode => _texts.Format("Pairing_Code", string.Join(' ', (_prompt?.Code ?? "").AsEnumerable()));
+
     public string RejectText => _texts[_prompt is { ConfirmHere: true } ? "Pairing_No" : "Cancel"];
 
     public Command Confirm { get; }

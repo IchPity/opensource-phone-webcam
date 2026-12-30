@@ -46,7 +46,7 @@
             <DockPanel>
                 <c:Icon Data="{StaticResource Icon.Info}" Width="16" Height="16" Margin="0,1,6,0" VerticalAlignment="Top"
                         Visibility="{Binding Microphone.HasProblem, Converter={c:When}}" />
-                <TextBlock Text="{Binding Microphone.Text}" Style="{StaticResource SmallText}" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock Text="{Binding Microphone.Text}" Style="{StaticResource SmallText}" c:Announce.Text="{Binding Microphone.Text}" />
             </DockPanel>
         </StackPanel>
     </DockPanel>

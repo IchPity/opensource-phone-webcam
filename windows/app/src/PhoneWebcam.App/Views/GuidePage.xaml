@@ -79,7 +79,7 @@
                             <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding Connect}" Content="{t:Text Connect}"
                                     Visibility="{Binding IsPhoneReady, Converter={c:When}}" />
                             <TextBlock Text="{Binding CableStatus}" Style="{StaticResource Text}" FontWeight="SemiBold" VerticalAlignment="Center"
-                                       AutomationProperties.LiveSetting="Polite" />
+                                       c:Announce.Text="{Binding CableStatus}" />
                         </DockPanel>
                     </Border>
                     <TextBlock Text="{t:Text Guide_Cable_Note}" Style="{StaticResource SmallText}" />

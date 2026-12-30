@@ -9,7 +9,7 @@
             <TextBlock Text="{Binding Adb.Title}" Style="{StaticResource Heading}" />
             <TextBlock Text="{Binding Adb.Text}" Style="{StaticResource Text}" Margin="0,6,0,12" />
             <TextBlock Text="{t:Text Adb_InstallFailed}" Style="{StaticResource Text}" Foreground="{DynamicResource Error}" Margin="0,0,0,12"
-                       AutomationProperties.LiveSetting="Assertive" Visibility="{Binding Adb.HasFailed, Converter={c:When}}" />
+                       c:Announce.Text="{t:Text Adb_InstallFailed}" Visibility="{Binding Adb.HasFailed, Converter={c:When}}" />
             <WrapPanel Visibility="{Binding Adb.IsInstalling, Converter={c:When Not=True}}">
                 <Button Style="{StaticResource PrimaryButton}" Command="{Binding Adb.Install}" Content="{t:Text Adb_Install}" Margin="0,0,8,0" />
                 <Button Style="{StaticResource QuietButton}" Command="{Binding ReadAdbTerms}" Content="{t:Text Adb_Terms}" />

@@ -73,7 +73,7 @@
         <DockPanel MinHeight="40" Margin="0,8,0,0">
             <c:Icon Data="{StaticResource Icon.Warning}" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,0,8,0"
                     TextElement.Foreground="{DynamicResource Warning}" Visibility="{Binding NeedsAnswer, Converter={c:When}}" />
-            <TextBlock Text="{Binding Message}" Style="{StaticResource Text}" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Text="{Binding Message}" Style="{StaticResource Text}" c:Announce.Text="{Binding Message}" />
         </DockPanel>
 
         <DockPanel Margin="0,16,0,2">
