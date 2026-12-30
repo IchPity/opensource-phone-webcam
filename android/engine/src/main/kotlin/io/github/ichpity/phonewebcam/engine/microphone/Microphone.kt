@@ -113,7 +113,7 @@ internal class Microphone(
             while (!isStopped) {
                 if (turnedTo != side) turnedTo = side.also(source::turnTo)
                 source.read(samples)
-                val place = timeline.place(samples.size, source.stamp(), nanoseconds())
+                val place = timeline.place(samples.size, source.stamp(), nanoseconds()) ?: continue
                 channel.send(Packet.audio(place.position, place.timeNs / 1000, samples))
                 level = maxOf(loudness(samples), level * LEVEL_FALL)
                 report(this, if (source.isSilenced) MicrophoneState.SILENCED else MicrophoneState.ON, level)

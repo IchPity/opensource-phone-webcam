@@ -16,7 +16,7 @@ class SoundTimelineTest {
     private fun place(taken: Long, recordedNs: Long, noiseNs: Long = 0, withStamp: Boolean = true) = timeline.place(
         block, if (withStamp) SoundStamp(taken + 5000, recordedNs + 5000 * 1_000_000_000L / 48_000 + noiseNs) else null,
         recordedNs + blockNs + 12_000_000,
-    )
+    )!!
 
     @Test
     fun `positions go on and times are calm, whatever the clock of the system does`() {
@@ -69,5 +69,28 @@ class SoundTimelineTest {
     fun `nonsense from the system is ignored`() {
         val place = timeline.place(block, SoundStamp(0, 1), origin)
         assertEquals(SoundTimeline.Place(0, origin - blockNs), place)
+    }
+
+    @Test
+    fun `a microphone that delivers too much does not get ahead of the time`() {
+        repeat(200) { place(it * 960L, origin + it * blockNs) }
+        // From now on a block takes only 5 ms, as seen in the emulator of Android 17.
+        val places = List(4000) { index ->
+            val now = origin + 200 * blockNs + (index + 1) * 5_000_000L
+            timeline.place(block, SoundStamp((201 + index) * 960L, now), now)?.also {
+                assertTrue("${now - it.timeNs} ns old", now - it.timeNs in -45_000_000..100_000_000)
+            }
+        }.filterNotNull()
+        assertEquals(1000.0, places.size.toDouble(), 5.0)
+        places.zipWithNext { a, b -> assertEquals(a.position + 960, b.position) }
+    }
+
+    @Test
+    fun `a wrong time at the beginning is corrected`() {
+        val late = 100_000_000L
+        timeline.place(block, null, origin + blockNs + late)
+        val place = place(960, origin + blockNs)
+        assertEquals(960, place.position)
+        assertEquals((origin + blockNs).toDouble(), place.timeNs.toDouble(), 1e6)
     }
 }

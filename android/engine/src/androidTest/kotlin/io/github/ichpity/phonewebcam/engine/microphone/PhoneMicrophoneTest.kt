@@ -28,12 +28,13 @@ class PhoneMicrophoneTest {
                 if (it == 50) microphone.turnTo(Facing.FRONT)
                 microphone.read(samples)
                 val now = SystemClock.elapsedRealtimeNanos()
-                timeline.place(samples.size, microphone.stamp(), now).also { place ->
+                timeline.place(samples.size, microphone.stamp(), now)?.also { place ->
                     val age = (now - place.timeNs) / 1_000_000
                     assertTrue("block $it is $age ms old", age in 15..2000)
                 }
-            }
+            }.filterNotNull()
         }
+        assertTrue("${places.size} blocks", places.size > 90)
         for ((a, b) in places.zipWithNext()) assertTrue("$a, $b", b.position >= a.position + 960 && b.timeNs > a.timeNs)
     }
 
