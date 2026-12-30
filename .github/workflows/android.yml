@@ -130,7 +130,7 @@ jobs:
           - api: 37
             image: system-images;android-37.0;google_apis;x86_64
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: android
@@ -153,7 +153,9 @@ jobs:
           ../.github/scripts/start-emulator.sh '${{ matrix.image }}' &
           ./gradlew assembleDebugAndroidTest :app:assembleRelease --stacktrace
           wait $!
+      # A limit of its own, because a job that runs out of time keeps no logs
       - name: Test
+        timeout-minutes: 12
         run: ./gradlew connectedDebugAndroidTest --continue
       - name: Result of the tests
         if: ${{ !cancelled() }}
@@ -168,7 +170,7 @@ jobs:
             ~/.gradle/wrapper
           key: ${{ steps.cache.outputs.cache-primary-key }}
       - if: failure()
-        run: $ANDROID_HOME/platform-tools/adb logcat -d > phone.log
+        run: timeout 60 $ANDROID_HOME/platform-tools/adb logcat -d > phone.log
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
