@@ -13,17 +13,25 @@ public static class CrashReport
     private const int Kept = 5;
     private const string NamePattern = "crash-*.txt";
 
+    private static Thread? _telling;
+
     /// <summary>Everything that nobody else handles ends up here, no matter on which thread it happened.</summary>
     public static void WriteBeforeEnding(string folder, string[] arguments) =>
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
-            var file = Write(folder, (Exception)e.ExceptionObject, DateTime.Now);
-
             // The thread that failed could still show windows and fail again while it waits for the answer.
-            var telling = new Thread(() => Tell(file, arguments));
+            var telling = new Thread(() => Tell(Write(folder, (Exception)e.ExceptionObject, DateTime.Now), arguments));
             telling.SetApartmentState(ApartmentState.STA);
-            telling.Start();
-            telling.Join();
+            if (Interlocked.CompareExchange(ref _telling, telling, null) is not { } first)
+            {
+                telling.Start();
+                telling.Join();
+            }
+            else if (first != Thread.CurrentThread)
+            {
+                // Something else fails in the meantime. The user can still answer first.
+                first.Join();
+            }
         };
 
     /// <returns>Null if the report could not be written.</returns>
