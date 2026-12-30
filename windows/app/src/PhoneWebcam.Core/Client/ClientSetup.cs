@@ -5,9 +5,16 @@ using PhoneWebcam.Core.Usb;
 
 namespace PhoneWebcam.Core.Client;
 
-/// <summary>Where the client works, and how patient it is. The defaults are those of the real program, everything else is for tests.</summary>
+/// <summary>Where the client works, and how patient it is.</summary>
 internal sealed record ClientSetup
 {
+    /// <summary>The setup of the real program. No test may use it.</summary>
+    public static ClientSetup OfTheProgram => new()
+    {
+        AdbPort = int.TryParse(Environment.GetEnvironmentVariable(AdbProgram.PortVariable), out var port) ? port : 5037,
+        AdbFolders = AdbProgram.UsualFolders,
+    };
+
     public string DataFolder { get; init; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpenSourcePhoneWebcam");
 
@@ -19,12 +26,11 @@ internal sealed record ClientSetup
 
     public SessionLimits Limits { get; init; } = new();
 
-    /// <summary>Where the adb server listens.</summary>
-    public int AdbPort { get; init; } =
-        int.TryParse(Environment.GetEnvironmentVariable(AdbProgram.PortVariable), out var port) ? port : 5037;
+    /// <summary>Where the adb server listens. Zero is nowhere, so that a test which forgets to set this never reaches a real phone.</summary>
+    public int AdbPort { get; init; }
 
     /// <summary>Where to look for adb if no server is running, apart from the data folder.</summary>
-    public IReadOnlyList<string> AdbFolders { get; init; } = AdbProgram.UsualFolders;
+    public IReadOnlyList<string> AdbFolders { get; init; } = [];
 
     /// <summary>How long the camera of the phone stays on after its last use, so that switching between programs is quick.</summary>
     public TimeSpan CameraGrace { get; init; } = TimeSpan.FromSeconds(5);

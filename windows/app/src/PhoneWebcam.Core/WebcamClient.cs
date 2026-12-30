@@ -38,7 +38,7 @@ public sealed class WebcamClient : IWebcamClient
     private Task _previewing = Task.CompletedTask;
 
     public WebcamClient()
-        : this(new ClientSetup())
+        : this(ClientSetup.OfTheProgram)
     {
     }
 

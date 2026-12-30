@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
+using PhoneWebcam.Core.Client;
 using PhoneWebcam.Core.Tests.Client;
 using PhoneWebcam.Simulator;
 
@@ -170,6 +171,13 @@ public sealed class UsbTests : IDisposable
 
         // Half of the pause each time.
         Assert.InRange(time.Elapsed.TotalSeconds, 1.2, double.MaxValue);
+    }
+
+    [Fact]
+    public void Tests_do_not_know_the_real_adb()
+    {
+        var setup = new ClientSetup();
+        Assert.Equal((0, 0), (setup.AdbPort, setup.AdbFolders.Count));
     }
 
     private SimulatedPhone StartPhone(PairingAnswer pairing = PairingAnswer.Allow) =>

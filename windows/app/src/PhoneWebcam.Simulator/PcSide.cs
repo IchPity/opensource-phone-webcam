@@ -26,7 +26,7 @@ internal sealed class PcSide : IAsyncDisposable
     {
         _write = write;
         _hasCable = adbPort is not null;
-        _client = new WebcamClient(new ClientSetup { DataFolder = folder, AdbPort = adbPort ?? 0, AdbFolders = [] });
+        _client = new WebcamClient(new ClientSetup { DataFolder = folder, AdbPort = adbPort ?? 0 });
         _client.StateChanged += OnStateChanged;
     }
 

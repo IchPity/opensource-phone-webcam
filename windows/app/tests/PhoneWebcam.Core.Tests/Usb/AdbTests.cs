@@ -98,10 +98,10 @@ public sealed class AdbTests : IDisposable
         var log = new Log(_folder.Path);
         var program = _folder.File("adb.exe");
         File.WriteAllText(program, "not a program");
-        Assert.False(await new AdbProgram([_folder.Path], log).StartServerAsync(program, 5037, TestContext.Current.CancellationToken));
+        Assert.False(await new AdbProgram([_folder.Path], log).StartServerAsync(program, 0, TestContext.Current.CancellationToken));
 
         // This one runs, but does not know the word.
         var other = Path.Combine(Environment.SystemDirectory, "where.exe");
-        Assert.False(await new AdbProgram([], log).StartServerAsync(other, 5037, TestContext.Current.CancellationToken));
+        Assert.False(await new AdbProgram([], log).StartServerAsync(other, 0, TestContext.Current.CancellationToken));
     }
 }
