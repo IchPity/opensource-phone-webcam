@@ -9,11 +9,11 @@
         <StackPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <TextBlock Text="{t:Text Demo_Turn}" Style="{StaticResource Heading}" />
             <Slider x:Name="Angle" Minimum="0" Maximum="360" Value="90" SmallChange="1" LargeChange="15" Margin="0,8"
-                    AutomationProperties.Name="{t:Text Demo_Turn}" ValueChanged="OnTurned" />
-            <CheckBox x:Name="Flat" Content="{t:Text Demo_Flat}" Click="OnTurned" />
+                    AutomationProperties.Name="{t:Text Demo_Turn}" />
+            <CheckBox x:Name="Flat" Content="{t:Text Demo_Flat}" />
         </StackPanel>
         <TextBlock DockPanel.Dock="Top" Text="{t:Text Demo_State}" Style="{StaticResource Heading}" Margin="0,0,0,8" />
         <ListBox x:Name="States" DisplayMemberPath="Name" Background="{DynamicResource Surface}" Foreground="{DynamicResource OnSurface}"
-                 BorderBrush="{DynamicResource Outline}" AutomationProperties.Name="{t:Text Demo_State}" SelectionChanged="OnSelected" />
+                 BorderBrush="{DynamicResource Outline}" AutomationProperties.Name="{t:Text Demo_State}" />
     </DockPanel>
 </Window>
