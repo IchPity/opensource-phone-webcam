@@ -1,4 +1,205 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Phone Webcam</string>
+    <string name="app_name" translatable="false">Phone Webcam</string>
+
+    <!-- First start -->
+    <string name="welcome_title">Your phone becomes the webcam of your PC</string>
+    <string name="welcome_privacy">The picture only goes to PCs that you allow. No account, no cloud.</string>
+    <string name="welcome_camera">Camera</string>
+    <string name="welcome_camera_reason">So that the PC gets a picture.</string>
+    <string name="welcome_notifications">Notifications</string>
+    <string name="welcome_notifications_reason">So that you can see that the webcam is on while you use another app.</string>
+    <string name="welcome_permissions">Android asks you for this next:</string>
+    <string name="welcome_continue">Continue</string>
+
+    <!-- Switched off -->
+    <string name="off_title">The webcam is off</string>
+    <string name="off_text">Nobody can see you.</string>
+    <string name="switch_on">Switch on</string>
+    <string name="switch_off">Switch off</string>
+
+    <!-- State -->
+    <string name="ready_title">Ready</string>
+    <string name="ready_text">Waiting for your PC.</string>
+    <string name="expected_title">Waiting for %1$s</string>
+    <string name="expected_text">The QR code is scanned, the PC connects in a moment.</string>
+    <string name="connected_title">Connected to %1$s</string>
+    <string name="connected_text">The picture starts as soon as a program on the PC uses the camera.</string>
+    <string name="live_title">Live</string>
+    <string name="live_text">%1$s is receiving your picture.</string>
+    <string name="live_text_nobody">The PC is receiving your picture.</string>
+    <string name="picture">Live picture, as the PC gets it</string>
+    <string name="dim_screen">Dim screen</string>
+    <string name="dimmed_hint">Tap to wake up</string>
+
+    <!-- Problems -->
+    <string name="problem_title">No picture</string>
+    <string name="problem_camera_in_use">Another app is using the camera. Close it, then the picture comes back.</string>
+    <string name="problem_camera_disabled">The camera is blocked for the whole phone. Switch on “Camera access” in the privacy settings.</string>
+    <string name="problem_camera_permission">The app is not allowed to use the camera.</string>
+    <string name="problem_camera_failed">The camera does not respond. If trying again does not help, restart the phone.</string>
+    <string name="problem_encoder_failed">The phone cannot handle this picture quality.</string>
+    <string name="problem_too_hot_title">Too hot</string>
+    <string name="problem_too_hot">The camera pauses until the phone has cooled down. Take it out of its case or out of the sun.</string>
+    <string name="problem_server_title">The PC cannot connect</string>
+    <string name="problem_ports_taken">Other apps are blocking the connection. If trying again does not help, restart the phone.</string>
+    <string name="problem_server_failed">The connection could not be opened. If trying again does not help, restart the phone.</string>
+    <string name="allow_camera">Allow camera</string>
+    <string name="open_settings">Open settings</string>
+    <string name="try_again">Try again</string>
+    <string name="use_lower_quality">Lower the quality</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+
+    <!-- Hints below the picture -->
+    <string name="hint_flat">The phone lies flat and cannot feel which way is up.</string>
+    <string name="hint_no_sensor">This phone cannot feel how it is held.</string>
+    <string name="hint_choose_side">Choose</string>
+    <string name="hint_other_position">The picture is turned for a different phone position.</string>
+    <string name="hint_crooked">The phone leans at an angle, so the picture is crooked.</string>
+    <string name="hint_no_network">The app is not allowed to use the local network, so only the cable works.</string>
+    <string name="hint_no_notifications">Without notifications you do not see that the webcam is on while you use another app.</string>
+    <string name="hint_warm">The phone is warm. Until it cools down, it sends at most 30 pictures per second.</string>
+    <string name="hint_hot">The phone is hot and sends fewer pictures until it has cooled down.</string>
+    <string name="allow">Allow</string>
+    <string name="deny">Deny</string>
+
+    <!-- Permission that Android no longer asks for -->
+    <string name="blocked_title">Allow it in the settings</string>
+    <string name="blocked_camera">If Android no longer asks, you can allow it there: tap “Permissions”, then “Camera”.</string>
+    <string name="blocked_notifications">If Android no longer asks, you can switch the notifications on there.</string>
+    <string name="blocked_network">If Android no longer asks, you can allow it there: tap “Permissions”, then “Nearby devices”.</string>
+
+    <!-- Pages below the picture -->
+    <string name="page_position">Position</string>
+    <string name="page_camera">Camera</string>
+    <string name="page_pc">PC</string>
+
+    <!-- Position of the phone -->
+    <string name="position_auto">Automatic</string>
+    <string name="position_auto_text">Turns the picture when you turn the phone.</string>
+    <string name="position_level">Always level</string>
+    <string name="position_level_text">Keeps the picture level, even if the phone leans at an angle.</string>
+    <string name="position_fixed">Fixed: where is the charging port?</string>
+    <string name="port_bottom">Bottom</string>
+    <string name="port_left">Left</string>
+    <string name="port_top">Top</string>
+    <string name="port_right">Right</string>
+    <string name="position_up">Upright, charging port at the bottom</string>
+    <string name="position_right">On its side, charging port on the left</string>
+    <string name="position_down">Upside down, charging port at the top</string>
+    <string name="position_left">On its side, charging port on the right</string>
+    <string name="position_flat">Lying flat</string>
+    <string name="position_now">Your phone right now: %1$s</string>
+    <string name="straighten">Straighten</string>
+    <string name="straighten_less">Turn a little to the left</string>
+    <string name="straighten_more">Turn a little to the right</string>
+    <string name="degrees">%1$s°</string>
+    <string name="reset">Reset</string>
+    <string name="framing">Fit the picture</string>
+    <string name="framing_fill">Fill</string>
+    <string name="framing_fill_text">No borders, the edges are cut off.</string>
+    <string name="framing_fit">Show all</string>
+    <string name="framing_fit_text">The whole picture with black borders.</string>
+    <string name="framing_blur">Soft border</string>
+    <string name="framing_blur_text">The whole picture with blurred borders.</string>
+
+    <!-- The phone lies flat: every side of the screen says this, readable from that side -->
+    <string name="side_faces_me">This side faces me</string>
+    <string name="side_bottom">The charging port faces me</string>
+    <string name="side_left">The left edge faces me</string>
+    <string name="side_top">The top edge faces me</string>
+    <string name="side_right">The right edge faces me</string>
+
+    <!-- Camera -->
+    <string name="camera_back">Back camera</string>
+    <string name="camera_front">Front camera</string>
+    <string name="camera_external">External camera</string>
+    <string name="lens">Lens</string>
+    <string name="lens_main">Normal</string>
+    <string name="lens_ultrawide">Wide angle</string>
+    <string name="lens_tele">Telephoto</string>
+    <string name="lens_other">Other</string>
+    <string name="lens_with_length">%1$s, %2$d mm</string>
+    <string name="zoom">Zoom</string>
+    <string name="zoom_value">%1$s×</string>
+    <string name="zoom_hint">You can also spread two fingers on the picture.</string>
+    <string name="brightness">Brightness</string>
+    <string name="light">Light</string>
+    <string name="light_text">Uses the flash as a lamp.</string>
+    <string name="mirror">Mirror</string>
+    <string name="mirror_text">Swaps left and right for everybody who sees the picture.</string>
+    <string name="focus">Focus</string>
+    <string name="focus_auto">Automatic</string>
+    <string name="focus_locked">Locked</string>
+    <string name="focus_text">“Locked” keeps sharp what is sharp right now.</string>
+    <string name="resolution">Resolution</string>
+    <string name="resolution_hd">HD</string>
+    <string name="resolution_full_hd">Full HD</string>
+    <string name="resolution_4k">4K</string>
+    <string name="resolution_other">%1$d × %2$d</string>
+    <string name="frame_rate">Pictures per second</string>
+
+    <!-- PC -->
+    <string name="connected_usb">Connected by USB cable</string>
+    <string name="connected_wifi">Connected over Wi-Fi</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="usb">With the USB cable</string>
+    <string name="usb_text">Connect the phone to the PC and start Phone Webcam there. The PC finds the phone by itself.</string>
+    <string name="usb_debugging_missing">USB debugging still has to be switched on for this.</string>
+    <string name="usb_show_steps">Show me how</string>
+    <string name="usb_steps">Step by step</string>
+    <string name="wifi">Over Wi-Fi</string>
+    <string name="wifi_allow">Allow Wi-Fi</string>
+    <string name="wifi_text">The phone and the PC have to be in the same network.</string>
+    <string name="wifi_scan">Scan the QR code that Phone Webcam shows on the PC.</string>
+    <string name="wifi_type">Or type in this address on the PC:</string>
+    <string name="wifi_missing">The phone is not connected to a Wi-Fi network.</string>
+    <string name="wifi_settings">Wi-Fi settings</string>
+    <string name="wifi_reason_title">Phone Webcam wants to talk to your PC</string>
+    <string name="wifi_reason">Android asks for access to devices nearby in your network. The app only uses it so that your PC can find the phone and connect to it.</string>
+    <string name="wifi_reason_continue">Continue</string>
+    <string name="address">Address</string>
+    <string name="scan_qr">Scan QR code</string>
+    <string name="paired_pcs">Paired PCs</string>
+    <string name="paired_last">Last connected: %1$s</string>
+    <string name="paired_never">Not connected yet</string>
+    <string name="paired_remove">Remove</string>
+    <string name="paired_remove_named">Remove %1$s</string>
+    <string name="paired_remove_title">Remove %1$s?</string>
+    <string name="paired_remove_text">The PC then has to be paired again before it gets a picture.</string>
+    <string name="about">About this app</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_text">OpenSource Phone Webcam is free and open, under the MIT licence.</string>
+    <string name="about_source">Source code</string>
+    <string name="about_licences">Licences of the libraries</string>
+    <string name="about_libraries">This app contains AndroidX with Jetpack Compose, Kotlin with its coroutines and serialization, ZXing, and icons from Material Symbols. All of them are under this licence:</string>
+
+    <!-- USB step by step -->
+    <string name="usb_title">Connect with the USB cable</string>
+    <string name="usb_intro">You only have to do this once. The first two steps are in the settings of the phone.</string>
+    <string name="usb_step_developer">Switch on the developer options</string>
+    <string name="usb_step_developer_text">Find “Build number” under “About phone” and tap it seven times. On Samsung phones it is under “Software information”.</string>
+    <string name="usb_step_developer_open">Open “About phone”</string>
+    <string name="usb_step_debugging">Switch on USB debugging</string>
+    <string name="usb_step_debugging_text">You find “USB debugging” further down in the developer options.</string>
+    <string name="usb_step_debugging_open">Open developer options</string>
+    <string name="usb_step_cable">Connect the cable</string>
+    <string name="usb_step_cable_text">The phone asks “Allow USB debugging?”. Tick “Always allow from this computer” and tap “Allow”.</string>
+    <string name="usb_step_pc">Start Phone Webcam on the PC</string>
+    <string name="usb_step_pc_text">The PC finds the phone by itself. The webcam has to be switched on here.</string>
+    <string name="usb_step_done">Done</string>
+    <string name="usb_warning">With USB debugging, a PC you allow has far-reaching access to the phone. Only allow your own PC, and switch it off when you no longer need it.</string>
+
+    <!-- Pairing -->
+    <string name="pairing_title">%1$s wants to connect</string>
+    <string name="pairing_question">Does the PC show the same number?</string>
+    <string name="pairing_text">Only allow it if both numbers are the same. From then on this PC gets your picture whenever the webcam is on.</string>
+
+    <!-- QR code -->
+    <string name="scan_text">Point the camera at the QR code on the PC.</string>
+    <string name="scan_not_ours">This is not a code from Phone Webcam.</string>
+    <string name="scan_newer">This code comes from a newer version. Update the app on the phone.</string>
+    <string name="scan_failed">The camera could not be opened.</string>
 </resources>

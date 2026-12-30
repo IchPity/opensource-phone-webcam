@@ -1,0 +1,2 @@
+# The rules for Visual Studio in the root folder would hide this source set.
+!src/debug/

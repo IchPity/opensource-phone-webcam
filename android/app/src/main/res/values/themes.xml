@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only visible until Compose draws, in the color of the first screen. -->
+    <color name="shutter">#0B6570</color>
+
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/shutter</item>
+    </style>
+</resources>
