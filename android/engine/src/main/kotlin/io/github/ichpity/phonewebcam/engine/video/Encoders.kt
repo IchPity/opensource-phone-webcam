@@ -22,8 +22,12 @@ internal object Encoders {
 
     /** Those that can handle the format, the best first. */
     fun forFormat(format: VideoFormat): List<MediaCodecInfo> = all.filter {
-        val video = it.getCapabilitiesForType(MIME).videoCapabilities
-        video != null && video.areSizeAndRateSupported(format.size.width, format.size.height, format.fps.toDouble())
+        val video = it.getCapabilitiesForType(MIME).videoCapabilities ?: return@filter false
+        val (width, height) = format.size
+        if (!video.areSizeAndRateSupported(width, height, format.fps.toDouble())) return@filter false
+        // What the maker has measured is more honest than what the encoder promises, but not every phone knows it.
+        val measured = video.getAchievableFrameRatesFor(width, height)
+        measured == null || measured.upper >= format.fps
     }
 
     private fun isSoftware(encoder: MediaCodecInfo) =

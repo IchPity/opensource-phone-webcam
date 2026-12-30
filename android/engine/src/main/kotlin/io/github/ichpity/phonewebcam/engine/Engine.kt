@@ -62,6 +62,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 import java.security.GeneralSecurityException
 import java.security.ProviderException
+import kotlin.math.abs
 
 /**
  * Puts all parts together. Everything that is decided here is decided on one thread, and [update] is the only place
@@ -126,6 +127,7 @@ internal class Engine(private val context: Context) : WebcamEngine {
     // What the user interface calls.
 
     override fun switchOn() {
+        if (isOn) return
         if (context.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             handler.post {
                 isPermissionMissing = true
@@ -525,7 +527,7 @@ internal class Engine(private val context: Context) : WebcamEngine {
         )
     }
 
-    private fun differs(a: Double?, b: Double?) = if (a == null || b == null) a != b else kotlin.math.abs(a - b) >= 1
+    private fun differs(a: Double?, b: Double?) = if (a == null || b == null) a != b else abs(a - b) >= 1
 
     private fun Double.round() = Math.round(this * 10) / 10.0
 
