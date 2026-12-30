@@ -7,7 +7,7 @@
     <!-- In place of the picture -->
     <DataTemplate x:Key="StageNotice" DataType="{x:Type vm:Notice}">
         <StackPanel MaxWidth="440" Margin="24,12" VerticalAlignment="Center" HorizontalAlignment="Center">
-            <Image x:Name="Logo" Source="{StaticResource Logo}" Width="72" Height="72" Margin="0,0,0,14" Visibility="Collapsed" />
+            <Rectangle x:Name="Logo" Style="{StaticResource LogoPicture}" Width="72" Height="72" Margin="0,0,0,14" Visibility="Collapsed" />
             <c:Busy x:Name="Busy" Width="36" Height="36" Margin="0,0,0,14" Visibility="Collapsed" />
             <Border x:Name="Badge" Width="44" Height="44" CornerRadius="22" Margin="0,0,0,12" Visibility="Collapsed"
                     Background="{DynamicResource WarningContainer}" BorderBrush="{DynamicResource ControlBorder}" BorderThickness="1"

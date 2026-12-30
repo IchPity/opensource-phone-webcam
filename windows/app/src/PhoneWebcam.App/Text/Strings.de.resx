@@ -79,6 +79,9 @@
   <data name="Picture_Starting" xml:space="preserve">
     <value>Startet …</value>
   </data>
+  <data name="Picture_Name" xml:space="preserve">
+    <value>Bild vom Handy</value>
+  </data>
   <data name="Picture_Starting_Detail" xml:space="preserve">
     <value>Bild kommt gleich</value>
   </data>

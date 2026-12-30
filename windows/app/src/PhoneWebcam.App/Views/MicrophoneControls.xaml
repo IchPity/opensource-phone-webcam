@@ -6,7 +6,7 @@
     <!-- High enough for every sentence, so that the picture above keeps its size. -->
     <DockPanel MinHeight="42">
         <Button DockPanel.Dock="Left" Command="{Binding ShowMicrophone}" VerticalAlignment="Center"
-                Visibility="{Binding Microphone.NeedsSetup, Converter={c:When}}">
+                AutomationProperties.Name="{t:Text Microphone_SetUp}" Visibility="{Binding Microphone.NeedsSetup, Converter={c:When}}">
             <StackPanel Orientation="Horizontal">
                 <c:Icon Data="{StaticResource Icon.Microphone}" Width="18" Height="18" Margin="0,0,8,0" />
                 <TextBlock Text="{t:Text Microphone_SetUp}" FontWeight="Normal" />

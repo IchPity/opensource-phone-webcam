@@ -120,10 +120,7 @@ public sealed class Screenshots
         }
     }
 
-    private static ToggleButton More(MainWindow window) => Find<MicrophoneControls>(window).More;
-
-    private static T Find<T>(DependencyObject parent)
-        where T : DependencyObject => Below(parent).OfType<T>().First();
+    private static ToggleButton More(MainWindow window) => Tree.Find<MicrophoneControls>(window).More;
 
     /// <summary>Waits until the preview shows the scene. The first picture may still be from the scene before.</summary>
     private async Task PictureOf(Scene scene)
@@ -171,20 +168,7 @@ public sealed class Screenshots
         return bitmap;
     }
 
-    private static IEnumerable<Popup> OpenPopups(DependencyObject parent) => Below(parent).OfType<Popup>().Where(popup => popup.IsOpen);
-
-    private static IEnumerable<DependencyObject> Below(DependencyObject parent)
-    {
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, i);
-            yield return child;
-            foreach (var other in Below(child))
-            {
-                yield return other;
-            }
-        }
-    }
+    private static IEnumerable<Popup> OpenPopups(DependencyObject parent) => Tree.Below(parent).OfType<Popup>().Where(popup => popup.IsOpen);
 
     private sealed record Scene(string Name, ClientState State)
     {

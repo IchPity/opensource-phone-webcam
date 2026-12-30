@@ -3,42 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:PhoneWebcam.App.Controls"
              xmlns:t="clr-namespace:PhoneWebcam.App.Text"
-             xmlns:v="clr-namespace:PhoneWebcam.App.Views"
-             xmlns:vm="clr-namespace:PhoneWebcam.App.ViewModels">
-    <UserControl.Resources>
-        <!-- A row of radio buttons from a ChoiceList -->
-        <Style x:Key="ChoiceRow" TargetType="ItemsControl">
-            <Setter Property="IsTabStop" Value="False" />
-            <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
-            <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Cycle" />
-            <Setter Property="ItemsPanel">
-                <Setter.Value>
-                    <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                </Setter.Value>
-            </Setter>
-            <Setter Property="ItemTemplate">
-                <Setter.Value>
-                    <DataTemplate DataType="{x:Type vm:Choice}">
-                        <RadioButton Content="{Binding Name}" IsChecked="{Binding IsSelected}">
-                            <RadioButton.Style>
-                                <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
-                                    <Setter Property="ToolTip" Value="{Binding Hint}" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Hint}" Value="">
-                                            <Setter Property="ToolTip" Value="{x:Null}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </RadioButton.Style>
-                        </RadioButton>
-                    </DataTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </UserControl.Resources>
-
+             xmlns:v="clr-namespace:PhoneWebcam.App.Views">
     <StackPanel>
         <DockPanel>
             <ToggleButton x:Name="QualityButton" DockPanel.Dock="Right" Margin="12,0,0,0"
@@ -62,7 +27,7 @@
             </ToggleButton>
             <Border Style="{StaticResource Choices}" HorizontalAlignment="Left"
                     Visibility="{Binding Cameras.HasAlternatives, Converter={c:When}}">
-                <ItemsControl ItemsSource="{Binding Cameras.Items}" Style="{StaticResource ChoiceRow}"
+                <c:ItemsGroup ItemsSource="{Binding Cameras.Items}" Style="{StaticResource ChoiceRow}"
                               AutomationProperties.Name="{t:Text Camera}" />
             </Border>
         </DockPanel>
@@ -73,12 +38,12 @@
                     <TextBlock Text="{t:Text Quality}" Style="{StaticResource Heading}" Margin="0,0,0,12" />
                     <TextBlock Text="{t:Text Quality_Size}" Style="{StaticResource SmallText}" Margin="0,0,0,4" />
                     <Border Style="{StaticResource Choices}" HorizontalAlignment="Left">
-                        <ItemsControl ItemsSource="{Binding Sizes.Items}" Style="{StaticResource ChoiceRow}"
+                        <c:ItemsGroup ItemsSource="{Binding Sizes.Items}" Style="{StaticResource ChoiceRow}"
                                       AutomationProperties.Name="{t:Text Quality_Size}" />
                     </Border>
                     <TextBlock Text="{t:Text Quality_Fps}" Style="{StaticResource SmallText}" Margin="0,12,0,4" />
                     <Border Style="{StaticResource Choices}" HorizontalAlignment="Left">
-                        <ItemsControl ItemsSource="{Binding FrameRates.Items}" Style="{StaticResource ChoiceRow}"
+                        <c:ItemsGroup ItemsSource="{Binding FrameRates.Items}" Style="{StaticResource ChoiceRow}"
                                       AutomationProperties.Name="{t:Text Quality_Fps}" />
                     </Border>
                     <TextBlock Text="{t:Text Quality_Hint}" Style="{StaticResource SmallText}" Margin="0,14,0,0" />

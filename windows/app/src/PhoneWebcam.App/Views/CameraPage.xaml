@@ -31,7 +31,7 @@
             <Grid>
                 <Border CornerRadius="12" Background="{DynamicResource SurfaceVariant}" BorderBrush="{DynamicResource ControlBorder}"
                         BorderThickness="1" />
-                <c:Preview x:Name="Preview">
+                <c:Preview x:Name="Preview" AutomationProperties.Name="{t:Text Picture_Name}">
                     <c:Preview.Style>
                         <Style TargetType="c:Preview">
                             <Style.Triggers>

@@ -2,7 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime"
                     xmlns:c="clr-namespace:PhoneWebcam.App.Controls"
-                    xmlns:t="clr-namespace:PhoneWebcam.App.Text">
+                    xmlns:t="clr-namespace:PhoneWebcam.App.Text"
+                    xmlns:vm="clr-namespace:PhoneWebcam.App.ViewModels">
 
     <!-- Type: Bahnschrift, the typeface of German instruments and signs, for headings and numbers; Segoe UI for reading. -->
     <FontFamily x:Key="HeadingFont">Bahnschrift, Segoe UI Variable Display, Segoe UI</FontFamily>
@@ -621,6 +622,46 @@
                 <ControlTemplate TargetType="Separator">
                     <Border Height="1" Margin="8,4" Background="{DynamicResource OutlineVariant}" />
                 </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The logo next to its name. Screen readers would mention an Image. -->
+    <Style x:Key="LogoPicture" TargetType="Rectangle">
+        <Setter Property="Fill">
+            <Setter.Value>
+                <ImageBrush ImageSource="{DynamicResource Logo}" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A row of radio buttons from a ChoiceList -->
+    <Style x:Key="ChoiceRow" TargetType="c:ItemsGroup">
+        <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
+        <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Cycle" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate DataType="{x:Type vm:Choice}">
+                    <RadioButton Content="{Binding Name}" IsChecked="{Binding IsSelected}">
+                        <RadioButton.Style>
+                            <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
+                                <Setter Property="ToolTip" Value="{Binding Hint}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Hint}" Value="">
+                                        <Setter Property="ToolTip" Value="{x:Null}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </RadioButton.Style>
+                    </RadioButton>
+                </DataTemplate>
             </Setter.Value>
         </Setter>
     </Style>

@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -61,6 +62,8 @@ public sealed class Preview : FrameworkElement
         base.OnRenderSizeChanged(sizeInfo);
         _shownWidth = (int)(sizeInfo.NewSize.Width * VisualTreeHelper.GetDpi(this).DpiScaleX);
     }
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new NamedPeer(this, AutomationControlType.Image);
 
     protected override void OnRender(DrawingContext drawingContext)
     {

@@ -78,8 +78,9 @@
             <StackPanel MaxWidth="{StaticResource PageWidth}" Margin="{StaticResource PageMargin}">
                 <TextBlock Text="{t:Text Phones_None}" Style="{StaticResource Text}" Margin="0,8,0,16"
                            Visibility="{Binding Phones.IsEmpty, Converter={c:When}}" />
-                <ItemsControl ItemsSource="{Binding Phones.Items}" ItemTemplate="{StaticResource Phone}" IsTabStop="False" />
-                <Button Command="{Binding AddPhone}" HorizontalAlignment="Left" Margin="0,4,0,0">
+                <c:ItemsGroup ItemsSource="{Binding Phones.Items}" ItemTemplate="{StaticResource Phone}"
+                              AutomationProperties.Name="{t:Text Phones_Title}" />
+                <Button Command="{Binding AddPhone}" HorizontalAlignment="Left" Margin="0,4,0,0" AutomationProperties.Name="{t:Text Phones_Add}">
                     <StackPanel Orientation="Horizontal">
                         <c:Icon Data="{StaticResource Icon.Add}" Width="16" Height="16" Margin="0,0,8,0" />
                         <TextBlock Text="{t:Text Phones_Add}" />

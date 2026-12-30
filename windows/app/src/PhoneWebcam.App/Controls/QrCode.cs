@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Media;
 using QRCoder;
 
@@ -16,6 +17,8 @@ public sealed class QrCode : FrameworkElement
         get => (string?)GetValue(TextProperty);
         set => SetValue(TextProperty, value);
     }
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new NamedPeer(this, AutomationControlType.Image);
 
     protected override void OnRender(DrawingContext drawingContext)
     {
