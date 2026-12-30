@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.keepScreenOn
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import io.github.ichpity.phonewebcam.engine.EngineState
 import io.github.ichpity.phonewebcam.protocol.Position
@@ -110,11 +109,13 @@ const val UNUSED_AFTER_MILLIS = 600_000L
 @Composable
 fun rememberRest(state: EngineState): Rest {
     val rest = remember { Rest() }
-    val accessibility = LocalContext.current.getSystemService(AccessibilityManager::class.java)
+    val activity = checkNotNull(LocalActivity.current)
+    val accessibility = activity.getSystemService(AccessibilityManager::class.java)
     LaunchedEffect(state.on, state.pairing) {
         if (state.on && state.pairing == null) {
-            // With TalkBack nobody touches the app directly, so it would look unused all the time.
-            rest.watch(mayDim = { !accessibility.isTouchExplorationEnabled })
+            // With TalkBack nobody touches the app directly, so it would look unused all the time. The same goes for a
+            // split screen, where somebody may be busy with the app next to this one.
+            rest.watch(mayDim = { !accessibility.isTouchExplorationEnabled && !activity.isInMultiWindowMode })
         } else {
             rest.wakeUp()
         }
