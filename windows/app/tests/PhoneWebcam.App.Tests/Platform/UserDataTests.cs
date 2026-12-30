@@ -33,6 +33,17 @@ public sealed class UserDataTests : RegistryFixture
     }
 
     [Fact]
+    public void Leaves_files_that_do_not_come_from_here()
+    {
+        var folder = CreateData();
+        File.WriteAllText(Path.Combine(folder, "notes.txt"), "");
+
+        UserData.Remove(folder, new Autostart(User, "PhoneWebcam.exe"));
+
+        Assert.Equal(["notes.txt"], Directory.EnumerateFileSystemEntries(folder).Select(Path.GetFileName));
+    }
+
+    [Fact]
     public void Nothing_to_remove_is_fine()
     {
         UserData.Remove(Path.Combine(_parent, "missing"), new Autostart(User, "PhoneWebcam.exe"));
@@ -54,6 +65,9 @@ public sealed class UserDataTests : RegistryFixture
 
         Assert.True(File.Exists(Path.Combine(outside, "precious.txt")));
         Assert.False(File.Exists(Path.Combine(folder, "ui.json")));
+
+        // .NET cannot remove a folder with a link in it.
+        Directory.Delete(link);
     }
 
     protected override void Dispose(bool disposing)
@@ -71,6 +85,7 @@ public sealed class UserDataTests : RegistryFixture
         var folder = Path.Combine(_parent, "OpenSourcePhoneWebcam");
         Directory.CreateDirectory(Path.Combine(folder, "platform-tools"));
         File.WriteAllText(Path.Combine(folder, "ui.json"), "{}");
+        File.WriteAllText(Path.Combine(folder, "crash-20261230-120000.txt"), "");
         File.WriteAllText(Path.Combine(folder, "log.txt"), "");
         File.WriteAllText(Path.Combine(folder, "platform-tools", "adb.exe"), "");
         return folder;

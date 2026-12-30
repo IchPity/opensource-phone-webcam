@@ -10,8 +10,9 @@ namespace PhoneWebcam.App.Platform;
 /// <summary>Writes down why the program had to end, and tells the user. Nothing is sent anywhere.</summary>
 public static class CrashReport
 {
+    internal const string NamePattern = "crash-*.txt";
+
     private const int Kept = 5;
-    private const string NamePattern = "crash-*.txt";
 
     private static Thread? _telling;
 

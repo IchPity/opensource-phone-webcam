@@ -1,11 +1,15 @@
 using System.IO;
 using System.Security;
+using PhoneWebcam.Core;
 
 namespace PhoneWebcam.App.Platform;
 
 /// <summary>Removes everything the program has stored for this user. The uninstaller calls it, an update never does.</summary>
 public static class UserData
 {
+    private static readonly string[] OwnFiles =
+        [SettingsStore.FileName, SettingsStore.FileName + SettingsStore.NewSuffix, CrashReport.NamePattern];
+
     /// <summary>The uninstaller waits for the program, so it must never take long.</summary>
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(8);
 
@@ -21,16 +25,20 @@ public static class UserData
             return;
         }
 
-        // One by one, so that a file that is still in use does not keep the others.
-        var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
-        Try(() =>
+        // Only by name and one by one: other files do not come from here, and one in use does not keep the rest.
+        foreach (var name in OwnFiles)
         {
-            foreach (var file in Directory.EnumerateFiles(folder, "*", options))
+            Try(() =>
             {
-                Try(() => File.Delete(file));
-            }
-        });
-        Try(() => Directory.Delete(folder, recursive: true));
+                foreach (var file in Directory.GetFiles(folder, name))
+                {
+                    Try(() => File.Delete(file));
+                }
+            });
+        }
+
+        // Comes last, because it also removes the folder if nothing is left in it.
+        WebcamClient.RemoveUserData(folder);
     }
 
     private static void Try(Action action)

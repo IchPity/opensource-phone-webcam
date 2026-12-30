@@ -44,7 +44,7 @@ public static class Program
         var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.InitializeComponent();
         IWebcamClient client = isDemo ? new FakeWebcamClient(DemoStates.Live) : new WebcamClient();
-        var store = new SettingsStore(isDemo ? null : Path.Combine(SettingsStore.Folder, "ui.json"));
+        var store = new SettingsStore(isDemo ? null : Path.Combine(SettingsStore.Folder, SettingsStore.FileName));
         var desktop = new Desktop(isDemo ? null : Autostart.ForThisProgram);
         app.Startup += async (_, _) =>
         {

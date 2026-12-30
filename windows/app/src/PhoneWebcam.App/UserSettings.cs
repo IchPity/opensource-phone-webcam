@@ -18,6 +18,9 @@ public sealed record UserSettings
 /// <summary>Keeps the <see cref="UserSettings"/> in a file.</summary>
 public sealed class SettingsStore
 {
+    public const string FileName = "ui.json";
+    internal const string NewSuffix = ".new";
+
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
     private readonly string? _path;
@@ -45,7 +48,7 @@ public sealed class SettingsStore
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            var newFile = _path + ".new";
+            var newFile = _path + NewSuffix;
             File.WriteAllText(newFile, JsonSerializer.Serialize(Current, Options));
             File.Move(newFile, _path, overwrite: true);
         }
