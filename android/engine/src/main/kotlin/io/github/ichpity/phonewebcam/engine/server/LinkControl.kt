@@ -10,6 +10,8 @@ import kotlin.math.min
  * Regular pings travel along with the video. The PC answers at once, so a late answer means that data is waiting on the
  * way, even where the phone cannot see it, for example in the buffers of adb or of a router.
  *
+ * Sound has a fixed bit rate and priority. Only the video gives way to it, so all bit rates and bytes mean the video.
+ *
  * Times are in milliseconds, bit rates in kbit/s. Not thread-safe.
  */
 internal class LinkControl(limit: Int) {
@@ -38,6 +40,17 @@ internal class LinkControl(limit: Int) {
     /** Round trip without any data in the way, or null before the first answer. */
     private var emptyRoundTrip: Long? = null
 
+    /** Sound is on the way all the time, not only video. */
+    var hasSound = false
+        set(value) {
+            field = value
+            onlySoundSince = null
+        }
+
+    /** Since when no video is in the way any more, and the shortest round trip since then. */
+    private var onlySoundSince: Long? = null
+    private var shortestRoundTrip = 0L
+
     private var loweredAt = 0L
     private var raisedAt = 0L
     private var lastCongestedAt = 0L
@@ -60,10 +73,27 @@ internal class LinkControl(limit: Int) {
             if (pings.isEmpty()) break
         }
         roundTrip = now - ping.sentAt
-        emptyRoundTrip = if (ping.linkWasEmpty) roundTrip else min(roundTrip, emptyRoundTrip ?: roundTrip)
+        val isEmpty = ping.linkWasEmpty && (!hasSound || isSoundCaughtUp(now))
+        emptyRoundTrip = when {
+            !isEmpty -> min(roundTrip, emptyRoundTrip ?: roundTrip)
+            hasSound -> shortestRoundTrip
+            else -> roundTrip
+        }
+        if (!ping.linkWasEmpty || isEmpty) onlySoundSince = null
         deliveries += Delivery(now, ping.bytesBefore)
         while (deliveries.size > 2 && now - deliveries.first().time > RATE_WINDOW) deliveries.removeFirst()
     }
+
+    /** On a slow link, sound that has waited behind a picture needs a while until it is in time again. */
+    private fun isSoundCaughtUp(now: Long): Boolean {
+        val since = onlySoundSince
+        if (since == null) onlySoundSince = now
+        shortestRoundTrip = if (since == null) roundTrip else min(shortestRoundTrip, roundTrip)
+        return since != null && now - since >= SOUND_CATCHES_UP
+    }
+
+    /** Whether new sound would arrive in time to be of any use. */
+    fun canTakeSound(now: Long): Boolean = hiddenDelay(now) <= MAX_SOUND_DELAY
 
     /**
      * Has to be called for every picture. Returns whether the link can take it, and adapts [bitrate].
@@ -114,6 +144,8 @@ internal class LinkControl(limit: Int) {
         /** Extra delay that starts to lower the bit rate, and the one at which pictures are skipped. */
         const val CONGESTED = 90
         const val MAX_DELAY = 120
+        const val MAX_SOUND_DELAY = 500
+        const val SOUND_CATCHES_UP = 3000
 
         const val PING_INTERVAL = 66
         const val PING_LOST = 3000

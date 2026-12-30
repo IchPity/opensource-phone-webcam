@@ -36,6 +36,10 @@ internal class Store(private val file: File) {
     @set:Synchronized
     var wifiAllowed = false
 
+    @get:Synchronized
+    @set:Synchronized
+    var microphoneAllowed = false
+
     /** Those that were connected last come first. */
     @get:Synchronized
     var pairedPcs = emptyList<PairedPc>()
@@ -45,6 +49,7 @@ internal class Store(private val file: File) {
         val content = read()
         content.get("settings", StreamSettings.serializer())?.let { settings = it }
         content.get("wifiAllowed", Boolean.serializer())?.let { wifiAllowed = it }
+        content.get("microphoneAllowed", Boolean.serializer())?.let { microphoneAllowed = it }
         content.get("pairedPcs", ListSerializer(StoredPc.serializer()))?.let { pcs ->
             pairedPcs = pcs.map { PairedPc(it.id, it.name, it.lastConnected) }
         }
@@ -67,6 +72,7 @@ internal class Store(private val file: File) {
             buildJsonObject {
                 put("settings", json.encodeToJsonElement(StreamSettings.serializer(), settings))
                 put("wifiAllowed", json.encodeToJsonElement(Boolean.serializer(), wifiAllowed))
+                put("microphoneAllowed", json.encodeToJsonElement(Boolean.serializer(), microphoneAllowed))
                 val pcs = pairedPcs.map { StoredPc(it.id, it.name, it.lastConnected) }
                 put("pairedPcs", json.encodeToJsonElement(ListSerializer(StoredPc.serializer()), pcs))
             }
