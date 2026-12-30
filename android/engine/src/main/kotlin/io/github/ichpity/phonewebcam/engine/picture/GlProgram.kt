@@ -29,6 +29,8 @@ internal class GlProgram(vertexShader: String, fragmentShader: String) {
 
     fun set(name: String, x: Float, y: Float) = GLES20.glUniform2f(location(name), x, y)
 
+    fun set(name: String, values: FloatArray) = GLES20.glUniform1fv(location(name), values.size, values, 0)
+
     /** @param columns a 2x2 matrix, column by column */
     fun setMatrix(name: String, columns: FloatArray) = GLES20.glUniformMatrix2fv(location(name), 1, false, columns, 0)
 

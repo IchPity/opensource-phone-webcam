@@ -39,6 +39,11 @@ internal class VideoEncoder(
     private val codec: MediaCodec
     val surface: Surface
 
+    /** Whether it converts the colors with BT.601, although BT.709 was asked for. */
+    @Volatile
+    var usesBt601: Boolean
+        private set
+
     private var parameterSets: ByteBuffer? = null
     private var lastTimeUs = Long.MIN_VALUE
 
@@ -49,6 +54,7 @@ internal class VideoEncoder(
             ?: throw IllegalStateException("No encoder for ${format.size.width}x${format.size.height} at ${format.fps}")
         this.codec = codec
         this.surface = surface
+        usesBt601 = codec.name.startsWith("OMX.google.")
     }
 
     /** Not every encoder accepts every wish, so these are given up one after the other. */
@@ -133,7 +139,11 @@ internal class VideoEncoder(
     private inner class Callback : MediaCodec.Callback() {
         override fun onInputBufferAvailable(codec: MediaCodec, index: Int) = Unit
 
-        override fun onOutputFormatChanged(codec: MediaCodec, format: MediaFormat) = Unit
+        override fun onOutputFormatChanged(codec: MediaCodec, format: MediaFormat) {
+            if (!format.containsKey(MediaFormat.KEY_COLOR_STANDARD)) return
+            val standard = format.getInteger(MediaFormat.KEY_COLOR_STANDARD)
+            if (standard == MediaFormat.COLOR_STANDARD_BT601_PAL || standard == MediaFormat.COLOR_STANDARD_BT601_NTSC) usesBt601 = true
+        }
 
         override fun onOutputBufferAvailable(codec: MediaCodec, index: Int, info: MediaCodec.BufferInfo) {
             try {

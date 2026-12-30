@@ -147,6 +147,7 @@ internal class VideoStream(
         private var bitrate = link.bitrate
         val encoder = VideoEncoder(format, bitrate, failures, handler, this)
         override val surface: Surface = encoder.surface
+        override val usesBt601: Boolean get() = encoder.usesBt601
 
         init {
             this@VideoStream.format = format

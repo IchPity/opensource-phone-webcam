@@ -33,6 +33,9 @@ internal data class Look(
 internal interface PictureSink {
     val surface: Surface
 
+    /** The pictures are converted with BT.601 afterwards, although everybody else takes them for BT.709. */
+    val usesBt601: Boolean get() = false
+
     /**
      * Called for every picture of the camera. Returns whether it is wanted, and only then it is drawn.
      *
@@ -157,7 +160,8 @@ internal class PictureStage(private val phone: PhoneOrientation, private val onP
         if (outputs.isEmpty()) return
         gl.renderer.prepare(input, placement, look.mirror, look.output)
         for (output in outputs) {
-            output.draw(gl.egl, time) { size -> gl.renderer.draw(input, placement, look.mirror, look.output, size) }
+            val forBt601 = output !== preview && sink?.usesBt601 == true
+            output.draw(gl.egl, time) { size -> gl.renderer.draw(input, placement, look.mirror, look.output, size, forBt601) }
         }
     }
 

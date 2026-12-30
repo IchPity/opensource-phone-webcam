@@ -30,7 +30,7 @@ internal class BlurredBackground {
     private val picture = Target()
     private val scratch = Target()
     private val blur = GlProgram(VERTICES, BLUR_PIXELS)
-    private val copy = GlProgram(VERTICES, DARK_PIXELS)
+    private val copy = GlProgram(VERTICES, "${PictureRenderer.FOR_BT601}$DARK_PIXELS")
 
     /** @param drawPicture draws the picture that is to be blurred, with this width in pixels */
     fun render(drawPicture: (width: Int) -> Unit) {
@@ -46,9 +46,10 @@ internal class BlurredBackground {
     }
 
     /** Fills the viewport. */
-    fun draw() {
+    fun draw(forBt601: Boolean) {
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, picture.texture)
         copy.use()
+        copy.set("bt601", if (forBt601) 1f else 0f)
         copy.draw()
     }
 
@@ -89,11 +90,10 @@ internal class BlurredBackground {
         """
 
         const val DARK_PIXELS = """
-            precision highp float;
             uniform sampler2D picture;
             varying vec2 place;
             void main() {
-                gl_FragColor = vec4(texture2D(picture, place).rgb * 0.6, 1.0);
+                gl_FragColor = vec4(encodable(texture2D(picture, place).rgb * 0.6), 1.0);
             }
         """
     }

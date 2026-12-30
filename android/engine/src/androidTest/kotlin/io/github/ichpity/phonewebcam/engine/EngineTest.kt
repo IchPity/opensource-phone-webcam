@@ -1,0 +1,174 @@
+package io.github.ichpity.phonewebcam.engine
+
+import android.os.SystemClock
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.ichpity.phonewebcam.engine.picture.PictureCatcher
+import io.github.ichpity.phonewebcam.engine.picture.waitUntil
+import io.github.ichpity.phonewebcam.engine.video.VideoDecoder
+import io.github.ichpity.phonewebcam.protocol.ByeReason
+import io.github.ichpity.phonewebcam.protocol.Facing
+import io.github.ichpity.phonewebcam.protocol.Message
+import io.github.ichpity.phonewebcam.protocol.PictureSize
+import io.github.ichpity.phonewebcam.protocol.SettingsChange
+import io.github.ichpity.phonewebcam.protocol.StreamSettings
+import io.github.ichpity.phonewebcam.protocol.TestIdentity
+import io.github.ichpity.phonewebcam.protocol.TestPc
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.io.IOException
+
+/** The whole engine with the camera of the phone, and a PC that connects the way it does over USB. */
+@RunWith(AndroidJUnit4::class)
+class EngineTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val engine = WebcamEngine.get(instrumentation.targetContext)
+    private val identity = TestIdentity()
+    private var pc: TestPc? = null
+
+    private fun onMain(action: () -> Unit) = instrumentation.runOnMainSync(action)
+
+    /** Waits for a state of the engine and returns it. */
+    private fun await(what: String, condition: (EngineState) -> Boolean): EngineState {
+        waitUntil(what, 20_000) { condition(engine.state.value) }
+        return engine.state.value
+    }
+
+    @Before
+    fun switchOn() {
+        onMain {
+            engine.setAppVisible(true)
+            engine.switchOn()
+            engine.change(SettingsChange(width = 640, height = 360, fps = 30))
+        }
+        await("listening") { it.on && it.port != null && it.cameras.isNotEmpty() }
+    }
+
+    @After
+    fun switchOff() {
+        onMain {
+            engine.switchOff()
+            engine.forgetPc(identity.fingerprint.hex)
+            engine.setAppVisible(false)
+        }
+        await("everything is off") { !it.on && !it.cameraActive && it.pc == null }
+        pc?.close()
+    }
+
+    /** Pairs like a user does, who allows the PC on the phone. */
+    private fun connect(): TestPc = TestPc(engine.state.value.port!!, identity).also { pc = it }.apply {
+        if (greet().paired != true) {
+            val code = requestCode()
+            val request = await("code is shown") { it.pairing != null }.pairing!!
+            assertEquals(code, request.code)
+            onMain { engine.answerPairing(request, allow = true) }
+            assertTrue(await<Message.PairResult>().ok)
+        }
+    }
+
+    @Test
+    fun aPairedPcGetsVideoAndTheCameraIsOnlyOnWhileItIsNeeded() {
+        val pc = connect()
+        val capabilities = pc.await<Message.Capabilities>()
+        assertTrue(capabilities.orientationSensor)
+        assertTrue(capabilities.cameras.any { it.facing == Facing.BACK })
+        assertEquals(640, pc.await<Message.Settings>().settings.width)
+        assertFalse(pc.await<Message.Status>().streaming)
+        assertFalse(engine.state.value.cameraActive)
+
+        pc.send(Message.Start)
+        assertTrue(pc.await<Message.Status>().streaming)
+        val first = pc.awaitVideo()
+        assertTrue(first.keyFrame)
+        assertEquals(0, first.sequence)
+        assertEquals(640 to 360, first.width to first.height)
+        val frames = mutableListOf(first)
+        val ages = List(60) {
+            val frame = pc.awaitVideo()
+            assertEquals(frames.last().sequence + 1, frame.sequence)
+            assertTrue("capture times grow", frame.captureTime > frames.last().captureTime)
+            frames += frame
+            SystemClock.elapsedRealtimeNanos() / 1000 - frame.captureTime
+        }
+        assertTrue("ages in microseconds: $ages", ages.min() >= 0 && ages.sorted()[30] < 500_000)
+        await("measured rate") { it.streaming && it.cameraActive && it.measuredFps > 5 }
+        val (times, _) = VideoDecoder(PictureSize(640, 360)).use { it.decode(frames) }
+        assertEquals(frames.map { it.captureTime }, times)
+
+        pc.send(Message.Stop)
+        assertFalse(pc.await<Message.Status> { !it.streaming }.streaming)
+        await("camera is off") { !it.cameraActive && !it.streaming }
+    }
+
+    @Test
+    fun changesWorkWhileStreaming() {
+        val pc = connect()
+        pc.await<Message.Settings>()
+        pc.send(Message.Start)
+        pc.awaitVideo()
+        val cameras = engine.state.value.cameras
+        for (camera in cameras + cameras) for ((width, height) in listOf(1280 to 720, 640 to 360)) {
+            onMain { engine.change(SettingsChange(camera = camera.id, width = width, height = height, fps = 30)) }
+            assertEquals(camera.id, pc.await<Message.Settings> { it.settings.width == width }.settings.camera)
+            var frame = pc.awaitVideo()
+            while (frame.width != width) frame = pc.awaitVideo()
+            assertTrue("a new size starts with a key frame", frame.keyFrame)
+            repeat(10) { pc.awaitVideo() }
+        }
+        assertNull(engine.state.value.problem)
+    }
+
+    @Test
+    fun thePreviewWorksWithoutAPc() {
+        PictureCatcher(PictureSize(320, 180)).use { preview ->
+            onMain { engine.attachPreview(preview.surface, 320, 180) }
+            repeat(5) { preview.next() }
+            assertTrue(engine.state.value.cameraActive)
+            onMain { engine.detachPreview(preview.surface) }
+            await("camera is off") { !it.cameraActive }
+        }
+    }
+
+    @Test
+    fun switchingOffEndsEverything() {
+        val pc = connect()
+        pc.send(Message.Start)
+        pc.awaitVideo()
+        onMain { engine.switchOff() }
+        assertEquals(ByeReason.OFF, pc.await<Message.Bye>().reason)
+        await("everything is off") { !it.on && !it.cameraActive && !it.streaming && it.pc == null && it.port == null }
+        try {
+            TestPc(47653, identity).close()
+            throw AssertionError("The phone still listens")
+        } catch (_: IOException) {
+            // Nobody is there any more.
+        }
+    }
+
+    @Test
+    fun manyStartsAndStopsLeaveNothingBehind() {
+        val pc = connect()
+        fun once() {
+            pc.send(Message.Start)
+            pc.awaitVideo()
+            pc.send(Message.Stop)
+            await("camera is off") { !it.cameraActive }
+        }
+        repeat(3) { once() }
+        fun openFiles() = File("/proc/self/fd").list()!!.size
+        // The system keeps a pool of its own for calls from other processes.
+        fun threads() = Thread.getAllStackTraces().keys.map { it.name }.filterNot { it.startsWith("binder", ignoreCase = true) }.sorted()
+        val files = openFiles()
+        val threads = threads()
+        repeat(15) { once() }
+        waitUntil("open files go back from ${openFiles()} to about $files") { openFiles() <= files + 5 }
+        waitUntil("threads go back from ${threads()} to about $threads") { threads().size <= threads.size + 2 }
+    }
+}
