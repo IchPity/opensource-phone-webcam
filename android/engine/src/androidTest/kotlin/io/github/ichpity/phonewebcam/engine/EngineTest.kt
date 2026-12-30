@@ -71,6 +71,7 @@ class EngineTest {
             onMain { engine.answerPairing(request, allow = true) }
             assertTrue(await<Message.PairResult>().ok)
         }
+        pingRegularly()
     }
 
     @Test
@@ -103,12 +104,13 @@ class EngineTest {
             pc.awaitVideo()
             engine.state.value.run { streaming && cameraActive && measuredFps > 5 }
         }
-        val (times, _) = VideoDecoder(PictureSize(640, 360)).use { it.decode(frames) }
-        assertEquals(frames.map { it.captureTime }, times)
 
         pc.send(Message.Stop)
         assertFalse(pc.await<Message.Status> { !it.streaming }.streaming)
         await("camera is off") { !it.cameraActive && !it.streaming }
+        // At the end, because decoding can take many seconds here, and nobody takes pictures from the phone meanwhile.
+        val (times, _) = VideoDecoder(PictureSize(640, 360)).use { it.decode(frames) }
+        assertEquals(frames.map { it.captureTime }, times)
     }
 
     @Test

@@ -1,6 +1,7 @@
 package io.github.ichpity.phonewebcam.protocol
 
 import java.io.Closeable
+import java.io.IOException
 import java.net.Socket
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
@@ -8,6 +9,7 @@ import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
+import kotlin.concurrent.thread
 
 /** The PC side of the protocol, reduced to what tests need. Every wait ends after [timeoutMs]. */
 class TestPc(port: Int, val identity: TestIdentity = TestIdentity(), host: String = "127.0.0.1", timeoutMs: Int = 10_000) : Closeable {
@@ -30,7 +32,22 @@ class TestPc(port: Int, val identity: TestIdentity = TestIdentity(), host: Strin
 
     fun send(message: Message) = send(Packet.control(message))
 
+    @Synchronized
     fun send(bytes: ByteArray) = socket.outputStream.write(bytes)
+
+    /** Sends a ping every second from now on, like every PC in a session, so that a test can take its time. */
+    fun pingRegularly() {
+        thread(isDaemon = true, name = "test-pc-ping") {
+            try {
+                while (true) {
+                    send(Message.Ping(0, System.nanoTime() / 1000))
+                    Thread.sleep(1000)
+                }
+            } catch (_: IOException) {
+                // The connection has ended.
+            }
+        }
+    }
 
     /** The next packet, or null at the end of the connection. */
     fun read(): Packet? = reader.read { true }
