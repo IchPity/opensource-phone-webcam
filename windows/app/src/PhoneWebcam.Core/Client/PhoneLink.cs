@@ -58,13 +58,12 @@ internal sealed class PhoneLink : ISessionListener
     private long _lastKeyFrameRequest;
     private long _lastPicture;
 
-    public PhoneLink(PhoneRoute route, SessionTarget target, DeviceIdentity identity, bool isVideoWanted, LinkContext context)
+    public PhoneLink(PhoneRoute route, SessionTarget target, DeviceIdentity identity, LinkContext context)
     {
         _context = context;
         Route = route;
         _video = new VideoReceiver(context.Pictures.Pool, context.Log);
         _session = new PhoneSession(target, identity, Environment.MachineName, context.Setup.Limits, this, context.Log);
-        _session.SetVideoWanted(isVideoWanted);
         Completion = Task.Run(RunAsync);
         _ = Completion.ContinueWith(_ => context.Changed(), TaskScheduler.Default);
     }

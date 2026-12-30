@@ -52,6 +52,9 @@ internal sealed class ConnectionManager(
     private Goal _goal = new Goal.AnyPairedPhone();
     private Attempt? _attempt;
     private PhoneLink? _link;
+
+    /// <summary>Whether <see cref="_phone"/> is the phone that answers. The link itself knows this a little earlier.</summary>
+    private bool _isRecognized;
     private KnownPhone? _phone;
     private Link? _lastLink;
     private LinkState _lastState = new();
@@ -125,7 +128,8 @@ internal sealed class ConnectionManager(
         PhoneLink? link;
         lock (_gate)
         {
-            if (_phone?.Id != phone.Id)
+            var isBeingConnected = IsWanted && _attempt?.Phone?.Id == phone.Id;
+            if (_phone?.Id != phone.Id && !isBeingConnected)
             {
                 return;
             }
@@ -159,7 +163,8 @@ internal sealed class ConnectionManager(
     {
         lock (_gate)
         {
-            var state = IsWanted ? _link?.State : null;
+            // Whoever sees a connection also has to see to which phone.
+            var state = IsWanted && _isRecognized ? _link?.State : null;
             var connection = new Connection { PhoneId = _phone?.Id, PhoneName = _phone?.Name, Link = _lastLink };
             if (state is { IsEstablished: true })
             {
@@ -340,7 +345,8 @@ internal sealed class ConnectionManager(
                 MayPair = attempt.IsAsked,
                 InvitationSecret = invitationSecret(),
             };
-            return _link = new PhoneLink(attempt.Route, target, identity, cameraUse.IsWanted(out _), context);
+            _isRecognized = false;
+            return _link = new PhoneLink(attempt.Route, target, identity, context);
         }
     }
 
@@ -370,6 +376,11 @@ internal sealed class ConnectionManager(
             else if (!IsStillWanted())
             {
                 link.Close(ByeReason.User);
+            }
+            else if (link.State is { IsEstablished: true, Phone: { } partner } && !context.Directory.IsPaired(partner.Fingerprint))
+            {
+                // The user has removed the phone while it was being connected.
+                link.Close(ByeReason.Unpaired);
             }
 
             link.SetVideoWanted(cameraUse.IsWanted(out var patience));
@@ -404,6 +415,7 @@ internal sealed class ConnectionManager(
             if (IsWanted)
             {
                 _phone = known;
+                _isRecognized = true;
                 _lastLink = attempt.Route.Link;
                 if (isEstablished)
                 {
@@ -422,8 +434,15 @@ internal sealed class ConnectionManager(
             var isWanted = IsWanted;
             _link = null;
             _pausedRoutes[attempt.Route.Address] = Now + (long)context.Setup.SearchPause.TotalMilliseconds;
-            if (!isWanted || problem is null)
+            if (!isWanted)
             {
+                return;
+            }
+
+            if (problem is null)
+            {
+                // Closed by this side because the pairing is gone.
+                (_goal, _phone, _isReconnecting) = (new Goal.Nothing(), null, false);
                 return;
             }
 
