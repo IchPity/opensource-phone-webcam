@@ -24,12 +24,22 @@ private:
         Phone,
     };
 
+    // For the trace, to find out why a picture is late or not smooth
+    struct Statistics
+    {
+        UINT32 pictures = 0;
+        UINT32 repetitions = 0;
+        UINT32 placeholders = 0;
+        double totalDelay = 0; // From the capture of the pictures to now, in milliseconds
+    };
+
     void Show(Picture* picture);
     void Run() noexcept;
     bool WaitUntilDue();
     LONGLONG DueTime() const;
     void AnswerRequest();
     void Fill(IMFSample* sample, const Picture& picture);
+    void CountNewPicture();
 
     const Format m_format;
     const wil::com_ptr<IMFVideoSampleAllocator> m_allocator;
@@ -50,6 +60,7 @@ private:
     Picture m_picture;
     Picture m_placeholder;
     Converter m_converter;
+    Statistics m_statistics;
 
     wil::unique_event m_wake{ wil::EventOptions::None };
     wil::unique_handle m_timer;

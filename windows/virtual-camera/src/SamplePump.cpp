@@ -44,6 +44,12 @@ SamplePump::~SamplePump()
     }
     m_wake.SetEvent();
     m_thread.join();
+
+    const double delay = m_statistics.totalDelay / std::max(m_statistics.pictures, 1u);
+    TRACE("Statistics", TraceLoggingUInt32(m_statistics.pictures, "pictures"),
+        TraceLoggingUInt32(m_statistics.repetitions, "repetitions"),
+        TraceLoggingUInt32(m_statistics.placeholders, "placeholders"),
+        TraceLoggingFloat64(delay, "averageDelayInMilliseconds"));
 }
 
 void SamplePump::Request(IUnknown* token)
@@ -72,6 +78,7 @@ void SamplePump::Show(Picture* picture)
 
 void SamplePump::Run() noexcept
 {
+    SetThreadDescription(GetCurrentThread(), L"Phone webcam: samples");
     while (WaitUntilDue())
     {
         const HRESULT result = wil::ResultFromException([&] { AnswerRequest(); });
@@ -144,30 +151,40 @@ void SamplePump::AnswerRequest()
     }
 
     wil::com_ptr<IUnknown> token;
-    const Picture* picture = &m_placeholder;
+    bool isNew = false;
+    bool isFromPhone = false;
     {
         const std::scoped_lock lock(m_lock);
         token = std::move(m_requests.front());
         m_requests.pop_front();
-        if (m_isNew)
+        isNew = std::exchange(m_isNew, false);
+        isFromPhone = m_content == Content::Phone;
+        if (isNew)
         {
             std::swap(m_picture, m_next);
-            m_isNew = false;
-            m_lastNew = now;
-        }
-        if (m_content == Content::Phone)
-        {
-            picture = &m_picture;
         }
     }
     THROW_IF_FAILED(result);
     m_earliest = std::max(m_earliest, now - m_tolerance) + m_format.Interval();
 
-    if (picture == &m_placeholder && m_placeholder.pixels.empty())
+    if (isNew)
     {
-        m_placeholder = DrawPlaceholder(m_format);
+        m_lastNew = now;
+        CountNewPicture();
     }
-    Fill(sample.get(), *picture);
+    else if (isFromPhone)
+    {
+        ++m_statistics.repetitions;
+    }
+    else
+    {
+        ++m_statistics.placeholders;
+        if (m_placeholder.pixels.empty())
+        {
+            m_placeholder = DrawPlaceholder(m_format);
+        }
+    }
+    Fill(sample.get(), isFromPhone ? m_picture : m_placeholder);
 
     THROW_IF_FAILED(sample->SetSampleTime(now));
     THROW_IF_FAILED(sample->SetSampleDuration(m_format.Interval()));
@@ -176,6 +193,21 @@ void SamplePump::AnswerRequest()
         THROW_IF_FAILED(sample->SetUnknown(MFSampleExtension_Token, token.get()));
     }
     THROW_IF_FAILED(m_events->QueueEventParamUnk(MEMediaSample, GUID_NULL, S_OK, sample.get()));
+}
+
+void SamplePump::CountNewPicture()
+{
+    ++m_statistics.pictures;
+    if (m_picture.captureTime != 0)
+    {
+        LARGE_INTEGER now{};
+        LARGE_INTEGER frequency{};
+        QueryPerformanceCounter(&now);
+        QueryPerformanceFrequency(&frequency);
+        // The capture time can be any number, so whole numbers could overflow
+        const double ticks = static_cast<double>(now.QuadPart) - static_cast<double>(m_picture.captureTime);
+        m_statistics.totalDelay += 1000 * ticks / static_cast<double>(frequency.QuadPart);
+    }
 }
 
 void SamplePump::Fill(IMFSample* sample, const Picture& picture)

@@ -37,7 +37,7 @@ struct Picture
     UINT32 stride = 0;
     ColorMatrix matrix = ColorMatrix::Bt709;
     ColorRange range = ColorRange::Limited;
-    INT64 captureTime = 0; // In ticks of QueryPerformanceCounter, 0 if unknown
+    INT64 captureTime = 0; // In ticks of QueryPerformanceCounter, 0 if unknown. Only for measuring
     std::vector<BYTE> pixels;
 
     const BYTE* Luma() const

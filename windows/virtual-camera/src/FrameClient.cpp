@@ -38,10 +38,14 @@ PipeAddress FindPipe(IMFAttributes* attributes)
 
     UINT32 program = 0;
     DWORD session = 0;
-    if (FAILED(attributes->GetUINT32(ClientProcessAttribute, &program)) || !ProcessIdToSessionId(program, &session))
+    const bool isKnown = SUCCEEDED(attributes->GetUINT32(ClientProcessAttribute, &program)) &&
+        ProcessIdToSessionId(program, &session);
+    if (!isKnown)
     {
         session = WTSGetActiveConsoleSessionId();
     }
+    TRACE("FindPipe", TraceLoggingUInt32(program, "program"), TraceLoggingBoolean(isKnown, "isSessionOfProgram"),
+        TraceLoggingUInt32(session, "session"));
     return { std::format(LR"(\\.\pipe\OpenSourcePhoneWebcam.Frames.v1.{})", session), session };
 }
 
@@ -58,6 +62,7 @@ FrameClient::~FrameClient()
 
 void FrameClient::Run() noexcept
 {
+    SetThreadDescription(GetCurrentThread(), L"Phone webcam: pipe");
     DWORD delay = 0;
     DWORD lastError = ERROR_SUCCESS;
     while (!m_stop.wait(delay))
