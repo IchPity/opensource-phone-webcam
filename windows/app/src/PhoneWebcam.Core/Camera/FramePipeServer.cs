@@ -82,7 +82,7 @@ internal sealed class FramePipeServer(string name, PictureHub pictures, Log log,
             {
                 return;
             }
-            catch (Exception exception) when (exception is Win32Exception or IOException)
+            catch (Exception exception)
             {
                 // Most likely another program of this user holds the name, for example this app in the moment it ends.
                 if (Problem is null)
@@ -178,6 +178,10 @@ internal sealed class FramePipeServer(string name, PictureHub pictures, Log log,
         catch (Exception exception) when (exception is IOException or OperationCanceledException)
         {
             // The camera was closed, is stuck, or the app ends.
+        }
+        catch (Exception exception)
+        {
+            log.Error("The frame pipe failed", exception);
         }
         finally
         {

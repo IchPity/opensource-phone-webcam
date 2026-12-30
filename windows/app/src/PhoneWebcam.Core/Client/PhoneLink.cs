@@ -31,12 +31,14 @@ internal sealed record LinkState
 }
 
 /// <summary>What all connections of a client have in common.</summary>
+/// <param name="Paired">Called when a new phone has been paired.</param>
 internal sealed record LinkContext(
     ClientSetup Setup,
     PictureHub Pictures,
     PhoneDirectory Directory,
     Log Log,
-    Action Changed);
+    Action Changed,
+    Action Paired);
 
 /// <summary>One connection to a phone, from opening the route to the end, with everything that arrives through it.</summary>
 internal sealed class PhoneLink : ISessionListener
@@ -110,7 +112,11 @@ internal sealed class PhoneLink : ISessionListener
         Pairing = new PairingPrompt(state.Phone!.Name, code, Route.Link, ConfirmHere: Route.Link == Link.WiFi),
     });
 
-    void ISessionListener.OnPaired(PhoneInfo phone) => _context.Directory.Pair(phone);
+    void ISessionListener.OnPaired(PhoneInfo phone)
+    {
+        _context.Directory.Pair(phone);
+        _context.Paired();
+    }
 
     void ISessionListener.OnPhoneState(Capabilities capabilities, StreamSettings settings, PhoneStatus status)
     {

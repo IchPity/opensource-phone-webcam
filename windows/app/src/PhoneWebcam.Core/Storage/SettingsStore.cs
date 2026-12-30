@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace PhoneWebcam.Core.Storage;
 
 /// <summary>What the client remembers between two starts of the program.</summary>
@@ -10,10 +8,11 @@ internal sealed record StoredSettings
     public IReadOnlyList<PairedPhone> Phones { get; init; } = [];
 }
 
-/// <param name="Fingerprint">SHA-256 of the certificate in hex, the identity of the phone.</param>
+/// <param name="Fingerprint">SHA-256 of the certificate in lowercase hex, the identity of the phone.</param>
 internal sealed record PairedPhone(string Fingerprint, string Name)
 {
-    // Everything that may be missing has to be a property: a missing parameter makes the whole file unreadable.
+    public const int FingerprintLength = 64;
+
     public string? Model { get; init; }
 
     /// <summary>Address and port of the last connection over Wi-Fi, for networks where the search finds nothing.</summary>
@@ -25,6 +24,17 @@ internal sealed record PairedPhone(string Fingerprint, string Name)
     public DateTimeOffset LastUsed { get; init; }
 }
 
+internal static class OptionLimits
+{
+    private const double MaxVolume = 4;
+
+    /// <summary>Moves numbers that are out of range to the nearest allowed value.</summary>
+    public static ClientOptions WithinLimits(this ClientOptions options) => options with
+    {
+        MicrophoneVolume = double.IsNaN(options.MicrophoneVolume) ? new ClientOptions().MicrophoneVolume : Math.Clamp(options.MicrophoneVolume, 0, MaxVolume),
+    };
+}
+
 /// <summary>Holds the settings in memory and writes changes in the background, so that nobody waits for the disk.</summary>
 internal sealed class SettingsStore : IDisposable
 {
@@ -34,15 +44,15 @@ internal sealed class SettingsStore : IDisposable
 
     private readonly Lock _gate = new();
     private readonly Lock _writing = new();
-    private readonly JsonFile<StoredSettings> _file;
+    private readonly JsonFile<SettingsFile> _file;
     private readonly Timer _saving;
     private StoredSettings _saved;
 
     public SettingsStore(string folder, Log log)
     {
-        _file = new JsonFile<StoredSettings>(Path.Combine(folder, FileName), StorageJson.Default.StoredSettings, log);
+        _file = new JsonFile<SettingsFile>(Path.Combine(folder, FileName), StorageJson.Default.SettingsFile, log);
         _saving = new Timer(_ => SaveInBackground());
-        Current = _saved = _file.Load() ?? new StoredSettings();
+        Current = _saved = _file.Load()?.ToSettings() ?? new StoredSettings();
     }
 
     public StoredSettings Current { get; private set; }
@@ -91,7 +101,7 @@ internal sealed class SettingsStore : IDisposable
 
             if (current != _saved)
             {
-                if (!_file.Save(current))
+                if (!_file.Save(SettingsFile.From(current)))
                 {
                     return false;
                 }
@@ -103,12 +113,3 @@ internal sealed class SettingsStore : IDisposable
         }
     }
 }
-
-[JsonSourceGenerationOptions(
-    WriteIndented = true,
-    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    RespectNullableAnnotations = true,
-    RespectRequiredConstructorParameters = true)]
-[JsonSerializable(typeof(StoredSettings))]
-internal sealed partial class StorageJson : JsonSerializerContext;

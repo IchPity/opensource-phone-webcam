@@ -39,7 +39,7 @@ internal sealed class TemporaryFolder : IDisposable
             try
             {
                 // Only works if the run that created the folder is over.
-                using var unused = new FileStream(System.IO.Path.Combine(folder, LockName), FileMode.Open, FileAccess.Write, FileShare.None);
+                using var unused = new FileStream(System.IO.Path.Combine(folder, LockName), FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
             }
             catch (IOException)
             {

@@ -12,11 +12,13 @@ public sealed class ClientTests : IDisposable
 {
     private readonly TemporaryFolder _pcFolder = new();
     private readonly TemporaryFolder _phoneFolder = new();
+    private readonly TemporaryFolder _otherPhoneFolder = new();
 
     public void Dispose()
     {
         _pcFolder.Dispose();
         _phoneFolder.Dispose();
+        _otherPhoneFolder.Dispose();
     }
 
     [Fact]
@@ -251,6 +253,29 @@ public sealed class ClientTests : IDisposable
         await pc.PairAsync(phone);
         phone.ForgetPcs();
         await pc.ReachesAsync(state => state.Phones.Count == 0 && state.Connection.Problem == ConnectionProblem.Unpaired, "a phone that has forgotten the PC");
+    }
+
+    [Fact]
+    public async Task A_qr_code_is_good_for_one_phone()
+    {
+        await using var phone = StartPhone();
+        await using var otherPhone = new SimulatedPhone(new PhoneOptions(_otherPhoneFolder.Path) { Port = 0 });
+        await using var pc = new TestClient(_pcFolder.Path);
+        await pc.Client.StartAsync();
+        pc.Client.CreateInvitation();
+        var text = pc.State.Invitation!.Text;
+        Assert.True(phone.Scan(text));
+        Assert.True(otherPhone.Scan(text));
+
+        pc.Client.ConnectToAddress($"127.0.0.1:{phone.Port}");
+        await pc.ReachesAsync(ConnectionPhase.Connected);
+        Assert.DoesNotContain(ConnectionPhase.Pairing, pc.Phases);
+        Assert.Null(pc.State.Invitation);
+
+        // The second one has to show a code like any other phone.
+        pc.Client.ConnectToAddress($"127.0.0.1:{otherPhone.Port}");
+        await pc.ReachesAsync(ConnectionPhase.Pairing);
+        Assert.Single(pc.State.Phones);
     }
 
     [Fact]

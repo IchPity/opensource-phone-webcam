@@ -30,7 +30,7 @@ public sealed class WebcamClient : IWebcamClient
     private readonly CancellationTokenSource _stopping = new();
     private readonly Timer _ticking;
     private volatile Task<DeviceIdentity>? _identity;
-    private volatile Invitation? _invitation;
+    private volatile OpenInvitation? _invitation;
     private volatile bool _isPreviewVisible;
     private Task _previewing = Task.CompletedTask;
 
@@ -50,9 +50,10 @@ public sealed class WebcamClient : IWebcamClient
         _ticking = new Timer(_ => OnTick());
         var cameraUse = new CameraUse(
             () => _settings.Current.Options.OnDemand, () => _isPreviewVisible || _frames.Viewers > 0, setup.CameraGrace);
-        var context = new LinkContext(setup, _pictures, _directory, _log, OnChanged);
+        var context = new LinkContext(setup, _pictures, _directory, _log, OnChanged, CancelInvitation);
         _state = new StateStore(Build, _log);
-        _connections = new ConnectionManager(context, cameraUse, () => _settings.Current.Options, _state.Refresh);
+        _connections = new ConnectionManager(
+            context, cameraUse, () => _settings.Current.Options, () => _invitation?.Secret, _state.Refresh);
         _state.Refresh();
     }
 
@@ -133,18 +134,18 @@ public sealed class WebcamClient : IWebcamClient
         if (_identity is { IsCompletedSuccessfully: true } identity)
         {
             var code = new QrInvitation(Environment.MachineName, identity.Result.Fingerprint, PairingCrypto.NewSecret());
-            Invite(new Invitation(code.ToString(), DateTimeOffset.UtcNow + InvitationLifetime), code.Secret);
+            Invite(new OpenInvitation(new Invitation(code.ToString(), DateTimeOffset.UtcNow + InvitationLifetime), code.Secret));
         }
     }
 
-    public void CancelInvitation() => Invite(null, null);
+    public void CancelInvitation() => Invite(null);
 
     public void ChangeSettings(SettingsChange change) => _connections.Current?.ChangeSettings(change);
 
     public void ChangeOptions(ClientOptions options)
     {
         var last = _settings.Current.Options;
-        _settings.Update(stored => stored with { Options = options });
+        _settings.Update(stored => stored with { Options = options.WithinLimits() });
         if (options.ConnectAutomatically && !last.ConnectAutomatically)
         {
             _connections.ConnectAutomatically();
@@ -203,24 +204,32 @@ public sealed class WebcamClient : IWebcamClient
         }
     }
 
-    private void Invite(Invitation? invitation, byte[]? secret)
+    private void Invite(OpenInvitation? invitation)
     {
         _invitation = invitation;
-        _connections.Invite(secret);
         OnChanged();
     }
 
     private void OnTick()
     {
-        _connections.Current?.UpdateStatistics();
-        _pictures.DropOlderThan(PictureLifetime);
-        if (_invitation is { } invitation && invitation.ExpiresAt < DateTimeOffset.UtcNow)
+        try
         {
-            CancelInvitation();
-        }
+            _connections.Current?.UpdateStatistics();
+            _pictures.DropOlderThan(PictureLifetime);
+            if (_invitation is { } invitation && invitation.Shown.ExpiresAt < DateTimeOffset.UtcNow)
+            {
+                // At this moment the user interface may already have asked for the next one.
+                Interlocked.CompareExchange(ref _invitation, null, invitation);
+            }
 
-        // Some things change just because time goes by, such as the number of viewers.
-        OnChanged();
+            // Some things change just because time goes by, such as the number of viewers.
+            OnChanged();
+        }
+        catch (Exception exception)
+        {
+            // An error in a timer would end the program.
+            _log.Error("The regular check failed", exception);
+        }
     }
 
     private void OnChanged()
@@ -237,7 +246,7 @@ public sealed class WebcamClient : IWebcamClient
             Phones = ListPhones(last.Phones),
             Connection = connection,
             Pairing = link.Pairing,
-            Invitation = _invitation,
+            Invitation = _invitation?.Shown,
             Cameras = link.Capabilities?.Cameras ?? [],
             HasOrientationSensor = link.Capabilities?.OrientationSensor ?? false,
             Settings = link.Settings,
@@ -265,4 +274,7 @@ public sealed class WebcamClient : IWebcamClient
                                                      && pair.First.Routes.SequenceEqual(pair.Second.Routes));
         return isSame ? last : phones;
     }
+
+    /// <summary>The QR code on the screen together with the secret in it.</summary>
+    private sealed record OpenInvitation(Invitation Shown, byte[] Secret);
 }

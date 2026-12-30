@@ -7,8 +7,10 @@ namespace PhoneWebcam.Core.Client;
 /// Decides which phone to talk to over which route, and reconnects. A single loop makes all decisions, one after
 /// the other. Everybody else only tells it what has changed, so nobody ever waits for a connection.
 /// </summary>
+/// <param name="invitationSecret">Of the QR code on the screen, for the next phone that is to be paired. Null if there is none.</param>
 /// <param name="refresh">Tells the user interface to look at <see cref="Describe"/> again. Never called under a lock.</param>
-internal sealed class ConnectionManager(LinkContext context, CameraUse cameraUse, Func<ClientOptions> options, Action refresh)
+internal sealed class ConnectionManager(
+    LinkContext context, CameraUse cameraUse, Func<ClientOptions> options, Func<byte[]?> invitationSecret, Action refresh)
 {
     /// <summary>What the user wants. A new object for every wish, so that a repeated wish counts as a new one.</summary>
     private abstract class Goal
@@ -58,7 +60,6 @@ internal sealed class ConnectionManager(LinkContext context, CameraUse cameraUse
     private long _reconnectingEnd;
     private int _reconnects;
     private long _notBefore;
-    private byte[]? _invitationSecret;
     private Task _running = Task.CompletedTask;
 
     /// <summary>The connection that is in use or being made. Null if there is none.</summary>
@@ -153,15 +154,6 @@ internal sealed class ConnectionManager(LinkContext context, CameraUse cameraUse
         Pursue(new Goal.AnyPairedPhone(), phone);
     }
 
-    /// <summary>The secret of the QR code on the screen, for the next phone that is to be paired. Null if there is none.</summary>
-    public void Invite(byte[]? secret)
-    {
-        lock (_gate)
-        {
-            _invitationSecret = secret;
-        }
-    }
-
     /// <summary>What the user interface shows.</summary>
     public (Connection Connection, LinkState Link) Describe()
     {
@@ -216,24 +208,50 @@ internal sealed class ConnectionManager(LinkContext context, CameraUse cameraUse
         while (loading.IsCompletedSuccessfully && !_stopping.IsCancellationRequested)
         {
             var next = _changed.Next;
-            var phones = context.Directory.Phones;
-            Attempt? attempt;
-            TimeSpan patience;
-            lock (_gate)
+            try
             {
-                Welcome(phones);
-                attempt = _attempt = Choose(phones, out patience);
+                await TakeStepAsync(loading.Result, next).ConfigureAwait(false);
             }
+            catch (Exception exception)
+            {
+                // Without this loop, nothing would ever be connected again.
+                context.Log.Error("The connection manager failed", exception);
+                LetGo();
+                await Signal.WaitAsync(next, context.Setup.SearchPause).ConfigureAwait(false);
+            }
+        }
+    }
 
-            refresh();
-            if (attempt is not null)
-            {
-                await UseAsync(attempt, loading.Result).ConfigureAwait(false);
-            }
-            else
-            {
-                await Signal.WaitAsync(next, patience).ConfigureAwait(false);
-            }
+    private void LetGo()
+    {
+        PhoneLink? link;
+        lock (_gate)
+        {
+            (link, _link) = (_link, null);
+        }
+
+        link?.Close(ByeReason.Off);
+    }
+
+    private async Task TakeStepAsync(DeviceIdentity identity, Task next)
+    {
+        var phones = context.Directory.Phones;
+        Attempt? attempt;
+        TimeSpan patience;
+        lock (_gate)
+        {
+            Welcome(phones);
+            attempt = _attempt = Choose(phones, out patience);
+        }
+
+        refresh();
+        if (attempt is not null)
+        {
+            await UseAsync(attempt, identity).ConfigureAwait(false);
+        }
+        else
+        {
+            await Signal.WaitAsync(next, patience).ConfigureAwait(false);
         }
     }
 
@@ -320,7 +338,7 @@ internal sealed class ConnectionManager(LinkContext context, CameraUse cameraUse
             {
                 Fingerprint = attempt.Phone?.Pairing is { } pairing ? Convert.FromHexString(pairing.Fingerprint) : null,
                 MayPair = attempt.IsAsked,
-                InvitationSecret = _invitationSecret,
+                InvitationSecret = invitationSecret(),
             };
             return _link = new PhoneLink(attempt.Route, target, identity, cameraUse.IsWanted(out _), context);
         }
@@ -359,10 +377,13 @@ internal sealed class ConnectionManager(LinkContext context, CameraUse cameraUse
         }
 
         var problem = await link.Completion.ConfigureAwait(false);
-        if (Conclude(attempt, link.State, problem, isGood: Now - start > GoodConnection.TotalMilliseconds) is { } unpaired)
+        if (problem == ConnectionProblem.Unpaired && link.State.Phone is { } answerer && context.Directory.Find(answerer.Fingerprint) is { } former)
         {
-            context.Directory.Forget(unpaired);
+            // This phone does not trust the PC any more. By now the user may have picked another one, which has nothing to do with it.
+            context.Directory.Forget(former);
         }
+
+        Conclude(attempt, link.State, problem, isGood: Now - start > GoodConnection.TotalMilliseconds);
     }
 
     private bool IsStillWanted()
@@ -394,18 +415,16 @@ internal sealed class ConnectionManager(LinkContext context, CameraUse cameraUse
     }
 
     /// <summary>Draws the conclusions from the end of a connection.</summary>
-    /// <returns>A phone that does not trust this PC any more, so that the pairing is worth nothing.</returns>
-    private KnownPhone? Conclude(Attempt attempt, LinkState state, ConnectionProblem? problem, bool isGood)
+    private void Conclude(Attempt attempt, LinkState state, ConnectionProblem? problem, bool isGood)
     {
         lock (_gate)
         {
             var isWanted = IsWanted;
             _link = null;
             _pausedRoutes[attempt.Route.Address] = Now + (long)context.Setup.SearchPause.TotalMilliseconds;
-            var unpaired = problem == ConnectionProblem.Unpaired && _phone?.Pairing is not null ? _phone : null;
             if (!isWanted || problem is null)
             {
-                return unpaired;
+                return;
             }
 
             var isBroken = problem is ConnectionProblem.LinkLost or ConnectionProblem.Internal or ConnectionProblem.Unreachable
@@ -423,8 +442,6 @@ internal sealed class ConnectionManager(LinkContext context, CameraUse cameraUse
             {
                 GiveUp(problem);
             }
-
-            return unpaired;
         }
     }
 

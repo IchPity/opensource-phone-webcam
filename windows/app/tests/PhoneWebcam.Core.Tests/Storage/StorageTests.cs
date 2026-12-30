@@ -6,7 +6,7 @@ namespace PhoneWebcam.Core.Tests.Storage;
 
 public sealed class StorageTests : IDisposable
 {
-    private static readonly PairedPhone Phone = new("aa11", "Büro-Handy")
+    private static readonly PairedPhone Phone = new(Fingerprint(0xAA), "Büro-Handy")
     {
         Model = "Pixel 8",
         Address = "192.0.2.7:47653",
@@ -39,19 +39,18 @@ public sealed class StorageTests : IDisposable
     {
         using (var store = Open())
         {
-            store.Update(settings => settings with { Phones = [new PairedPhone("aa11", "")] });
+            store.Update(settings => settings with { Phones = [new PairedPhone(Fingerprint(0xAA), "")] });
         }
 
         using var reopened = Open();
-        Assert.Equal(new PairedPhone("aa11", ""), Assert.Single(reopened.Current.Phones));
+        Assert.Equal(new PairedPhone(Fingerprint(0xAA), ""), Assert.Single(reopened.Current.Phones));
     }
 
     [Theory]
     [InlineData("")]
     [InlineData("{\"options\":{\"connectAuto")]
     [InlineData("null")]
-    [InlineData("{\"phones\":null}")]
-    [InlineData("{\"phones\":[{\"name\":\"without fingerprint\"}]}")]
+    [InlineData("{\"phones\":7}")]
     [InlineData("\0\0\0\0\0\0\0\0")]
     public void Previous_version_takes_over_when_the_file_is_broken(string broken)
     {
@@ -60,6 +59,36 @@ public sealed class StorageTests : IDisposable
 
         using var store = Open();
         Assert.Equal(Phone, Assert.Single(store.Current.Phones));
+    }
+
+    /// <summary>Files that an older version has written, or that somebody has edited.</summary>
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"options":{}}""")]
+    [InlineData("""{"options":null,"phones":null}""")]
+    [InlineData("""{"options":{"connectAutomatically":true,"somethingElse":true},"phones":[]}""")]
+    public void What_is_missing_in_the_file_gets_its_default(string text)
+    {
+        File.WriteAllText(_folder.File(SettingsStore.FileName), text);
+
+        using var store = Open();
+
+        Assert.Equal(new ClientOptions(), store.Current.Options);
+        Assert.Empty(store.Current.Phones);
+    }
+
+    [Fact]
+    public void What_is_of_no_use_in_the_file_is_left_out()
+    {
+        var phone = $$"""{"fingerprint":"{{Fingerprint(0xAA)}}"}""";
+        File.WriteAllText(
+            _folder.File(SettingsStore.FileName),
+            $$"""{"options":{"microphoneVolume":-5},"phones":[null,{"name":"nobody"},{"fingerprint":"abc"},{"fingerprint":"{{new string('z', 64)}}"},{{phone}},{{phone}}]}""");
+
+        using var store = Open();
+
+        Assert.Equal(0, store.Current.Options.MicrophoneVolume);
+        Assert.Equal(new PairedPhone(Fingerprint(0xAA), ""), Assert.Single(store.Current.Phones));
     }
 
     [Theory]
@@ -72,13 +101,13 @@ public sealed class StorageTests : IDisposable
         {
             using (LockFile(SettingsStore.FileName))
             {
-                store.Update(settings => settings with { Phones = [Phone, new PairedPhone("bb22", "new")] });
+                store.Update(settings => settings with { Phones = [Phone, new PairedPhone(Fingerprint(0xBB), "new")] });
                 Thread.Sleep(milliseconds);
             }
         }
 
         using var reopened = Open();
-        Assert.Equal(["aa11", "bb22"], reopened.Current.Phones.Select(phone => phone.Fingerprint));
+        Assert.Equal([Fingerprint(0xAA), Fingerprint(0xBB)], reopened.Current.Phones.Select(phone => phone.Fingerprint));
     }
 
     [Fact]
@@ -87,7 +116,7 @@ public sealed class StorageTests : IDisposable
         SaveTwice();
         using (var store = Open())
         {
-            store.Update(settings => settings with { Phones = [Phone, new PairedPhone("bb22", "only in the newest version")] });
+            store.Update(settings => settings with { Phones = [Phone, new PairedPhone(Fingerprint(0xBB), "only in the newest version")] });
         }
 
         var locked = LockFile(SettingsStore.FileName);
@@ -123,7 +152,7 @@ public sealed class StorageTests : IDisposable
         using (var store = Open())
         {
             Parallel.For(0, 200, i => store.Update(settings =>
-                settings with { Phones = [.. settings.Phones, new PairedPhone($"{i}", "x")] }));
+                settings with { Phones = [.. settings.Phones, new PairedPhone(Fingerprint(i), "x")] }));
         }
 
         using var reopened = Open();
@@ -167,6 +196,8 @@ public sealed class StorageTests : IDisposable
         _log.Info("last");
         Assert.Contains("last", File.ReadAllText(_folder.File(Log.FileName)));
     }
+
+    private static string Fingerprint(int number) => $"{number:x64}";
 
     private SettingsStore Open() => new(_folder.Path, _log);
 
