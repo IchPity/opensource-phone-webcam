@@ -122,7 +122,7 @@ jobs:
       - name: Start the emulator and build at the same time
         run: |
           ../.github/scripts/start-emulator.sh '${{ matrix.image }}' &
-          ./gradlew assembleDebugAndroidTest :app:assembleDebug --stacktrace
+          ./gradlew assembleDebugAndroidTest :app:assembleRelease --stacktrace
           wait $!
       - name: Test
         run: ./gradlew connectedDebugAndroidTest --continue
@@ -130,7 +130,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 ../.github/scripts/list-failed-tests.py .
       - name: Start the app
-        run: ../.github/scripts/start-app.sh app/build/outputs/apk/debug/app-debug.apk screen.png
+        run: ../.github/scripts/start-app.sh app/build/outputs/apk/release/app-release.apk screen.png
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
